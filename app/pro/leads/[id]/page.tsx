@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Nav } from "@/components/Nav";
 import { createClient } from "@/lib/supabase/server";
@@ -35,6 +36,12 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
     <>
       <Nav />
       <main className="max-w-2xl mx-auto px-7 py-14">
+        <Link
+          href="/pro"
+          className="inline-flex mb-8 font-mono text-[11px] uppercase tracking-[0.14em] text-blanc-dim hover:text-blanc transition"
+        >
+          Retour
+        </Link>
         <p className="eyebrow mb-4">
           Demande #{d.numero} · Client anonyme
         </p>
