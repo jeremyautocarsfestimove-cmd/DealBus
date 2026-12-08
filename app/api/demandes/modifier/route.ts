@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { departementDepuisAdresse } from "@/lib/departement";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { calcItineraire } from "@/lib/itineraire";
@@ -65,6 +66,9 @@ export async function POST(req: Request) {
   if (maj.depart_adresse !== d.depart_adresse || maj.arrivee_adresse !== d.arrivee_adresse) {
     const itin = await calcItineraire(String(maj.depart_adresse), String(maj.arrivee_adresse));
     maj.distance_km = itin?.km ?? null;
+  }
+  if (!maj.depart_departement) {
+    maj.depart_departement = await departementDepuisAdresse(String(maj.depart_adresse)).catch(() => "");
   }
   const { error } = await admin.from("demandes").update(maj).eq("id", d.id);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
