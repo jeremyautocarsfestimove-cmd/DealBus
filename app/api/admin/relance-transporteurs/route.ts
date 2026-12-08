@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { envoyer, echap, url } from "@/lib/annulations";
 import { ORGANISMES, EQUIPEMENTS, gabaritPour } from "@/lib/assistant-demande";
+import { departementDepuisAdresse } from "@/lib/departement";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -23,6 +24,15 @@ export async function POST(req: Request) {
   const { data: d } = await admin.from("demandes").select("*").eq("id", demande_id).maybeSingle();
   if (!d) return NextResponse.json({ error: "Demande introuvable" }, { status: 404 });
   if (d.statut !== "ouverte") return NextResponse.json({ error: "La demande n'est plus ouverte" }, { status: 409 });
+
+  // Demande enregistrée sans département de départ : on le retrouve depuis l'adresse
+  if (!d.depart_departement) {
+    const dept = await departementDepuisAdresse(d.depart_adresse).catch(() => "");
+    if (dept) {
+      d.depart_departement = dept;
+      await admin.from("demandes").update({ depart_departement: dept }).eq("id", d.id);
+    }
+  }
 
   // Transporteurs ciblés
   let ids: string[] = [];

@@ -13,6 +13,7 @@ import {
 } from "@/lib/assistant-demande";
 import { fourchetteBareme, libelleFourchette, type Fourchette } from "@/lib/calibration-prix";
 import { ENGAGEMENT_TEXTE } from "@/lib/engagement";
+import { departementDepuisAdresse } from "@/lib/departement";
 import { Caveat } from "next/font/google";
 import "./demande.css";
 
@@ -231,12 +232,15 @@ function DemandeWizard() {
       ...(nomClient.trim() && { nom: nomClient.trim() }),
     }, { onConflict: "id", ignoreDuplicates: true });
 
+    // Départ tapé sans cliquer une suggestion : on retrouve le département nous-mêmes
+    const departement = form.depart_departement || await departementDepuisAdresse(form.depart_adresse).catch(() => "");
+
     const { data: nouvelle, error: err } = await supabase.from("demandes").insert({
       client_id: userId,
       mode: form.mode,
       type_trajet: form.type_trajet,
       depart_adresse: form.depart_adresse,
-      depart_departement: form.depart_departement,
+      depart_departement: departement,
       arrivee_adresse: form.arrivee_adresse,
       date_aller: form.date_aller,
       heure_aller: form.heure_aller || null,
@@ -297,10 +301,11 @@ function DemandeWizard() {
     const e1 = erreurEtape(1) ?? erreurEtape(2) ?? validerEnchereFin();
     if (e1) { setError(e1); setSaving(false); return; }
     if (modifierId) {
+      const departement = form.depart_departement || await departementDepuisAdresse(form.depart_adresse).catch(() => "");
       const res = await fetch("/api/demandes/modifier", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "modifier", demande_id: modifierId, champs: {
-          type_trajet: form.type_trajet, depart_adresse: form.depart_adresse, depart_departement: form.depart_departement,
+          type_trajet: form.type_trajet, depart_adresse: form.depart_adresse, depart_departement: departement,
           arrivee_adresse: form.arrivee_adresse, date_aller: form.date_aller, heure_aller: form.heure_aller || null,
           heure_arrivee: form.heure_arrivee || null, date_retour: form.date_retour || null, heure_retour: form.heure_retour || null,
           passagers: Number(form.passagers), vehicule_utilise_sur_place: form.vehicule_utilise_sur_place, sur_place_repondu: form.sur_place_repondu,
@@ -450,7 +455,7 @@ function DemandeWizard() {
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
                     <label className="label">Départ</label>
-                    <AddressInput value={form.depart_adresse} onChange={(v) => set("depart_adresse", v)}
+                    <AddressInput value={form.depart_adresse} onChange={(v) => { set("depart_adresse", v); set("depart_departement", ""); }}
                       onSelect={(s) => { set("depart_adresse", s.label); set("depart_departement", s.dept); }} />
                   </div>
                   <div>

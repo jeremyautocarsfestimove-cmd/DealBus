@@ -4,6 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { calcItineraire, dureeA80 } from "@/lib/itineraire";
 import { emailHtml } from "@/lib/email";
 import { NOTIF_FROM, REPLY_TO } from "@/lib/expediteur";
+import { departementDepuisAdresse } from "@/lib/departement";
 
 // Notifie par email tous les transporteurs VALIDÉS dont une zone couvre
 // le département de départ. Contenu 100 % anonyme (aucune info client).
@@ -32,6 +33,16 @@ export async function POST(req: Request) {
     .select("*")
     .maybeSingle();
   if (!demande) return NextResponse.json({ ok: true, sent: 0, note: "déjà notifiée ou close" });
+
+  // Départ saisi sans cliquer une suggestion : le département manque, on le retrouve
+  // à partir de l'adresse avant de chercher les transporteurs.
+  if (!demande.depart_departement) {
+    const dept = await departementDepuisAdresse(demande.depart_adresse).catch(() => "");
+    if (dept) {
+      demande.depart_departement = dept;
+      await admin.from("demandes").update({ depart_departement: dept }).eq("id", demande_id);
+    }
+  }
 
   // Transporteurs validés couvrant le département de départ
   // (chemin de jointure : zones → transporteurs → profiles ; pas de lien direct zones→profiles)
