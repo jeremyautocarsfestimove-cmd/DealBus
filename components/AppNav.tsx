@@ -17,7 +17,7 @@ const CLE_NAV = "dealbus_nav"; // cache tenu par components/Nav.tsx : { n: nom, 
 type Onglet = { href: string; label: string; icone: "maison" | "liste" | "prix" | "envoi" | "retour" | "missions" | "confreres" | "compte"; exact?: boolean };
 
 const CLIENT: Onglet[] = [
-  { href: "/", label: "Accueil", icone: "maison", exact: true },
+  { href: "/app", label: "Accueil", icone: "maison", exact: true },
   { href: "/mes-demandes", label: "Mes demandes", icone: "liste" },
   ...(FEATURES.retours ? [{ href: "/retours", label: "Retours à vide", icone: "prix" } as Onglet] : []),
   { href: "/compte", label: "Mon compte", icone: "compte" },
@@ -55,12 +55,17 @@ export function AppNav() {
 
   // Mode appli actif ? Lu avant le premier affichage pour éviter un saut.
   useLayoutEffect(() => {
-    let on = false;
-    try { on = localStorage.getItem(CLE_MODE_APP) === "1"; } catch { /* stockage indisponible */ }
-    if (!on && typeof navigator !== "undefined" && /DealBusApp/i.test(navigator.userAgent)) on = true;
-    setActif(on);
-    document.documentElement.classList.toggle("mode-app", on);
-    return () => document.documentElement.classList.remove("mode-app");
+    const lire = () => {
+      let on = false;
+      try { on = localStorage.getItem(CLE_MODE_APP) === "1"; } catch { /* stockage indisponible */ }
+      if (!on && typeof navigator !== "undefined" && /DealBusApp/i.test(navigator.userAgent)) on = true;
+      setActif(on);
+      document.documentElement.classList.toggle("mode-app", on);
+    };
+    lire();
+    // La page /app prévient quand elle vient d'activer ou de quitter le mode appli
+    window.addEventListener("dealbus-mode-app", lire);
+    return () => { window.removeEventListener("dealbus-mode-app", lire); document.documentElement.classList.remove("mode-app"); };
   }, []);
 
   // Nom et rôle : relus à chaque changement de page (connexion, déconnexion)
