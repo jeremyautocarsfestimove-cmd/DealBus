@@ -25,3 +25,38 @@
 .appli-rang { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 0; border-bottom: 1px solid var(--trait); font-weight: 600; font-size: 15px; }
 .appli-rang:last-child { border-bottom: 0; }
 .appli-rang small { color: var(--gris); font-weight: 500; font-size: 13px; text-align: right; }
+
+/* ---------- Écrans de l'appli : mêmes briques que la maquette ---------- */
+.appli-tag { font-size: 12px; font-weight: 600; padding: 4px 9px; border-radius: 999px; background: var(--papier); border: 1px solid var(--trait); white-space: nowrap; }
+.appli-tag.ok { background: #E2F3EA; color: #1E7A4C; border-color: transparent; }
+.appli-tag.info { background: #E3EEFA; color: #1F5FA8; border-color: transparent; }
+.appli-tag.alerte { background: #FDE8E4; color: #B4370F; border-color: transparent; }
+.appli-infos { display: flex; flex-wrap: wrap; gap: 6px; }
+.appli-prix.grand { font-size: 22px; }
+.appli-prix small { font-size: 12px; font-weight: 600; color: var(--gris); }
+.appli-total { border-top: 1px dashed var(--trait); padding-top: 8px; }
+.appli-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.appli-btn { border: 0; width: 100%; cursor: pointer; }
+.appli-btn:active { transform: scale(.98); }
+.appli-btn.creme { background: var(--creme); border: 1px solid var(--trait); }
+.appli-btn:disabled { opacity: .5; }
+.appli-lien.gris { color: var(--gris); }
+.appli-ok { align-items: center; text-align: center; justify-content: center; min-height: calc(100vh - 190px); }
+.appli-ok .appli-carte, .appli-ok .appli-btn { align-self: stretch; text-align: left; }
+.appli-ok .appli-btn { text-align: center; }
+.appli-rond { width: 64px; height: 64px; border-radius: 50%; background: #E2F3EA; color: #1E7A4C; display: grid; place-items: center; }
+.appli-rond svg { width: 32px; height: 32px; }
+.appli-champ { background: #fff; border: 1px solid var(--trait); border-radius: 14px; padding: 9px 12px; display: block; }
+.appli-champ > span { display: block; font-size: 11.5px; font-weight: 600; color: var(--gris); }
+.appli-champ input, .appli-champ select, .appli-champ .input { width: 100%; border: 0 !important; outline: 0; background: transparent; padding: 2px 0 0 !important; font: inherit; font-size: 16px; font-weight: 600; color: var(--encre); box-shadow: none !important; border-radius: 0 !important; min-height: 26px; }
+.appli-erreur { color: #B4370F; font-size: 13.5px; font-weight: 600; }
+.appli details summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--gris); }
+.appli details > div, .appli details > ul { margin-top: 8px; font-size: 13px; color: var(--gris); white-space: pre-line; }
+/* Composants du site repris dans les cartes : boutons pleine largeur, texte lisible */
+.appli .appli-carte .btn-primary, .appli .appli-carte .btn-ghost { width: 100%; }
+.appli .appli-carte .flex > .btn-primary, .appli .appli-carte .flex > .btn-ghost { width: auto; flex: 1; }
+.appli .pl-masquer { display: block; width: 100%; text-align: center; font-size: 13px; color: var(--gris); text-decoration: underline; background: none; border: 0; padding: 2px 0; }
+.appli { min-height: calc(100vh - 170px); }
+.appli .appli { min-height: 0; }
+button.appli-lien { background: none; border: 0; padding: 0; cursor: pointer; font: inherit; font-size: 13px; }
+a.appli-carte { color: inherit; }
