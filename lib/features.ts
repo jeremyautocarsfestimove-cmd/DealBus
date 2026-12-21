@@ -3,6 +3,6 @@
 // entrées côté client et transporteur sont masquées.
 export const FEATURES = {
   enchere: false,   // mode enchère inversée sur les demandes
-  retours: false,   // trajets retour à vide publiés par les transporteurs
+  retours: true,    // trajets retour à vide publiés par les transporteurs (rallumé le 21/12/2026, avec l'alerte client)
   calculateur: false, // calculateur de coût de revient dans le formulaire de devis (pas encore au point)
 } as const;
