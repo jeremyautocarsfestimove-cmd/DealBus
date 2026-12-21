@@ -1,0 +1,23 @@
+/* Accueil de l'appli DealBus (mode appli). Reprend la maquette validée : fond clair, blocs sombres arrondis, orange DealBus. */
+.appli { --encre: #12151B; --orange: #E07B1A; --creme: #FDF4E3; --papier: #F5F1EA; --gris: #6B7078; --trait: #E4DFD6; min-height: 100vh; background: var(--papier); color: var(--encre); }
+.appli-barre { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 18px 12px; background: #fff; border-bottom: 1px solid var(--trait); }
+.appli-barre .marque { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 18px; letter-spacing: -.01em; color: var(--encre); }
+.appli-barre .marque svg { color: var(--orange); }
+.appli-barre .bonjour { font-size: 13.5px; color: var(--gris); }
+.appli-corps { max-width: 520px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+.appli-carte { background: #fff; border: 1px solid var(--trait); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 9px; }
+.appli-carte.sombre { background: var(--encre); color: #fff; border-color: var(--encre); }
+.appli-carte.sombre .appli-sous { color: #C9CBD0; }
+.appli-carte.neuve { border: 2px solid var(--orange); background: var(--creme); }
+.appli-titre { font-size: 22px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; }
+.appli-trajet { font-weight: 700; font-size: 16px; line-height: 1.25; }
+.appli-trajet i { font-style: normal; color: var(--orange); padding: 0 4px; }
+.appli-sous { color: var(--gris); font-size: 13.5px; }
+.appli-ligne { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.appli-puce { align-self: flex-start; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--orange); color: var(--encre); }
+.appli-mini { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: rgba(255, 255, 255, .08); border-radius: 14px; padding: 10px 12px; color: #fff; }
+.appli-mini b { display: block; font-size: 14.5px; }
+.appli-prix { font-size: 18px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.appli-btn { display: block; text-align: center; font-weight: 700; font-size: 15px; padding: 13px 16px; border-radius: 999px; background: var(--orange); color: var(--encre); }
+.appli-btn.clair { background: #fff; border: 1px solid var(--trait); }
+.appli-lien { text-align: center; font-size: 13px; text-decoration: underline; color: #C9CBD0; }
