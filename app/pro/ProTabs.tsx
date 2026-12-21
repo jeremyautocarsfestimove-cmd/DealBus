@@ -21,6 +21,7 @@ export const ONGLETS_PRO: Onglet[] = [
       { href: "/pro/profil#zones", label: "Mes zones" },
       { href: "/pro/profil#vehicules", label: "Véhicules" },
       ...(FEATURES.retours ? [{ href: "/pro/retours", label: "Retours à vide" }] : []),
+      ...(FEATURES.bourse ? [{ href: "/pro/bourse", label: "Bourse entre confrères" }] : []),
       { href: "/pro/badge", label: "Badge partenaire" },
     ],
   },

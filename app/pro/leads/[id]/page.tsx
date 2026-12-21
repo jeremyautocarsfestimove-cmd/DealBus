@@ -3,6 +3,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import type { Demande } from "@/lib/types";
 import { DevisForm } from "./devis-form";
+import { fraisPayesParClient } from "@/lib/frais";
 import { EnchereForm } from "./enchere-form";
 import { ItineraireMap } from "@/components/ItineraireMap";
 import { Messagerie } from "@/components/Messagerie";
@@ -190,7 +191,8 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
               </div>
             ) : (
               <DevisForm demandeId={id} plan={plan} tarifs={tarifs} nbVehicules={gabarit?.nbVehicules ?? 1}
-                fourchette={fourchette ? { min: fourchette.min, max: fourchette.max } : null} nuitsSurPlace={plan.nuits > 0} />
+                fourchette={fourchette ? { min: fourchette.min, max: fourchette.max } : null} nuitsSurPlace={plan.nuits > 0}
+                fraisClient={fraisPayesParClient(d.organisme)} />
             )
           ) : (
             <EnchereForm demandeId={id} enchereFin={d.enchere_fin} bestPrix={bestBid?.prix_ttc ?? null} />

@@ -3,15 +3,20 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { PayerFrais } from "@/components/PayerFrais";
 
-type Statut = "idle" | "en_attente" | "validee" | "refusee";
+type Statut = "idle" | "en_attente" | "a_payer" | "validee" | "refusee";
 
 export function ReserverRetourButton({
   retourId,
   initialStatut = "idle",
+  reservationId = null,
+  prixTransport = 0,
 }: {
   retourId: string;
   initialStatut?: Statut;
+  reservationId?: string | null;
+  prixTransport?: number;
 }) {
   const [statut, setStatut] = useState<Statut>(initialStatut);
   const [saving, setSaving] = useState(false);
@@ -50,6 +55,16 @@ export function ReserverRetourButton({
         <span className="w-1.5 h-1.5 rounded-full bg-vert" />
         Réservation confirmée ✓ — le transporteur va vous contacter
       </span>
+    );
+  }
+
+  // Le transporteur a accepté : le client règle les frais de service pour confirmer
+  if (statut === "a_payer" && reservationId) {
+    return (
+      <div>
+        <p className="text-[13.5px] font-medium mb-3">Le transporteur a accepté votre demande. Réglez les frais de service pour confirmer la réservation.</p>
+        <PayerFrais cible="retour" id={reservationId} prixTransport={prixTransport} bouton="Payer les frais et confirmer" />
+      </div>
     );
   }
 

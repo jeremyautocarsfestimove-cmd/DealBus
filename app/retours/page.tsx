@@ -4,6 +4,7 @@ import type { RetourVide } from "@/lib/types";
 import { ReserverRetourButton } from "./reserver-button";
 import { AlerteRetour, type Alerte } from "./alerte";
 import { FEATURES } from "@/lib/features";
+import { calculFrais, euros } from "@/lib/frais";
 import Link from "next/link";
 
 // Module en pause : la page reste accessible mais sort de l'index de Google.
@@ -37,9 +38,9 @@ export default async function RetoursPage() {
 
   // Réservations du client connecté sur ces trajets (RLS : il ne voit que les siennes)
   const { data: mesResas } = user
-    ? await supabase.from("reservations_retour").select("retour_id, statut").eq("client_id", user.id)
+    ? await supabase.from("reservations_retour").select("id, retour_id, statut").eq("client_id", user.id)
     : { data: [] };
-  const resaMap = new Map((mesResas ?? []).map((r) => [r.retour_id, r.statut]));
+  const resaMap = new Map((mesResas ?? []).map((r) => [r.retour_id, r]));
 
   const list = (retours ?? []) as (RetourVide & { transporteur: { numero_anonyme: number } })[];
 
@@ -70,8 +71,8 @@ export default async function RetoursPage() {
                   {r.depart_adresse} <span className="text-blanc-faint font-sans normal-case font-normal">→</span> {r.arrivee_adresse}
                 </span>
                 <span className="font-mono text-xl font-semibold text-ambre-fort">
-                  {Number(r.prix_fixe).toLocaleString("fr-FR")} €
-                  <span className="text-[11px] text-blanc-faint uppercase ml-1.5">prix fixe</span>
+                  {FEATURES.fraisService ? euros(calculFrais(Number(r.prix_fixe)).total) : `${Number(r.prix_fixe).toLocaleString("fr-FR")} €`}
+                  <span className="text-[11px] text-blanc-faint uppercase ml-1.5">{FEATURES.fraisService ? "frais de service inclus" : "prix fixe"}</span>
                 </span>
               </div>
               <p className="font-mono text-xs text-blanc-faint mb-4">
@@ -82,7 +83,9 @@ export default async function RetoursPage() {
               <div className="border-t border-ligne pt-4">
                 <ReserverRetourButton
                   retourId={r.id}
-                  initialStatut={(resaMap.get(r.id) as "en_attente" | "validee" | "refusee" | undefined) ?? "idle"}
+                  initialStatut={(resaMap.get(r.id)?.statut as "en_attente" | "a_payer" | "validee" | "refusee" | undefined) ?? "idle"}
+                  reservationId={resaMap.get(r.id)?.id ?? null}
+                  prixTransport={Number(r.prix_fixe)}
                 />
               </div>
             </div>

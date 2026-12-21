@@ -49,6 +49,8 @@ export async function missionsAFacturer(): Promise<MissionAFacturer[]> {
       commissionTtc: Number(m.commission_montant),
       erreur: m.facturation_erreur ?? null,
     } as MissionAFacturer))
+    // Mission dont les frais ont été payés par le client : commission nulle, rien à facturer au transporteur
+    .filter((m) => m.commissionTtc > 0)
     .filter((m) => m.dateTransport && m.dateTransport < today)
     .sort((a, b) => (a.dateTransport < b.dateTransport ? -1 : 1));
 }
@@ -58,7 +60,7 @@ export async function prochainesFactures(jours = 14): Promise<{ id: string; tran
   const admin = createAdminClient();
   const { data } = await admin.from("missions")
     .select("id, commission_montant, demande:demandes(numero, date_aller, date_retour), transporteur:transporteurs(raison_sociale)")
-    .is("facture_id", null).in("statut", ["a_venir", "terminee_declaree"]);
+    .is("facture_id", null).gt("commission_montant", 0).in("statut", ["a_venir", "terminee_declaree"]);
   const today = aujourdhui();
   const limite = new Date(Date.now() + jours * 86400000).toISOString().slice(0, 10);
   return ((data ?? []) as any[])
