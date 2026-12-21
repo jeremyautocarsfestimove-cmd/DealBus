@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { AideWidget } from "@/components/AideWidget";
+import { AppNav } from "@/components/AppNav";
 import type { Metadata } from "next";
 import { Barlow_Condensed, IBM_Plex_Mono, Inter } from "next/font/google";
 import "./globals.css";
@@ -83,6 +84,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
         {children}
         <Suspense><AideWidget /></Suspense>
+        <AppNav />
       </body>
     </html>
   );

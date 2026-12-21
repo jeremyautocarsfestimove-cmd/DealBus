@@ -97,7 +97,7 @@ export function PublierRetour({ transporteurId }: { transporteurId: string }) {
       return;
     }
     setBusy(true);
-    const { error: err } = await supabase.from("retours_vide").insert({
+    const { data: cree, error: err } = await supabase.from("retours_vide").insert({
       transporteur_id: transporteurId,
       depart_adresse: form.depart,
       depart_departement: form.depart_dept || "00",
@@ -107,8 +107,12 @@ export function PublierRetour({ transporteurId }: { transporteurId: string }) {
       heure_apres: form.heure || null,
       places: Number(form.places),
       prix_fixe: Number(form.prix),
-    });
+    }).select("id").single();
     if (err) { setError(err.message); setBusy(false); return; }
+    // Prévient par e-mail les clients dont l'alerte correspond à ce trajet (jamais bloquant)
+    if (cree?.id) {
+      fetch("/api/retours/publie", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ retour_id: cree.id }) }).catch(() => {});
+    }
     setOpen(false);
     setForm({ depart: "", depart_dept: "", arrivee: "", arrivee_dept: "", date: "", heure: "", places: "", prix: "" });
     setBusy(false);
@@ -159,7 +163,7 @@ export function PublierRetour({ transporteurId }: { transporteurId: string }) {
         </div>
       </div>
       <p className="text-[12px] text-blanc-faint">
-        Commission réduite sur ce type de trajet. Le car est réservé en entier par un seul groupe — chaque demande devra être validée par vous avant confirmation.
+        Commission réduite sur ce type de trajet. Le car est réservé en entier par un seul groupe, et vous validez chaque demande avant confirmation. Les clients qui ont une alerte sur ce trajet sont prévenus par e-mail.
       </p>
       {error && <p className="font-mono text-sm text-[#E8735D]">{error}</p>}
       <div className="flex gap-3">

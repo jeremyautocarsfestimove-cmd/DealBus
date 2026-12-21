@@ -109,3 +109,20 @@ select option { color: #12151B; background-color: #FFFFFF; }
 .nav-capsule .pro-tabs-liste a { display: flex; justify-content: space-between; border-radius: 16px; padding: 13px 16px; font-size: 16px; }
 .nav-capsule .pro-tabs-liste .pro-sous { display: grid; position: static; padding: 0 0 4px 14px; min-width: 0; }
 .nav-capsule .pro-tabs-liste .pro-sous a { box-shadow: none; background: transparent; border-radius: 14px; padding: 9px 16px; font-size: 15px; color: #4a5060; }
+
+/* ---------- Mode appli : barre de menu flottante du bas ---------- */
+/* Deux tailles, comme les applis mobiles récentes : normale à l'arrêt, petite quand on descend. */
+.app-nav { position: fixed; z-index: 95; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); width: min(calc(100% - 36px), 480px); display: flex; align-items: center; padding: 5px; border-radius: 999px; background: rgba(255, 255, 255, .74); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); border: 1px solid rgba(255, 255, 255, .6); box-shadow: 0 16px 40px -12px rgba(18, 21, 27, .5), inset 0 0 0 1px rgba(18, 21, 27, .05); transition: width .32s cubic-bezier(.3, .7, .2, 1), padding .32s; }
+.app-nav a { flex: 1; display: grid; place-items: center; padding: 11px 0; border-radius: 999px; color: #2A2F38; transition: padding .32s, background-color .2s; }
+.app-nav a[aria-current="page"] { background: #ECE8E1; color: #12151B; }
+.app-nav svg { width: 26px; height: 26px; stroke-width: 1.8; transition: width .32s, height .32s; }
+.app-nav a[aria-current="page"] svg { stroke-width: 2.5; }
+.app-nav-av { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: #F2B544; color: #12151B; font-size: 12px; font-weight: 800; transition: width .32s, height .32s; }
+.app-nav-petit { width: min(calc(100% - 100px), 400px); padding: 4px; }
+.app-nav-petit a { padding: 8px 0; }
+.app-nav-petit svg { width: 22px; height: 22px; }
+.app-nav-petit .app-nav-av { width: 24px; height: 24px; font-size: 10.5px; }
+/* En mode appli : place pour la barre en bas de page et bouton d'aide remonté.
+   Le menu du haut reste tel quel : il garde l'accès aux factures, aux avis et à la déconnexion. */
+.mode-app body { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
+.mode-app .aide-widget { bottom: calc(100px + env(safe-area-inset-bottom, 0px)); }

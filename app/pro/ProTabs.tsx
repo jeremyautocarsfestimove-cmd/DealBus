@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { FEATURES } from "@/lib/features";
 
 export type Compteurs = { demandes: number; offres: number; missions: number; factures: number; avis: number; messages: number };
 
@@ -19,6 +20,7 @@ export const ONGLETS_PRO: Onglet[] = [
       { href: "/pro/profil", label: "Coordonnées" },
       { href: "/pro/profil#zones", label: "Mes zones" },
       { href: "/pro/profil#vehicules", label: "Véhicules" },
+      ...(FEATURES.retours ? [{ href: "/pro/retours", label: "Retours à vide" }] : []),
       { href: "/pro/badge", label: "Badge partenaire" },
     ],
   },
