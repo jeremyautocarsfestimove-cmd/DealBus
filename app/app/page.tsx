@@ -1,19 +1,17 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { FEATURES } from "@/lib/features";
-import { calculFrais, euros } from "@/lib/frais";
+import { calculFrais, euros, fraisPayesParClient } from "@/lib/frais";
 import { ville } from "@/lib/pro";
+import { Logo } from "@/components/Logo";
 import { ActiverModeApp } from "./activer";
-import "./app.css";
+import { Ic, Suivi, Trajet, heure, jour, jourCourt, pluriel } from "./ui";
 
-// Accueil de l'appli DealBus : point d'entrée de la coque App Store / Google Play.
-// Active le mode appli (barre de menu flottante) et affiche l'accueil du client :
-// retours à vide en premier, demande en cours, puis demande de devis.
+// Accueil client de l'appli DealBus (maquette validée, écran 2).
+// Recherche de trajet, demande en cours avec son suivi, autocars à prix réduit, alerte.
 // Un transporteur est envoyé vers son espace. /app?quitter=1 revient au site normal.
 export const metadata = { title: "DealBus, l'appli", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
-
-const jour = (d: string) => new Date(d).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" });
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export default async function AppAccueil() {
@@ -24,71 +22,102 @@ export default async function AppAccueil() {
   const [{ data: profil }, { data: retours }, { data: demandes }] = await Promise.all([
     user ? supabase.from("profiles").select("nom, role").eq("id", user.id).maybeSingle() : Promise.resolve({ data: null as any }),
     FEATURES.retours
-      ? supabase.from("retours_vide").select("id, depart_adresse, arrivee_adresse, date_dispo, places, prix_fixe")
-          .in("statut", ["publie", "demande_recue"]).gte("date_dispo", aujourdhui).order("date_dispo", { ascending: true }).limit(2)
+      ? supabase.from("retours_vide").select("id, depart_adresse, arrivee_adresse, date_dispo, heure_apres, places, prix_fixe")
+          .in("statut", ["publie", "demande_recue"]).gte("date_dispo", aujourdhui).order("date_dispo", { ascending: true }).limit(4)
       : Promise.resolve({ data: [] as any[] }),
     user
-      ? supabase.from("demandes").select("id, depart_adresse, arrivee_adresse, date_aller, passagers").eq("client_id", user.id).eq("statut", "ouverte")
+      ? supabase.from("demandes").select("id, depart_adresse, arrivee_adresse, date_aller, passagers, type_trajet, organisme").eq("client_id", user.id).eq("statut", "ouverte")
           .gte("date_aller", aujourdhui).order("created_at", { ascending: false }).limit(1)
       : Promise.resolve({ data: [] as any[] }),
   ]);
 
   const demande = ((demandes ?? []) as any[])[0] ?? null;
-  let nbOffres = 0;
+  let nbOffres = 0, meilleure: number | null = null;
   if (demande) {
-    const { count } = await supabase.from("offres").select("id", { count: "exact", head: true }).eq("demande_id", demande.id);
-    nbOffres = count ?? 0;
+    const { data: offres } = await supabase.from("offres").select("prix_ttc, statut").eq("demande_id", demande.id);
+    for (const o of (offres ?? []) as any[]) {
+      if (o.statut === "non_retenue") continue;
+      nbOffres += 1;
+      const p = Number(o.prix_ttc);
+      if (p > 0 && (meilleure === null || p < meilleure)) meilleure = p;
+    }
   }
-  const prix = (p: number) => (FEATURES.fraisService ? euros(calculFrais(Number(p)).total) : `${Number(p).toLocaleString("fr-FR")} €`);
+  const prixRetour = (p: number) => (FEATURES.fraisService ? euros(calculFrais(Number(p)).total) : euros(Number(p)));
   const liste = (retours ?? []) as any[];
+  const prenom = (profil?.nom ?? "").trim().split(/\s+/)[0] ?? "";
 
   return (
-    <div className="appli">
+    <>
       <ActiverModeApp role={profil?.role ?? null} />
-      <main className="appli-corps">
-        {!user && <p className="appli-sous"><Link href="/login?next=/app" className="underline">Connectez-vous</Link> pour suivre vos demandes et créer des alertes.</p>}
-        {FEATURES.retours && (
-          <section className="appli-carte sombre">
-            <span className="appli-puce">Retours à vide</span>
-            <h1 className="appli-titre">Des autocars à prix réduit</h1>
-            <p className="appli-sous">Un autocar qui rentre à vide coûte moins cher. Prix fixe pour le véhicule entier.</p>
-            {liste.map((r) => (
-              <Link key={r.id} href="/app/retours" className="appli-mini">
-                <span><b>{ville(r.depart_adresse)} → {ville(r.arrivee_adresse)}</b><span className="appli-sous">{jour(r.date_dispo)} · {r.places} places</span></span>
-                <span className="appli-prix">{prix(r.prix_fixe)}</span>
-              </Link>
-            ))}
-            {!liste.length && <p className="appli-sous">Aucun trajet publié pour le moment. Créez une alerte pour être prévenu du prochain.</p>}
-            <Link href="/app/retours" className="appli-btn">{liste.length ? "Voir tous les trajets" : "Créer une alerte"}</Link>
-            {liste.length > 0 && <Link href="/app/alerte" className="appli-lien">M&apos;alerter quand un autocar passe par chez moi</Link>}
-          </section>
-        )}
+      <header className="hero">
+        <div className="ligne">
+          <div className="marque"><Logo size={25} /></div>
+          {!user && <Link href="/login?next=/app" className="voir">Se connecter</Link>}
+        </div>
+        <h1>{prenom ? <>Bonjour {prenom},<br /></> : null}où part votre groupe ?</h1>
+      </header>
+      <main className="corps">
+        <Link href="/demande" className="recherche" aria-label="Demander un devis">
+          <span className="pt a" /><span><small>Départ</small><em>Ville de départ</em></span>
+          <span className="sep" />
+          <span className="pt b" /><span><small>Destination</small><em>Ville, lieu, adresse</em></span>
+          <span className="aller"><Ic n="fleche" /></span>
+        </Link>
 
-        {demande && (
-          <section className={`appli-carte ${nbOffres ? "neuve" : ""}`}>
-            <div className="appli-ligne">
-              <span className="appli-puce">{nbOffres ? `${nbOffres} offre${nbOffres > 1 ? "s" : ""} reçue${nbOffres > 1 ? "s" : ""}` : "En attente d'offres"}</span>
+        {demande ? (
+          <>
+            <h2>Votre demande en cours</h2>
+            <Link href={`/app/demandes/${demande.id}`} className="demande">
+              <span className="ligne">
+                <span className={`pu ${nbOffres ? "or" : "bleu"}`}>{nbOffres ? `${pluriel(nbOffres, "offre")} reçue${nbOffres > 1 ? "s" : ""}` : "En attente d'offres"}</span>
+              </span>
+              <Trajet de={demande.depart_adresse} vers={demande.arrivee_adresse} />
+              <span className="s">{jour(demande.date_aller)} · {pluriel(demande.passagers, "passager")}{demande.type_trajet === "aller_retour" ? " · aller-retour" : ""}</span>
+              <Suivi etape={nbOffres ? 1 : 0} />
+              {meilleure !== null && (
+                <span className="ligne"><span className="s">Meilleure offre</span><span className="px" style={{ color: "var(--orange-t)" }}>{fraisPayesParClient(demande.organisme) ? euros(calculFrais(meilleure).total) : euros(meilleure)}</span></span>
+              )}
+              <span className={`btn ${nbOffres ? "" : "clair"}`}>{nbOffres ? "Comparer les offres" : "Voir ma demande"}</span>
+            </Link>
+          </>
+        ) : (
+          <>
+            <h2>Comment ça marche</h2>
+            <div className="etapes3">
+              <div><b>1</b><strong>Votre trajet</strong>Décrivez-le en une minute.</div>
+              <div><b>2</b><strong>Des offres</strong>Les transporteurs répondent.</div>
+              <div><b>3</b><strong>Votre choix</strong>Vous réservez la meilleure.</div>
             </div>
-            <p className="appli-trajet">{ville(demande.depart_adresse)}<i>→</i>{ville(demande.arrivee_adresse)}</p>
-            <p className="appli-sous">{jour(demande.date_aller)} · {demande.passagers} passagers</p>
-            <Link href={`/app/demandes/${demande.id}`} className="appli-btn">{nbOffres ? "Comparer les offres" : "Voir ma demande"}</Link>
-          </section>
+          </>
         )}
 
-        <section className="appli-carte">
-          <p className="appli-trajet">{FEATURES.retours ? "Pas de trajet à votre date ?" : "Où part votre groupe ?"}</p>
-          <p className="appli-sous">Décrivez votre voyage, les transporteurs de votre région vous envoient leur prix.</p>
-          <Link href="/demande" className="appli-btn clair">Demander un devis</Link>
-        </section>
-
-        {!user && (
-          <section className="appli-carte">
-            <p className="appli-trajet">Vous êtes transporteur ?</p>
-            <p className="appli-sous">Demandes de devis, retours à vide{FEATURES.bourse ? ", bourse entre confrères" : ""}.</p>
-            <Link href="/app/pro" className="appli-btn clair">Ouvrir l&apos;espace pro</Link>
-          </section>
+        {FEATURES.retours && (
+          <>
+            {liste.length > 0 && (
+              <>
+                <div className="ligne"><h2>Autocars à prix réduit</h2><Link href="/app/retours" className="voir">Tout voir</Link></div>
+                <div className="rail">
+                  {liste.map((r) => (
+                    <Link key={r.id} href="/app/retours" className="billet">
+                      <span className="bh"><span className="pu or">Retour à vide</span><span className="s">{r.places} places</span></span>
+                      <span className="bv"><b>{ville(r.depart_adresse)}</b><Ic n="fleche" /><b>{ville(r.arrivee_adresse)}</b></span>
+                      <span className="s">{jourCourt(r.date_dispo)}{r.heure_apres ? ` · après ${heure(r.heure_apres)}` : ""}</span>
+                      <span className="bp"><span className="s">Autocar entier</span><span className="px">{prixRetour(r.prix_fixe)}</span></span>
+                    </Link>
+                  ))}
+                </div>
+              </>
+            )}
+            <Link href="/app/alerte" className="bandeau">
+              <Ic n="cloche" />
+              <span><b>{liste.length ? "Pas le bon trajet ?" : "Des autocars à prix réduit"}</b><br />Soyez prévenu quand un autocar rentre à vide près de chez vous.</span>
+              <Ic n="droite" />
+            </Link>
+          </>
         )}
+
+        {!user && <Link href="/app/pro" className="petit">Vous êtes transporteur ? Ouvrir l&apos;espace pro</Link>}
       </main>
-    </div>
+    </>
   );
 }

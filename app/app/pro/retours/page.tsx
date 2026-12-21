@@ -5,14 +5,14 @@ import { contexteTransporteur } from "@/lib/pro";
 import { FEATURES } from "@/lib/features";
 import { calculFrais, euros } from "@/lib/frais";
 import { PublierRetour, ReservationActions } from "@/app/pro/pro-actions";
-import { jour, pluriel, Trajet } from "../../ui";
+import { Trajet, heure, jour, pluriel } from "../../ui";
 
 export const metadata = { title: "Retours à vide", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
 const STATUTS: Record<string, string> = { publie: "En ligne", demande_recue: "Réservation à valider", confirme: "Réservé", expire: "Expiré", annule: "Annulé" };
 
-// Écran « Vos retours à vide » du transporteur dans l'appli : réservations à valider, trajets en ligne, publication.
+// Écran « Retours à vide » du transporteur (maquette validée) : réservations à valider, trajets en ligne, publication.
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export default async function AppProRetours() {
   const ctx = await contexteTransporteur();
@@ -35,32 +35,34 @@ export default async function AppProRetours() {
   const liste = (retours ?? []) as any[];
 
   return (
-    <main className="appli-corps">
-      <h1 className="appli-titre">Vos retours à vide</h1>
-      {liste.map((r) => {
-        const attente = (r.reservations ?? []).filter((x: any) => x.statut === "en_attente");
-        const validees = (r.reservations ?? []).filter((x: any) => x.statut === "validee");
-        return (
-          <section key={r.id} className={`appli-carte ${attente.length ? "neuve" : ""}`}>
-            <div className="appli-ligne">
-              <span className={attente.length ? "appli-puce" : `appli-tag ${validees.length ? "ok" : "info"}`}>{attente.length ? `${pluriel(attente.length, "réservation")} à valider` : STATUTS[r.statut] ?? r.statut}</span>
-              <span className="appli-prix grand">{euros(Number(r.prix_fixe))} <small>net</small></span>
-            </div>
-            <Trajet de={r.depart_adresse} vers={r.arrivee_adresse} />
-            <p className="appli-sous">{jour(r.date_dispo)}{r.heure_apres ? ` · départ après ${String(r.heure_apres).slice(0, 5).replace(":", " h ")}` : ""} · {r.places} places</p>
-            {FEATURES.fraisService && <p className="appli-sous">Affiché {euros(calculFrais(Number(r.prix_fixe)).total)} au client, frais de service inclus.</p>}
-            {attente.map((x: any) => <ReservationActions key={x.id} reservationId={x.id} retourId={r.id} />)}
-            {validees.map((x: any) => (
-              <div key={x.id} className="appli-rang appli-total"><span>{x.client?.nom ?? "Le client"}</span><small>{[x.client?.telephone, x.client?.email].filter(Boolean).join(" · ")}</small></div>
-            ))}
-          </section>
-        );
-      })}
+    <>
+      <div className="titre-page"><h1>Retours à vide</h1></div>
+      <main className="corps">
+        {liste.map((r) => {
+          const attente = (r.reservations ?? []).filter((x: any) => x.statut === "en_attente");
+          const validees = (r.reservations ?? []).filter((x: any) => x.statut === "validee");
+          return (
+            <section key={r.id} className={`bloc ${attente.length ? "fort" : ""}`}>
+              <div className="ligne">
+                <span className={`pu ${attente.length ? "or" : validees.length ? "vert" : "bleu"}`}>{attente.length ? `${pluriel(attente.length, "réservation")} à valider` : STATUTS[r.statut] ?? r.statut}</span>
+                <span className="px">{euros(Number(r.prix_fixe))} <small>net</small></span>
+              </div>
+              <Trajet de={r.depart_adresse} vers={r.arrivee_adresse} />
+              <span className="s">{jour(r.date_dispo)}{r.heure_apres ? ` · après ${heure(r.heure_apres)}` : ""} · {r.places} places</span>
+              {FEATURES.fraisService && <span className="s">Affiché {euros(calculFrais(Number(r.prix_fixe)).total)} au client, frais de service inclus.</span>}
+              {attente.map((x: any) => <ReservationActions key={x.id} reservationId={x.id} retourId={r.id} />)}
+              {validees.map((x: any) => (
+                <div key={x.id} className="recap"><div className="ligne"><span>{x.client?.nom ?? "Le client"}<small>{[x.client?.telephone, x.client?.email].filter(Boolean).join(" · ")}</small></span></div></div>
+              ))}
+            </section>
+          );
+        })}
 
-      <p className="appli-trajet">Publier un trajet</p>
-      {nbAlertes > 0 && <div className="appli-infos"><span className="appli-tag info" style={{ whiteSpace: "normal" }}>{pluriel(nbAlertes, "groupe")} {nbAlertes > 1 ? "attendent" : "attend"} un autocar au départ de vos zones</span></div>}
-      <PublierRetour transporteurId={user.id} />
-      <p className="appli-sous" style={{ textAlign: "center" }}>Votre nom s&apos;affiche au client après votre accord.</p>
-    </main>
+        <h2>Publier un trajet</h2>
+        {nbAlertes > 0 && <p className="s">{pluriel(nbAlertes, "groupe")} {nbAlertes > 1 ? "attendent" : "attend"} un autocar au départ de vos zones.</p>}
+        <section className="bloc"><PublierRetour transporteurId={user.id} /></section>
+        <p className="s c">Votre nom s&apos;affiche au client après votre accord.</p>
+      </main>
+    </>
   );
 }
