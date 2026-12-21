@@ -122,7 +122,37 @@ select option { color: #12151B; background-color: #FFFFFF; }
 .app-nav-petit a { padding: 8px 0; }
 .app-nav-petit svg { width: 22px; height: 22px; }
 .app-nav-petit .app-nav-av { width: 24px; height: 24px; font-size: 10.5px; }
-/* En mode appli : place pour la barre en bas de page et bouton d'aide remonté.
-   Le menu du haut reste tel quel : il garde l'accès aux factures, aux avis et à la déconnexion. */
-.mode-app body { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
+/* ---------- Mode appli : habillage de la maquette validée ----------
+   Fond papier, cartes blanches très arrondies, boutons en pilule orange, une seule police,
+   plus de capitales ni de police machine à écrire. Le menu du site et le pied de page
+   sont remplacés par la barre d'appli du haut et la barre flottante du bas. */
+.mode-app { --nav-h: 0px; }
+.mode-app body { background: #F5F1EA; padding-top: 56px; padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
+.mode-app .nav-capsule, .mode-app footer.sombre { display: none; }
 .mode-app .aide-widget { bottom: calc(100px + env(safe-area-inset-bottom, 0px)); }
+
+.app-barre { position: fixed; top: 0; left: 0; right: 0; z-index: 94; height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 16px; background: #fff; border-bottom: 1px solid #E4DFD6; color: #12151B; }
+.app-barre .marque { display: flex; align-items: center; color: #12151B; }
+.app-barre .marque svg { color: #E07B1A; }
+.app-barre .marque > span { font-family: var(--font-inter), -apple-system, sans-serif; font-weight: 800; font-size: 18px; text-transform: none; letter-spacing: -.01em; gap: 8px; }
+.app-barre button { font-size: 14.5px; font-weight: 600; color: #6B7078; padding: 8px 8px 8px 0; }
+.app-barre .droite { font-size: 13.5px; color: #6B7078; }
+.app-barre .ruban { background: #12151B; color: #fff; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; }
+
+.mode-app main { max-width: 520px; margin-left: auto; margin-right: auto; padding: 16px !important; }
+.mode-app .pro { background: #F5F1EA; }
+.mode-app .pro main { max-width: 560px; padding: 14px 12px !important; }
+.mode-app main .font-mono, .mode-app main .font-condensed { font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important; font-variant-numeric: tabular-nums; }
+.mode-app main .uppercase { text-transform: none !important; }
+.mode-app main [class*="tracking-"] { letter-spacing: normal !important; }
+.mode-app .h-display { font-family: var(--font-inter), -apple-system, sans-serif; font-weight: 800; letter-spacing: -.02em !important; line-height: 1.2; text-transform: none !important; }
+.mode-app main h1.h-display { font-size: 22px !important; }
+.mode-app main h2.h-display { font-size: 18px !important; }
+.mode-app .eyebrow { font-family: var(--font-inter), -apple-system, sans-serif; font-size: 12px; font-weight: 700; text-transform: none; letter-spacing: 0; border-radius: 999px; background: #E07B1A; padding: 4px 10px; }
+.mode-app .card { background: #fff; border: 1px solid #E4DFD6; border-radius: 20px; padding: 16px; box-shadow: none; }
+.mode-app .btn { border-radius: 999px; font-size: 15px; font-weight: 700; padding: 13px 16px; }
+.mode-app .btn-primary { background: #E07B1A; color: #12151B; }
+.mode-app .btn-ghost { background: #fff; border-color: #E4DFD6; }
+.mode-app .input { border-radius: 14px; border-color: #E4DFD6; font-size: 16px; }
+.mode-app .label { font-family: var(--font-inter), -apple-system, sans-serif; font-size: 12px; font-weight: 600; text-transform: none; letter-spacing: 0; }
+.mode-app .tag { font-family: var(--font-inter), -apple-system, sans-serif; text-transform: none; letter-spacing: 0; border-radius: 999px; font-size: 12px; padding: 4px 9px; }

@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useState } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { Logo } from "./Logo";
 import { FEATURES } from "@/lib/features";
 
 // Barre de menu flottante du « mode appli » (coque App Store / Google Play).
@@ -20,7 +21,7 @@ const CLIENT: Onglet[] = [
   { href: "/app", label: "Accueil", icone: "maison", exact: true },
   { href: "/mes-demandes", label: "Mes demandes", icone: "liste" },
   ...(FEATURES.retours ? [{ href: "/retours", label: "Retours à vide", icone: "prix" } as Onglet] : []),
-  { href: "/compte", label: "Mon compte", icone: "compte" },
+  { href: "/app/compte", label: "Mon compte", icone: "compte" },
 ];
 const PRO: Onglet[] = [
   { href: "/pro", label: "Demandes", icone: "liste", exact: true },
@@ -28,7 +29,7 @@ const PRO: Onglet[] = [
   ...(FEATURES.retours ? [{ href: "/pro/retours", label: "Retours à vide", icone: "retour" } as Onglet] : []),
   // La bourse entre confrères prend la place des missions dans la barre ; les missions restent dans le menu du haut
   FEATURES.bourse ? { href: "/pro/bourse", label: "Bourse entre confrères", icone: "confreres" } : { href: "/pro/missions", label: "Missions", icone: "missions" },
-  { href: "/pro/profil", label: "Mon entreprise", icone: "compte" },
+  { href: "/app/compte", label: "Mon compte", icone: "compte" },
 ];
 
 function Icone({ nom }: { nom: Onglet["icone"] }) {
@@ -49,6 +50,7 @@ function Icone({ nom }: { nom: Onglet["icone"] }) {
 
 export function AppNav() {
   const chemin = usePathname();
+  const router = useRouter();
   const [actif, setActif] = useState(false);
   const [compte, setCompte] = useState<{ nom: string | null; role: string | null }>({ nom: null, role: null });
   const [petit, setPetit] = useState(false);
@@ -60,12 +62,11 @@ export function AppNav() {
       try { on = localStorage.getItem(CLE_MODE_APP) === "1"; } catch { /* stockage indisponible */ }
       if (!on && typeof navigator !== "undefined" && /DealBusApp/i.test(navigator.userAgent)) on = true;
       setActif(on);
-      document.documentElement.classList.toggle("mode-app", on);
     };
     lire();
     // La page /app prévient quand elle vient d'activer ou de quitter le mode appli
     window.addEventListener("dealbus-mode-app", lire);
-    return () => { window.removeEventListener("dealbus-mode-app", lire); document.documentElement.classList.remove("mode-app"); };
+    return () => window.removeEventListener("dealbus-mode-app", lire);
   }, []);
 
   // Nom et rôle : relus à chaque changement de page (connexion, déconnexion)
@@ -91,14 +92,37 @@ export function AppNav() {
     return () => window.removeEventListener("scroll", surDefilement);
   }, [actif]);
 
-  if (!actif || chemin.startsWith("/admin") || compte.role === "admin") return null;
+  // L'habillage d'appli ne s'applique ni à l'administration ni à un compte administrateur
+  const visible = actif && !chemin.startsWith("/admin") && compte.role !== "admin";
+  useLayoutEffect(() => {
+    document.documentElement.classList.toggle("mode-app", visible);
+    return () => document.documentElement.classList.remove("mode-app");
+  }, [visible]);
+
+  // En mode appli, l'accueil du site laisse la place à l'accueil de l'appli
+  useEffect(() => { if (visible && chemin === "/") router.replace("/app"); }, [visible, chemin, router]);
+
+  if (!visible) return null;
 
   const pro = compte.role === "transporteur" || chemin === "/pro" || chemin.startsWith("/pro/");
   const onglets = pro && compte.role === "transporteur" ? PRO : CLIENT;
   const courant = (o: Onglet) => (o.exact ? chemin === o.href : chemin === o.href || chemin.startsWith(o.href + "/"));
   const initiale = (compte.nom ?? "").trim().charAt(0).toUpperCase();
 
+  // Barre du haut : logo sur les écrans principaux, « Retour » sur les autres
+  const racine = onglets.some((o) => o.href === chemin);
+  const prenom = (compte.nom ?? "").trim().split(/\s+/)[0] ?? "";
+
   return (
+    <>
+    <header className="app-barre">
+      {racine || chemin === "/login"
+        ? <Link href={pro && compte.role === "transporteur" ? "/pro" : "/app"} className="marque" aria-label="Accueil"><Logo size={24} /></Link>
+        : <button type="button" onClick={() => router.back()}>‹ Retour</button>}
+      {pro && compte.role === "transporteur"
+        ? <span className="ruban">Espace pro</span>
+        : <span className="droite">{chemin === "/app" && prenom ? `Bonjour ${prenom}` : ""}</span>}
+    </header>
     <nav className={`app-nav${petit ? " app-nav-petit" : ""}`} aria-label="Menu de l'appli">
       {onglets.map((o) => {
         // Sans compte connecté, « Mon compte » mène à la connexion
@@ -110,5 +134,6 @@ export function AppNav() {
         );
       })}
     </nav>
+    </>
   );
 }
