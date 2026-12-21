@@ -14,7 +14,7 @@ import { FEATURES } from "@/lib/features";
 export const CLE_MODE_APP = "dealbus_app";
 const CLE_NAV = "dealbus_nav"; // cache tenu par components/Nav.tsx : { n: nom, r: rôle }
 
-type Onglet = { href: string; label: string; icone: "maison" | "liste" | "prix" | "envoi" | "retour" | "missions" | "compte"; exact?: boolean };
+type Onglet = { href: string; label: string; icone: "maison" | "liste" | "prix" | "envoi" | "retour" | "missions" | "confreres" | "compte"; exact?: boolean };
 
 const CLIENT: Onglet[] = [
   { href: "/", label: "Accueil", icone: "maison", exact: true },
@@ -26,7 +26,8 @@ const PRO: Onglet[] = [
   { href: "/pro", label: "Demandes", icone: "liste", exact: true },
   { href: "/pro/offres", label: "Mes offres", icone: "envoi" },
   ...(FEATURES.retours ? [{ href: "/pro/retours", label: "Retours à vide", icone: "retour" } as Onglet] : []),
-  { href: "/pro/missions", label: "Missions", icone: "missions" },
+  // La bourse entre confrères prend la place des missions dans la barre ; les missions restent dans le menu du haut
+  FEATURES.bourse ? { href: "/pro/bourse", label: "Bourse entre confrères", icone: "confreres" } : { href: "/pro/missions", label: "Missions", icone: "missions" },
   { href: "/pro/profil", label: "Mon entreprise", icone: "compte" },
 ];
 
@@ -40,6 +41,7 @@ function Icone({ nom }: { nom: Onglet["icone"] }) {
       {nom === "envoi" && <path d="M4 12l16-7-6 15-3-6z" {...p} />}
       {nom === "retour" && (<><path d="M20 8H8a4 4 0 0 0 0 8h8" {...p} /><path d="M13 13l3 3-3 3" {...p} /></>)}
       {nom === "compte" && (<><circle cx="12" cy="8" r="4" {...p} /><path d="M4 20c1.5-4 5-5 8-5s6.5 1 8 5" {...p} /></>)}
+      {nom === "confreres" && (<><circle cx="8" cy="9" r="3" {...p} /><circle cx="17" cy="9" r="3" {...p} /><path d="M2 19c1-3 3.5-4 6-4s5 1 6 4M14 15.5c3-1 6.5 0 8 3.5" {...p} /></>)}
       {nom === "missions" && (<><rect x="4" y="5" width="16" height="15" rx="3" {...p} /><path d="M4 10h16M9 3v4M15 3v4" {...p} /></>)}
     </svg>
   );

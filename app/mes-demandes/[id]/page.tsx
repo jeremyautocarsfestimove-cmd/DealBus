@@ -6,6 +6,8 @@ import "./fiche.css";
 import { createClient } from "@/lib/supabase/server";
 import type { Demande, Offre, TransporteurAnonyme } from "@/lib/types";
 import { RetenirOffre, EnchereCliente, AvisForm } from "./client-actions";
+import { PayerFrais } from "@/components/PayerFrais";
+import { calculFrais, euros, fraisPayesParClient } from "@/lib/frais";
 import { ItineraireMap } from "@/components/ItineraireMap";
 import { Messagerie } from "@/components/Messagerie";
 import { GererDemande } from "./gerer-demande";
@@ -179,7 +181,9 @@ export default async function DemandeDetailPage({ params }: { params: Promise<{ 
 
               {!annulationSignalee && (
                 <p className="text-[13px] text-blanc-dim mt-4 bg-vert-dim border border-vert/30 rounded-sm px-4 py-3">
-                  Vous payez le transporteur directement. DealBus ne prélève rien côté client.
+                  {mission.frais_client_ttc
+                    ? `Frais de service DealBus payés : ${euros(Number(mission.frais_client_ttc))}. Le transport se règle directement avec le transporteur.`
+                    : "Vous payez le transporteur directement. DealBus ne prélève rien côté client."}
                 </p>
               )}
 
@@ -257,6 +261,8 @@ async function DevisView({ demandeId, demande }: { demandeId: string; demande: a
     transporteur: parId.get(o.transporteur_id) ?? null,
   })) as (Offre & { transporteur: TransporteurAnonyme | null })[];
   const minPrix = list[0]?.prix_ttc;
+  // Frais de service payés en ligne par le client : on affiche le total, frais compris
+  const enLigne = fraisPayesParClient(demande?.organisme);
   const maxNote = Math.max(...list.map((o) => o.transporteur?.note_moyenne ?? 0), 0);
 
   return (
@@ -308,9 +314,14 @@ async function DevisView({ demandeId, demande }: { demandeId: string; demande: a
             </p>
 
             <p className="font-mono text-3xl font-semibold border-t border-ligne pt-4 mb-2">
-              {Number(o.prix_ttc).toLocaleString("fr-FR")} €
+              {enLigne ? euros(calculFrais(Number(o.prix_ttc)).total) : `${Number(o.prix_ttc).toLocaleString("fr-FR")} €`}
               <span className="text-xs text-blanc-faint font-normal ml-1.5">TTC</span>
             </p>
+            {enLigne && (
+              <p className="text-[12.5px] text-blanc-faint mb-2">
+                Transport {euros(Number(o.prix_ttc))} + frais de service {euros(calculFrais(Number(o.prix_ttc)).ttc)}
+              </p>
+            )}
 
             <p className="text-[13px] text-blanc-dim mb-2">
               {o.vehicule_type} · {o.vehicule_places} places
@@ -336,7 +347,7 @@ async function DevisView({ demandeId, demande }: { demandeId: string; demande: a
               </details>
             )}
 
-            <RetenirOffre offreId={o.id} />
+            {enLigne ? <PayerFrais cible="offre" id={o.id} prixTransport={Number(o.prix_ttc)} /> : <RetenirOffre offreId={o.id} />}
 
             <details className="mt-4 group">
               <summary className="cursor-pointer font-mono text-[11.5px] uppercase tracking-wider text-blanc-faint hover:text-blanc-dim">

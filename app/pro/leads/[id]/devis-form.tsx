@@ -7,13 +7,17 @@ import { TYPES_VEHICULES } from "../../pro-actions";
 import { INCLUS, coutDeRevient, eur, commissionTaux, type PlanMission, type Tarifs } from "@/lib/assistant-demande";
 import { FEATURES } from "@/lib/features";
 import { ENGAGEMENT_OFFRE, CGU_VERSION } from "@/lib/cgu";
+import { calculFrais, euros } from "@/lib/frais";
+
+const ENGAGEMENT_SANS_COMMISSION = "En envoyant cette offre, je m'engage sur ce prix et sur les conditions d'annulation communes de DealBus. Les frais de service sont payés par le client : aucune commission ne m'est facturée sur cette mission.";
 
 type Vehicule = { id: string; type: string; marque_modele: string | null; places: number; annee: number | null };
 
 export function DevisForm({
-  demandeId, plan, tarifs, nbVehicules, fourchette, nuitsSurPlace,
+  demandeId, plan, tarifs, nbVehicules, fourchette, nuitsSurPlace, fraisClient = false,
 }: {
   demandeId: string;
+  fraisClient?: boolean; // le client paie les frais de service en ligne : aucune commission pour le transporteur
   plan: PlanMission;
   tarifs: Tarifs;
   nbVehicules: number;
@@ -78,13 +82,13 @@ export function DevisForm({
     const { data: { user } } = await supabase.auth.getUser();
 
     const prix = Number(form.prix_ttc);
-    const taux = commissionTaux(prix);
+    const taux = fraisClient ? 0 : commissionTaux(prix);
     const commission = Math.round(prix * taux) / 100;
     const { data: creee, error: err } = await supabase.from("offres").insert({
       demande_id: demandeId,
       transporteur_id: user!.id,
       prix_ttc: prix,
-      engagement_texte: ENGAGEMENT_OFFRE(taux, commission),
+      engagement_texte: fraisClient ? ENGAGEMENT_SANS_COMMISSION : ENGAGEMENT_OFFRE(taux, commission),
       engagement_cgu_version: CGU_VERSION,
       engagement_taux: taux,
       engagement_commission: commission,
@@ -261,12 +265,16 @@ export function DevisForm({
           </div>
         </div>
         <div className="text-[12.5px] text-[#55534E] bg-[#FAFAF8] rounded-lg px-3.5 py-3">
-          {prixSaisi > 0
+          {fraisClient
+            ? (prixSaisi > 0
+              ? <>Aucune commission pour vous : vous touchez vos <strong className="text-[#111]">{eur(prixSaisi)}</strong> en entier. Le client verra <strong className="text-[#111]">{euros(calculFrais(prixSaisi).total)}</strong>, frais de service DealBus compris, et vous règle le transport en direct.</>
+              : <>Aucune commission pour vous : DealBus ajoute ses frais de service au-dessus de votre prix, et c&apos;est le client qui les paie en ligne. Il vous règle le transport en direct.</>)
+            : prixSaisi > 0
             ? <>Commission DealBus si le client vous choisit : <strong className="text-[#111]">{commissionTaux(prixSaisi)} % = {eur(Math.round(prixSaisi * commissionTaux(prixSaisi)) / 100)}</strong> TTC, facturée le lendemain du transport. Le client vous règle en direct.</>
             : <>Commission DealBus uniquement si le client vous choisit (9 %, 7 % ou 5 % selon le prix), facturée le lendemain du transport. Le client vous règle en direct.</>}
         </div>
         <p className="text-[12px] text-blanc-faint">
-          {prixSaisi > 0 ? ENGAGEMENT_OFFRE(commissionTaux(prixSaisi), Math.round(prixSaisi * commissionTaux(prixSaisi)) / 100) : "En envoyant votre offre, vous acceptez de régler la commission DealBus si le client vous choisit, conformément aux articles 12 et 14 des CGU."}
+          {fraisClient ? ENGAGEMENT_SANS_COMMISSION : prixSaisi > 0 ? ENGAGEMENT_OFFRE(commissionTaux(prixSaisi), Math.round(prixSaisi * commissionTaux(prixSaisi)) / 100) : "En envoyant votre offre, vous acceptez de régler la commission DealBus si le client vous choisit, conformément aux articles 12 et 14 des CGU."}
           {" "}Une seule offre par demande : une fois envoyée, elle ne pourra plus être modifiée ni retirée.
         </p>
         {error && <p className="font-mono text-sm text-[#E8735D]">{error}</p>}

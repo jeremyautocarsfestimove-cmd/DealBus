@@ -1,0 +1,35 @@
+# Modèle Codemagic pour la coque DealBus. NON EXÉCUTÉ : à adapter (groupes de variables, signature) avant usage.
+# Pour l'activer, copier ce fichier à la racine du dépôt sous le nom codemagic.yaml.
+workflows:
+  dealbus-android:
+    name: DealBus Android
+    working_directory: mobile
+    environment:
+      node: 22
+      groups:
+        - dealbus_android   # keystore et mots de passe
+    scripts:
+      - npm install
+      - npx cap add android || true
+      - npx cap sync android
+      - cd android && ./gradlew bundleRelease
+    artifacts:
+      - mobile/android/app/build/outputs/**/*.aab
+
+  dealbus-ios:
+    name: DealBus iOS
+    working_directory: mobile
+    environment:
+      node: 22
+      xcode: latest
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: fr.dealbus.app
+    scripts:
+      - npm install
+      - npx cap add ios || true
+      - npx cap sync ios
+      - xcode-project use-profiles
+      - xcode-project build-ipa --workspace ios/App/App.xcworkspace --scheme App
+    artifacts:
+      - build/ios/ipa/*.ipa
