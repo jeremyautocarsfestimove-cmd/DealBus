@@ -19,14 +19,14 @@ type Onglet = { href: string; label: string; icone: "maison" | "liste" | "prix" 
 
 const CLIENT: Onglet[] = [
   { href: "/app", label: "Accueil", icone: "maison", exact: true },
-  { href: "/mes-demandes", label: "Mes demandes", icone: "liste" },
-  ...(FEATURES.retours ? [{ href: "/retours", label: "Retours à vide", icone: "prix" } as Onglet] : []),
+  { href: "/app/demandes", label: "Mes demandes", icone: "liste" },
+  ...(FEATURES.retours ? [{ href: "/app/retours", label: "Retours à vide", icone: "prix" } as Onglet] : []),
   { href: "/app/compte", label: "Mon compte", icone: "compte" },
 ];
 const PRO: Onglet[] = [
-  { href: "/pro", label: "Demandes", icone: "liste", exact: true },
-  { href: "/pro/offres", label: "Mes offres", icone: "envoi" },
-  ...(FEATURES.retours ? [{ href: "/pro/retours", label: "Retours à vide", icone: "retour" } as Onglet] : []),
+  { href: "/app/pro", label: "Demandes", icone: "liste", exact: true },
+  { href: "/app/pro/offres", label: "Mes offres", icone: "envoi" },
+  ...(FEATURES.retours ? [{ href: "/app/pro/retours", label: "Retours à vide", icone: "retour" } as Onglet] : []),
   // La bourse entre confrères prend la place des missions dans la barre ; les missions restent dans le menu du haut
   FEATURES.bourse ? { href: "/pro/bourse", label: "Bourse entre confrères", icone: "confreres" } : { href: "/pro/missions", label: "Missions", icone: "missions" },
   { href: "/app/compte", label: "Mon compte", icone: "compte" },
@@ -47,6 +47,17 @@ function Icone({ nom }: { nom: Onglet["icone"] }) {
     </svg>
   );
 }
+
+// Page du site → écran de l'appli
+const ECRANS: Record<string, string> = {
+  "/": "/app", "/mes-demandes": "/app/demandes", "/retours": "/app/retours",
+  "/pro": "/app/pro", "/pro/offres": "/app/pro/offres", "/pro/retours": "/app/pro/retours",
+};
+// Titre affiché à droite de la barre du haut
+const TITRES: [string, string][] = [
+  ["/app/demandes", "Mes demandes"], ["/mes-demandes", "Ma demande"], ["/app/retours", "Prix fixes"], ["/app/alerte", "Alerte"],
+  ["/app/compte", "Mon compte"], ["/demande", "Demande de devis"], ["/paiement", "Réservation"], ["/login", "Connexion"], ["/aide", "Aide"],
+];
 
 export function AppNav() {
   const chemin = usePathname();
@@ -99,12 +110,17 @@ export function AppNav() {
     return () => document.documentElement.classList.remove("mode-app");
   }, [visible]);
 
-  // En mode appli, l'accueil du site laisse la place à l'accueil de l'appli
-  useEffect(() => { if (visible && chemin === "/") router.replace("/app"); }, [visible, chemin, router]);
+  // En mode appli, les pages du site qui ont leur écran d'appli y renvoient.
+  // « ?complet=1 » garde la page du site (messagerie, annulation, inscription).
+  useEffect(() => {
+    if (!visible || new URLSearchParams(window.location.search).has("complet")) return;
+    const ecran = ECRANS[chemin] ?? (/^\/mes-demandes\/[^/]+$/.test(chemin) ? chemin.replace("/mes-demandes/", "/app/demandes/") : null);
+    if (ecran) router.replace(ecran);
+  }, [visible, chemin, router]);
 
   if (!visible) return null;
 
-  const pro = compte.role === "transporteur" || chemin === "/pro" || chemin.startsWith("/pro/");
+  const pro = compte.role === "transporteur" || chemin === "/pro" || chemin.startsWith("/pro/") || chemin.startsWith("/app/pro");
   const onglets = pro && compte.role === "transporteur" ? PRO : CLIENT;
   const courant = (o: Onglet) => (o.exact ? chemin === o.href : chemin === o.href || chemin.startsWith(o.href + "/"));
   const initiale = (compte.nom ?? "").trim().charAt(0).toUpperCase();
@@ -117,11 +133,11 @@ export function AppNav() {
     <>
     <header className="app-barre">
       {racine || chemin === "/login"
-        ? <Link href={pro && compte.role === "transporteur" ? "/pro" : "/app"} className="marque" aria-label="Accueil"><Logo size={24} /></Link>
+        ? <Link href={pro && compte.role === "transporteur" ? "/app/pro" : "/app"} className="marque" aria-label="Accueil"><Logo size={24} /></Link>
         : <button type="button" onClick={() => router.back()}>‹ Retour</button>}
       {pro && compte.role === "transporteur"
         ? <span className="ruban">Espace pro</span>
-        : <span className="droite">{chemin === "/app" && prenom ? `Bonjour ${prenom}` : ""}</span>}
+        : <span className="droite">{chemin === "/app" ? (prenom ? `Bonjour ${prenom}` : "") : TITRES.find(([c]) => chemin.startsWith(c))?.[1] ?? ""}</span>}
     </header>
     <nav className={`app-nav${petit ? " app-nav-petit" : ""}`} aria-label="Menu de l'appli">
       {onglets.map((o) => {

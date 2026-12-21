@@ -47,8 +47,8 @@ export default async function AppCompte() {
       ? await supabase.from("alertes_retour").select("id", { count: "exact", head: true }).eq("client_id", user.id).eq("active", true).gte("date_fin", aujourdhui)
       : { count: 0 };
     rangs = [
-      { href: "/mes-demandes", label: "Mes demandes" },
-      ...(FEATURES.retours ? [{ href: "/retours#alerte-titre", label: "Mes alertes", detail: alertes ? `${alertes} en cours` : "Aucune" }] : []),
+      { href: "/app/demandes", label: "Mes demandes" },
+      ...(FEATURES.retours ? [{ href: "/app/alerte", label: "Mes alertes", detail: alertes ? `${alertes} en cours` : "Aucune" }] : []),
       { href: "/compte", label: "E-mail et mot de passe" },
       { href: "/aide", label: "Aide" },
     ];

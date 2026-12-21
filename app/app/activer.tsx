@@ -14,7 +14,7 @@ export function ActiverModeApp({ role }: { role: string | null }) {
     } catch { /* stockage indisponible */ }
     window.dispatchEvent(new Event("dealbus-mode-app"));
     if (quitter) window.location.replace("/");
-    else if (role === "transporteur") window.location.replace("/pro");
+    else if (role === "transporteur") window.location.replace("/app/pro");
     else if (role === "admin") window.location.replace("/admin");
   }, [role]);
   return null;

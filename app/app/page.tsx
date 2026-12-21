@@ -53,14 +53,14 @@ export default async function AppAccueil() {
             <h1 className="appli-titre">Des autocars à prix réduit</h1>
             <p className="appli-sous">Un autocar qui rentre à vide coûte moins cher. Prix fixe pour le véhicule entier.</p>
             {liste.map((r) => (
-              <Link key={r.id} href="/retours" className="appli-mini">
+              <Link key={r.id} href="/app/retours" className="appli-mini">
                 <span><b>{ville(r.depart_adresse)} → {ville(r.arrivee_adresse)}</b><span className="appli-sous">{jour(r.date_dispo)} · {r.places} places</span></span>
                 <span className="appli-prix">{prix(r.prix_fixe)}</span>
               </Link>
             ))}
             {!liste.length && <p className="appli-sous">Aucun trajet publié pour le moment. Créez une alerte pour être prévenu du prochain.</p>}
-            <Link href="/retours" className="appli-btn">{liste.length ? "Voir tous les trajets" : "Créer une alerte"}</Link>
-            {liste.length > 0 && <Link href="/retours#alerte-titre" className="appli-lien">M&apos;alerter quand un autocar passe par chez moi</Link>}
+            <Link href="/app/retours" className="appli-btn">{liste.length ? "Voir tous les trajets" : "Créer une alerte"}</Link>
+            {liste.length > 0 && <Link href="/app/alerte" className="appli-lien">M&apos;alerter quand un autocar passe par chez moi</Link>}
           </section>
         )}
 
@@ -71,7 +71,7 @@ export default async function AppAccueil() {
             </div>
             <p className="appli-trajet">{ville(demande.depart_adresse)}<i>→</i>{ville(demande.arrivee_adresse)}</p>
             <p className="appli-sous">{jour(demande.date_aller)} · {demande.passagers} passagers</p>
-            <Link href={`/mes-demandes/${demande.id}`} className="appli-btn">{nbOffres ? "Comparer les offres" : "Voir ma demande"}</Link>
+            <Link href={`/app/demandes/${demande.id}`} className="appli-btn">{nbOffres ? "Comparer les offres" : "Voir ma demande"}</Link>
           </section>
         )}
 
@@ -85,7 +85,7 @@ export default async function AppAccueil() {
           <section className="appli-carte">
             <p className="appli-trajet">Vous êtes transporteur ?</p>
             <p className="appli-sous">Demandes de devis, retours à vide{FEATURES.bourse ? ", bourse entre confrères" : ""}.</p>
-            <Link href="/pro" className="appli-btn clair">Ouvrir l&apos;espace pro</Link>
+            <Link href="/app/pro" className="appli-btn clair">Ouvrir l&apos;espace pro</Link>
           </section>
         )}
       </main>
