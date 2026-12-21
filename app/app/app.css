@@ -21,3 +21,7 @@
 .appli-btn { display: block; text-align: center; font-weight: 700; font-size: 15px; padding: 13px 16px; border-radius: 999px; background: var(--orange); color: var(--encre); }
 .appli-btn.clair { background: #fff; border: 1px solid var(--trait); }
 .appli-lien { text-align: center; font-size: 13px; text-decoration: underline; color: #C9CBD0; }
+.appli-rangs { padding: 4px 16px; gap: 0; }
+.appli-rang { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 0; border-bottom: 1px solid var(--trait); font-weight: 600; font-size: 15px; }
+.appli-rang:last-child { border-bottom: 0; }
+.appli-rang small { color: var(--gris); font-weight: 500; font-size: 13px; text-align: right; }

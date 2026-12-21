@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Logo } from "@/components/Logo";
 import { createClient } from "@/lib/supabase/server";
 import { FEATURES } from "@/lib/features";
 import { calculFrais, euros } from "@/lib/frais";
@@ -40,19 +39,14 @@ export default async function AppAccueil() {
     const { count } = await supabase.from("offres").select("id", { count: "exact", head: true }).eq("demande_id", demande.id);
     nbOffres = count ?? 0;
   }
-  const prenom = (profil?.nom ?? "").trim().split(/\s+/)[0] ?? "";
   const prix = (p: number) => (FEATURES.fraisService ? euros(calculFrais(Number(p)).total) : `${Number(p).toLocaleString("fr-FR")} €`);
   const liste = (retours ?? []) as any[];
 
   return (
     <div className="appli">
       <ActiverModeApp role={profil?.role ?? null} />
-      <header className="appli-barre">
-        <span className="marque"><Logo /></span>
-        <span className="bonjour">{user ? (prenom ? `Bonjour ${prenom}` : "Bonjour") : <Link href="/login?next=/app" className="underline">Se connecter</Link>}</span>
-      </header>
-
       <main className="appli-corps">
+        {!user && <p className="appli-sous"><Link href="/login?next=/app" className="underline">Connectez-vous</Link> pour suivre vos demandes et créer des alertes.</p>}
         {FEATURES.retours && (
           <section className="appli-carte sombre">
             <span className="appli-puce">Retours à vide</span>
