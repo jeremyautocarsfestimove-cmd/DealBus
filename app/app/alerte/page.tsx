@@ -6,7 +6,7 @@ import { FormAlerte, type AlerteApp } from "./form";
 export const metadata = { title: "Alerte retour à vide", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
-// Écran « Alerte » de l'appli : créer une alerte, voir et supprimer celles en cours.
+// Écran « Nouvelle alerte » de l'appli : créer une alerte, voir et supprimer celles en cours.
 export default async function AppAlerte() {
   if (!FEATURES.retours) redirect("/app");
   const supabase = await createClient();

@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { Logo } from "./Logo";
 import { FEATURES } from "@/lib/features";
 
 // Barre de menu flottante du « mode appli » (coque App Store / Google Play).
@@ -55,8 +54,10 @@ const ECRANS: Record<string, string> = {
 };
 // Titre affiché à droite de la barre du haut
 const TITRES: [string, string][] = [
-  ["/app/demandes", "Mes demandes"], ["/mes-demandes", "Ma demande"], ["/app/retours", "Prix fixes"], ["/app/alerte", "Alerte"],
-  ["/app/compte", "Mon compte"], ["/demande", "Demande de devis"], ["/paiement", "Réservation"], ["/login", "Connexion"], ["/aide", "Aide"],
+  ["/app/demandes/", "Ma demande"], ["/mes-demandes", "Ma demande"], ["/app/alerte", "Nouvelle alerte"],
+  ["/demande", "Demande de devis"], ["/paiement", "Réservation"], ["/login", "Connexion"], ["/aide", "Aide"], ["/compte", "Mes informations"], ["/cgu", "CGU"],
+  ["/pro/leads", "Votre offre"], ["/pro/missions", "Missions"], ["/pro/factures", "Factures"], ["/pro/avis", "Avis clients"],
+  ["/pro/profil", "Mon entreprise"], ["/pro/bourse", "Entre confrères"],
 ];
 
 export function AppNav() {
@@ -105,10 +106,15 @@ export function AppNav() {
 
   // L'habillage d'appli ne s'applique ni à l'administration ni à un compte administrateur
   const visible = actif && !chemin.startsWith("/admin") && compte.role !== "admin";
+  const proMode = compte.role === "transporteur";
+  // Écran principal (un onglet du menu) ou écran secondaire (barre du haut avec « retour », pas de menu)
+  const principal = (proMode ? PRO : CLIENT).some((o) => o.href === chemin);
   useLayoutEffect(() => {
-    document.documentElement.classList.toggle("mode-app", visible);
-    return () => document.documentElement.classList.remove("mode-app");
-  }, [visible]);
+    const h = document.documentElement;
+    h.classList.toggle("mode-app", visible);
+    h.classList.toggle("app-sous", visible && !principal);
+    return () => { h.classList.remove("mode-app"); h.classList.remove("app-sous"); };
+  }, [visible, principal]);
 
   // En mode appli, les pages du site qui ont leur écran d'appli y renvoient.
   // « ?complet=1 » garde la page du site (messagerie, annulation, inscription).
@@ -125,20 +131,23 @@ export function AppNav() {
   const courant = (o: Onglet) => (o.exact ? chemin === o.href : chemin === o.href || chemin.startsWith(o.href + "/"));
   const initiale = (compte.nom ?? "").trim().charAt(0).toUpperCase();
 
-  // Barre du haut : logo sur les écrans principaux, « Retour » sur les autres
-  const racine = onglets.some((o) => o.href === chemin);
-  const prenom = (compte.nom ?? "").trim().split(/\s+/)[0] ?? "";
+  const titre = TITRES.find(([c]) => chemin.startsWith(c))?.[1] ?? "";
+
+  // Écran secondaire : barre du haut avec le retour et le titre, sans menu
+  if (!principal) {
+    return (
+      <header className="app-barre">
+        <button type="button" onClick={() => router.back()} aria-label="Retour">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        </button>
+        <b>{titre}</b>
+        <span />
+      </header>
+    );
+  }
 
   return (
     <>
-    <header className="app-barre">
-      {racine || chemin === "/login"
-        ? <Link href={pro && compte.role === "transporteur" ? "/app/pro" : "/app"} className="marque" aria-label="Accueil"><Logo size={24} /></Link>
-        : <button type="button" onClick={() => router.back()}>‹ Retour</button>}
-      {pro && compte.role === "transporteur"
-        ? <span className="ruban">Espace pro</span>
-        : <span className="droite">{chemin === "/app" ? (prenom ? `Bonjour ${prenom}` : "") : TITRES.find(([c]) => chemin.startsWith(c))?.[1] ?? ""}</span>}
-    </header>
     <nav className={`app-nav${petit ? " app-nav-petit" : ""}`} aria-label="Menu de l'appli">
       {onglets.map((o) => {
         // Sans compte connecté, « Mon compte » mène à la connexion

@@ -13,7 +13,7 @@ export function Deconnexion() {
     window.location.replace("/app");
   }
   return (
-    <button type="button" className="appli-btn clair w-full disabled:opacity-50" disabled={busy} onClick={sortir}>
+    <button type="button" className="btn clair" disabled={busy} onClick={sortir}>
       {busy ? "Déconnexion…" : "Se déconnecter"}
     </button>
   );

@@ -5,12 +5,12 @@ import type { RetourVide } from "@/lib/types";
 import { FEATURES } from "@/lib/features";
 import { calculFrais, euros } from "@/lib/frais";
 import { ReserverRetourButton } from "@/app/retours/reserver-button";
-import { jour, Trajet } from "../ui";
+import { Ic, Trajet, heure, jour } from "../ui";
 
-export const metadata = { title: "Retours à vide", robots: { index: false, follow: false } };
+export const metadata = { title: "Prix réduits", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
-// Écran « Prix fixes » de l'appli : les autocars qui rentrent à vide, et l'alerte.
+// Écran « Prix réduits » (maquette validée, écran 5) : les autocars qui rentrent à vide, et l'alerte.
 export default async function AppRetours() {
   if (!FEATURES.retours) redirect("/app");
   const supabase = await createClient();
@@ -27,32 +27,30 @@ export default async function AppRetours() {
   const prix = (p: number) => (FEATURES.fraisService ? euros(calculFrais(Number(p)).total) : euros(Number(p)));
 
   return (
-    <main className="appli-corps">
-      <h1 className="appli-titre">Un autocar rentre à vide. Profitez du trajet.</h1>
-      <p className="appli-sous">
-        Prix pour l&apos;autocar entier{FEATURES.fraisService ? ", frais de service inclus. Vous payez les frais quand le transporteur a accepté" : ". Le transporteur valide avant confirmation"}.
-      </p>
+    <>
+      <div className="titre-page"><h1>Prix réduits</h1><Link href="/app/alerte" className="plus" aria-label="Créer une alerte"><Ic n="cloche" /></Link></div>
+      <main className="corps">
+        <p className="intro">Un autocar rentre à vide : vous le réservez en entier, à prix fixe{FEATURES.fraisService ? ", frais de service inclus" : ""}.</p>
 
-      <section className="appli-carte neuve">
-        <p className="appli-trajet">{alertes ? `${alertes} alerte${alertes > 1 ? "s" : ""} en cours` : "Aucun trajet ne vous convient ?"}</p>
-        <p className="appli-sous">Indiquez votre trajet et votre période. Vous êtes prévenu par e-mail dès qu&apos;un autocar correspond.</p>
-        <Link href="/app/alerte" className="appli-btn">{alertes ? "Voir mes alertes" : "Créer une alerte"}</Link>
-      </section>
+        {liste.map((r) => {
+          const x = resa.get(r.id);
+          return (
+            <section key={r.id} className="bloc">
+              <div className="tete-t"><span className="g"><Trajet de={r.depart_adresse} vers={r.arrivee_adresse} /><span className="s">{jour(r.date_dispo)}</span></span><span className="px">{prix(r.prix_fixe)}</span></div>
+              <div className="inclus"><span className="v">Vérifié</span><span>{r.places} places</span>{r.heure_apres ? <span>Après {heure(r.heure_apres)}</span> : null}</div>
+              <ReserverRetourButton retourId={r.id} reservationId={x?.id ?? null} prixTransport={Number(r.prix_fixe)}
+                initialStatut={(x?.statut as "en_attente" | "a_payer" | "validee" | "refusee" | undefined) ?? "idle"} />
+            </section>
+          );
+        })}
+        {!liste.length && <p className="s c">Aucun trajet publié pour le moment.</p>}
 
-      {liste.map((r) => {
-        const x = resa.get(r.id);
-        return (
-          <section key={r.id} className="appli-carte">
-            <div className="appli-ligne"><Trajet de={r.depart_adresse} vers={r.arrivee_adresse} /><span className="appli-prix grand">{prix(r.prix_fixe)}</span></div>
-            <p className="appli-sous">{jour(r.date_dispo)}{r.heure_apres ? ` · départ après ${String(r.heure_apres).slice(0, 5).replace(":", " h ")}` : ""}</p>
-            <div className="appli-infos"><span className="appli-tag ok">Transporteur vérifié</span><span className="appli-tag">{r.places} places</span></div>
-            <ReserverRetourButton retourId={r.id} reservationId={x?.id ?? null} prixTransport={Number(r.prix_fixe)}
-              initialStatut={(x?.statut as "en_attente" | "a_payer" | "validee" | "refusee" | undefined) ?? "idle"} />
-          </section>
-        );
-      })}
-      {!liste.length && <p className="appli-sous" style={{ textAlign: "center" }}>Aucun trajet publié pour le moment.</p>}
-      <Link href="/demande" className="appli-lien gris">Ou demander un devis à date fixe</Link>
-    </main>
+        <Link href="/app/alerte" className="alerte">
+          <Ic n="cloche" />
+          <span><b>{alertes ? `${alertes} alerte${alertes > 1 ? "s" : ""} en cours` : "Pas le bon trajet ?"}</b><br />{alertes ? "Voir ou modifier mes alertes." : "Créez une alerte, vous êtes prévenu dès qu'un autocar correspond."}</span>
+          <Ic n="droite" />
+        </Link>
+      </main>
+    </>
   );
 }
