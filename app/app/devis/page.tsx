@@ -5,5 +5,5 @@ import { FormDevis } from "./form";
 export const metadata = { title: "Demande de devis | DealBus", robots: { index: false, follow: false } };
 
 export default function Devis() {
-  return <Suspense><FormDevis /></Suspense>;
+  return <div className="plein"><Suspense><FormDevis /></Suspense></div>;
 }
