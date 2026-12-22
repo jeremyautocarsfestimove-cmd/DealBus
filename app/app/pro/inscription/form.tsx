@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { lireZones, messageZonesInvalides } from "@/lib/zones";
 import { EcranOk, Ic } from "../../ok";
 import { Liste, Option } from "../../liste";
 
@@ -32,7 +33,8 @@ export function FormInscription({ connecte, email, sansCommission }: { connecte:
     const requis = ["raison_sociale", "adresse", "code_postal", "ville", "siren", "licence_transport", "prenom", "nom", "telephone", "email"] as const;
     if (requis.some((k) => !form[k].trim())) { setErreur("Tous les champs sont à remplir."); return; }
     if (!/^\d{9}(\d{5})?$/.test(form.siren.replace(/\s/g, ""))) { setErreur("SIREN (9 chiffres) ou SIRET (14 chiffres) invalide."); return; }
-    const zones = [...new Set(form.zones.split(/[,\s;/|]+/).map((z) => z.trim().toUpperCase()).filter(Boolean).map((z) => (/^\d$/.test(z) ? `0${z}` : z)).filter((z) => /^(\d{2,3}|2A|2B)$/.test(z)))];
+    const { zones, invalides } = lireZones(form.zones);
+    if (invalides.length) { setErreur(messageZonesInvalides(invalides)); return; }
     if (!zones.length) { setErreur("Indiquez au moins un département de prise en charge (par exemple 76, 2A, 974)."); return; }
     if (!connecte && form.password.length < 6) { setErreur("Mot de passe : 6 caractères au moins."); return; }
     if (!cgu) { setErreur("Acceptez les CGU pour terminer."); return; }
