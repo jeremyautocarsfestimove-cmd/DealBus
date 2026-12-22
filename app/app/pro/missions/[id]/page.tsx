@@ -30,7 +30,6 @@ export default async function AppProMission({ params }: { params: Promise<{ id: 
   const prix = Number(m.prix_final), commission = Number(m.commission_montant ?? 0);
   const organisme = ORGANISMES.find((o) => o.id === m.demande?.organisme)?.label.replace(/^Une? /, "");
   const tel = m.client?.telephone ? String(m.client.telephone).replace(/\s/g, "") : "";
-  const complet = `/pro/missions/${id}?complet=1`;
   const annulationEnCours = m.annulation_demandee_at && !m.annulation_decision;
 
   return (
@@ -66,7 +65,7 @@ export default async function AppProMission({ params }: { params: Promise<{ id: 
           {m.demande?.id && <Link href={`/app/pro/offre/${m.demande.id}/detail`} className="rang"><Rang icone="doc" titre="Détail de la demande" /></Link>}
           {m.demande?.id && <Link href={`/app/pro/offre/${m.demande.id}/messages`} className="rang"><Rang icone="envoi" titre="Messages avec le client" /></Link>}
           <Link href="/aide" className="rang"><Rang icone="aide" titre="Signaler un problème" /></Link>
-          {m.statut === "a_venir" && !annulationEnCours && <Link href={complet} className="rang"><Rang icone="croix" titre="Annuler la mission" /></Link>}
+          {m.statut === "a_venir" && !annulationEnCours && <Link href={`/app/pro/missions/${id}/annuler`} className="rang"><Rang icone="croix" titre="Annuler la mission" /></Link>}
         </div>
       </main>
       {m.statut === "a_venir" && !annulationEnCours && <div className="pied"><TerminerMission id={id} commission={commission > 0} /></div>}

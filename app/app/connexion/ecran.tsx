@@ -197,7 +197,7 @@ export function EcranConnexion({ next, vueInitiale, couverture, carte }: { next:
         </main>
         <div className="bas">
           {pro
-            ? <Link className="btn" href="/pro?complet=1#inscription">Commencer l&apos;inscription</Link>
+            ? <Link className="btn" href="/app/pro/inscription">Commencer l&apos;inscription</Link>
             : <button type="button" className="btn" disabled={busy} onClick={inscrire}>{busy ? "Création…" : "Créer mon compte"}</button>}
           {!pro && <p className="cgu">En créant un compte, vous acceptez les <Link href="/cgu">CGU de DealBus</Link>.</p>}
           <p className="lienbas">Déjà inscrit ? <button type="button" onClick={() => aller("connexion")}><b>Se connecter</b></button></p>

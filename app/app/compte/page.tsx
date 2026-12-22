@@ -44,17 +44,17 @@ export default async function AppCompte() {
     groupes = [
       [
         { href: "/app/pro/entreprise", icone: "compte", titre: "Mon entreprise", detail: t!.statut === "valide" ? "Vérifiée" : "À compléter" },
-        { href: "/pro/profil?complet=1#zones", icone: "liste", titre: "Mes zones", detail: zones ? `${zones} départements` : "À indiquer" },
-        { href: "/pro/profil?complet=1#vehicules", icone: "bus", titre: "Mes véhicules", detail: vehicules ? `${vehicules}` : "À ajouter" },
+        { href: "/app/pro/entreprise/zones", icone: "liste", titre: "Mes zones", detail: zones ? `${zones} départements` : "À indiquer" },
+        { href: "/app/pro/entreprise/vehicules", icone: "bus", titre: "Mes véhicules", detail: vehicules ? `${vehicules}` : "À ajouter" },
       ],
       [
         { href: "/app/pro/missions", icone: "liste", titre: "Missions", detail: missions ? `${missions} à venir` : "" },
-        { href: "/pro/factures", icone: "doc", titre: "Factures", detail: factures ? `${factures} à régler` : "À jour" },
-        { href: "/pro/avis", icone: "etoile", titre: "Avis clients", detail: avis ? `${avis}` : "" },
+        { href: "/app/pro/factures", icone: "doc", titre: "Factures", detail: factures ? `${factures} à régler` : "À jour" },
+        { href: "/app/pro/avis", icone: "etoile", titre: "Avis clients", detail: avis ? `${avis}` : "" },
         ...(FEATURES.bourse ? [{ href: "/app/pro/bourse/abonnement", icone: "confreres", titre: "Abonnement confrères", detail: abo?.actif ? "Actif" : "9,99 € HT par mois" }] : []),
       ],
       [
-        { href: "/compte", icone: "cadenas", titre: "E-mail et mot de passe" },
+        { href: "/app/compte/informations", icone: "cadenas", titre: "Coordonnées et mot de passe" },
         { href: "/aide", icone: "aide", titre: "Aide", detail: "Écrire à DealBus" },
         { href: "/cgu", icone: "doc", titre: "CGU et confidentialité" },
       ],
@@ -69,13 +69,13 @@ export default async function AppCompte() {
     const organisme = ORGANISMES.find((o) => o.id === profil?.organisme)?.label;
     if (organisme) sous = organisme.replace(/^Une? /, "").replace(/^./, (c: string) => c.toUpperCase());
     groupes = [
-      [{ href: "/compte", icone: "compte", titre: "Mes informations", detail: "Nom, e-mail" }],
+      [{ href: "/app/compte/informations", icone: "compte", titre: "Mes informations", detail: "Nom, téléphone" }],
       [
         { href: "/app/demandes", icone: "liste", titre: "Mes demandes", detail: demandes ? `${demandes} en cours` : "" },
         ...(FEATURES.retours ? [{ href: "/app/alerte", icone: "cloche", titre: "Mes alertes", detail: alertes ? `${alertes} active${alertes > 1 ? "s" : ""}` : "Aucune" }] : []),
       ],
       [
-        { href: "/compte", icone: "cadenas", titre: "Mot de passe" },
+        { href: "/app/compte/informations", icone: "cadenas", titre: "Mot de passe" },
         { href: "/aide", icone: "aide", titre: "Aide", detail: "Écrire à DealBus" },
         { href: "/cgu", icone: "doc", titre: "CGU et confidentialité" },
       ],

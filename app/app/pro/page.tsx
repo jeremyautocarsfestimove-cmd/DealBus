@@ -26,7 +26,7 @@ export default async function AppPro() {
   if (!ctx) redirect("/app/connexion?vue=connexion&next=/app/pro");
   const { user, transporteur, compteurs } = ctx;
   if (!transporteur) {
-    return <main className="corps"><ActiverModeApp role={null} /><Vide titre="Espace transporteur" texte="Recevez les demandes d'autocar de votre secteur et répondez avec votre prix." href="/pro?complet=1" bouton="Inscrire mon entreprise" /></main>;
+    return <main className="corps"><ActiverModeApp role={null} /><Vide titre="Espace transporteur" texte="Recevez les demandes d'autocar de votre secteur et répondez avec votre prix." href="/app/pro/inscription" bouton="Inscrire mon entreprise" /></main>;
   }
   if (transporteur.statut !== "valide") {
     return <main className="corps"><Vide titre={transporteur.statut === "suspendu" ? "Compte suspendu" : "Compte en cours de validation"} texte={transporteur.statut === "suspendu" ? "Votre accès aux demandes est suspendu. Contactez-nous pour en savoir plus." : "Nous vérifions votre titre d'exercice et votre RC Pro. Vous recevez un e-mail dès l'activation."} /></main>;

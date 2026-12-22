@@ -51,13 +51,15 @@ function Icone({ nom }: { nom: Onglet["icone"] }) {
 const ECRANS: Record<string, string> = {
   "/": "/app", "/mes-demandes": "/app/demandes", "/retours": "/app/retours",
   "/pro": "/app/pro", "/pro/offres": "/app/pro/offres", "/pro/retours": "/app/pro/retours",
-  "/pro/missions": "/app/pro/missions", "/pro/bourse": "/app/pro/bourse", "/pro/profil": "/app/pro/entreprise",
+  "/pro/missions": "/app/pro/missions", "/pro/bourse": "/app/pro/bourse", "/pro/profil": "/app/pro/entreprise", "/pro/factures": "/app/pro/factures", "/pro/avis": "/app/pro/avis", "/compte": "/app/compte/informations",
 };
 // Écrans plein écran : ils ont leur propre barre, ni menu ni barre du haut
-const PLEIN = ["/app/connexion", "/app/devis"];
+const PLEIN = ["/app/connexion", "/app/devis", "/app/pro/inscription"];
 // Titre affiché à droite de la barre du haut
 const TITRES: [string, string][] = [
   ["/app/demandes/", "Ma demande"], ["/app/pro/offre/", "Votre offre"], ["/app/pro/missions/", "Mission"], ["/app/pro/missions", "Missions"], ["/app/pro/entreprise", "Mon entreprise"],
+  ["/app/pro/entreprise/zones", "Mes zones"], ["/app/pro/entreprise/vehicules", "Mes véhicules"], ["/app/pro/entreprise/depot", "Dépôt et tarifs"], ["/app/pro/entreprise/cgv", "Mes CGV"], ["/app/pro/entreprise/suppression", "Mon compte"],
+  ["/app/pro/factures", "Factures"], ["/app/pro/avis", "Avis clients"], ["/app/compte/informations", "Mes informations"],
   ["/app/pro/bourse/publier", "Confier une mission"], ["/app/pro/bourse/abonnement", "Abonnement"], ["/app/compte/supprimer", "Mon compte"], ["/mes-demandes", "Ma demande"], ["/app/alerte", "Nouvelle alerte"],
   ["/demande", "Demande de devis"], ["/paiement", "Réservation"], ["/login", "Connexion"], ["/aide", "Aide"], ["/compte", "Mes informations"], ["/cgu", "CGU"],
   ["/pro/leads", "Votre offre"], ["/pro/missions", "Missions"], ["/pro/factures", "Factures"], ["/pro/avis", "Avis clients"],
@@ -127,9 +129,9 @@ export function AppNav() {
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     if (!visible || q.has("complet")) return;
-    // Connexion et demande de devis : l'écran de l'appli, en gardant les paramètres (sauf la modification d'une demande, restée sur le site)
+    // Connexion et demande de devis : l'écran de l'appli, en gardant les paramètres 
     if (chemin === "/login") { router.replace(`/app/connexion${q.size ? `?vue=connexion&${q}` : "?vue=connexion"}`); return; }
-    if (chemin === "/demande" && !q.has("modifier")) { router.replace(`/app/devis${q.size ? `?${q}` : ""}`); return; }
+    if (chemin === "/demande") { router.replace(`/app/devis${q.size ? `?${q}` : ""}`); return; }
     const ecran = ECRANS[chemin]
       ?? (/^\/mes-demandes\/[^/]+$/.test(chemin) ? chemin.replace("/mes-demandes/", "/app/demandes/")
       : /^\/pro\/leads\/[^/]+$/.test(chemin) ? chemin.replace("/pro/leads/", "/app/pro/offre/")
@@ -145,7 +147,7 @@ export function AppNav() {
   const courant = (o: Onglet) => (o.exact ? chemin === o.href : chemin === o.href || chemin.startsWith(o.href + "/"));
   const initiale = (compte.nom ?? "").trim().charAt(0).toUpperCase();
 
-  const titre = chemin.endsWith("/messages") ? "Messages" : chemin.endsWith("/detail") ? "La demande" : TITRES.find(([c]) => chemin.startsWith(c))?.[1] ?? "";
+  const titre = chemin.endsWith("/messages") ? "Messages" : chemin.endsWith("/annuler") ? "Annulation" : chemin.endsWith("/gerer") ? "Ma demande" : chemin.endsWith("/detail") ? "La demande" : TITRES.find(([c]) => chemin.startsWith(c))?.[1] ?? "";
 
   // Écran secondaire : barre du haut avec le retour et le titre, sans menu
   if (!principal) {
