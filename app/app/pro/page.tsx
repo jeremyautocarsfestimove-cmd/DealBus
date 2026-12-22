@@ -69,7 +69,7 @@ export default async function AppPro() {
           {(nbOffres > 0 || nbMissions > 0) && " "}
           {nbOffres > 0 && <Link href="/app/pro/offres"><b>{pluriel(nbOffres, "offre")}</b> en attente</Link>}
           {nbOffres > 0 && nbMissions > 0 && " et "}
-          {nbMissions > 0 && <Link href="/pro/missions"><b>{pluriel(nbMissions, "mission")}</b>{prochaine ? ` le ${jourMission(prochaine)}` : " à venir"}</Link>}
+          {nbMissions > 0 && <Link href="/app/pro/missions"><b>{pluriel(nbMissions, "mission")}</b>{prochaine ? ` le ${jourMission(prochaine)}` : " à venir"}</Link>}
           {(nbOffres > 0 || nbMissions > 0) && "."}
         </p>
       </header>
@@ -104,7 +104,7 @@ export default async function AppPro() {
               </div>
               <div className="bas-t">
                 <span className="s">{rep ? <>Repère : <b className="n">{eur(rep.min)} à {eur(rep.max)}</b></> : ""}</span>
-                <Link href={`/pro/leads/${d.id}`} className="mini">Faire une offre</Link>
+                <Link href={`/app/pro/offre/${d.id}`} className="mini">Faire une offre</Link>
               </div>
               <MasquerDemande transporteurId={user.id} demandeId={d.id} />
             </section>

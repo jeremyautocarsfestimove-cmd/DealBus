@@ -587,3 +587,16 @@
 .appli .fermer{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--trait);display:grid;place-items:center;color:var(--gris);background:#fff;font:inherit;cursor:pointer}
 .appli .feuille .q{font-size:22px}
 .appli .feuille .coche a{text-decoration:underline}
+/* ---------- Écrans transporteur : offre, mission, bourse, entreprise ---------- */
+.appli label.saisie{cursor:text}
+.appli .prix-s{display:flex;justify-content:center;align-items:baseline;gap:6px}
+.appli .prix-s input{width:4.2ch;min-width:2ch;max-width:70%;field-sizing:content;border:0;outline:0;background:transparent;text-align:right;font:inherit;font-size:52px;font-weight:700;letter-spacing:-.04em;line-height:1.1;color:var(--orange-t);padding:0}
+.appli .prix-s input::placeholder{color:var(--pale)}
+.appli a.lien2{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;text-decoration:underline}
+.appli a.lien2 svg{width:18px;height:18px;flex:none}
+.appli .btn.off{color:var(--gris);box-shadow:inset 0 0 0 1px var(--trait);font-weight:500;font-size:14px}
+.appli .duo .btn{padding:13px 8px}
+.appli a.bloc{display:flex}
+.appli .px small{font-size:12px;font-weight:600;color:var(--gris)}
+.appli .grandp small{font-size:14px}
+.appli .groupe button.rang{display:grid;width:100%;background:none;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer}

@@ -12,6 +12,7 @@ import { ENGAGEMENT_TEXTE } from "@/lib/engagement";
 import { departementDepuisAdresse } from "@/lib/departement";
 import { CLE_MODE_APP } from "@/components/AppNav";
 import { EcranOk, Ic, Suivi } from "../ok";
+import { Liste, Option } from "../liste";
 
 const CLE_BROUILLON = "dealbus_devis";
 const VIDE = {
@@ -24,21 +25,6 @@ type Form = typeof VIDE;
 const TYPES = [["aller_retour", "Aller-retour"], ["aller_simple", "Aller simple"], ["circuit", "Circuit"]] as const;
 const libType = (t: string) => TYPES.find(([id]) => id === t)?.[1].toLowerCase() ?? "";
 const jourLong = (d: string) => (d ? new Date(`${d}T12:00:00`).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "long", year: "numeric" }) : "");
-
-// Liste déroulante de la maquette : le champ, puis les choix qui s'ouvrent en dessous.
-function Liste({ titre, valeur, vide, ouverte, basculer, children }: { titre: string; valeur: string; vide: string; ouverte: boolean; basculer: () => void; children: React.ReactNode }) {
-  return (
-    <>
-      <button type="button" className={`champ liste${ouverte ? " ouverte" : ""}`} aria-expanded={ouverte} onClick={basculer}>
-        <small>{titre}</small>{valeur ? <b>{valeur}</b> : <em>{vide}</em>}<Ic n="bas" className="chv" />
-      </button>
-      {ouverte && <div className="options" role="listbox" aria-label={titre}>{children}</div>}
-    </>
-  );
-}
-function Option({ on, children, choisir }: { on: boolean; children: React.ReactNode; choisir: () => void }) {
-  return <button type="button" role="option" aria-selected={on} className={on ? "on" : ""} onClick={choisir}>{children}{on && <Ic n="ok" />}</button>;
-}
 
 export function FormDevis() {
   const router = useRouter();

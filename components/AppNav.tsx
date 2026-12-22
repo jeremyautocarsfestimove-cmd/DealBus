@@ -27,7 +27,7 @@ const PRO: Onglet[] = [
   { href: "/app/pro/offres", label: "Mes offres", icone: "envoi" },
   ...(FEATURES.retours ? [{ href: "/app/pro/retours", label: "Retours à vide", icone: "retour" } as Onglet] : []),
   // La bourse entre confrères prend la place des missions dans la barre ; les missions restent dans le menu du haut
-  FEATURES.bourse ? { href: "/pro/bourse", label: "Bourse entre confrères", icone: "confreres" } : { href: "/pro/missions", label: "Missions", icone: "missions" },
+  FEATURES.bourse ? { href: "/app/pro/bourse", label: "Bourse entre confrères", icone: "confreres" } : { href: "/app/pro/missions", label: "Missions", icone: "missions" },
   { href: "/app/compte", label: "Mon compte", icone: "compte" },
 ];
 
@@ -51,12 +51,14 @@ function Icone({ nom }: { nom: Onglet["icone"] }) {
 const ECRANS: Record<string, string> = {
   "/": "/app", "/mes-demandes": "/app/demandes", "/retours": "/app/retours",
   "/pro": "/app/pro", "/pro/offres": "/app/pro/offres", "/pro/retours": "/app/pro/retours",
+  "/pro/missions": "/app/pro/missions", "/pro/bourse": "/app/pro/bourse", "/pro/profil": "/app/pro/entreprise",
 };
 // Écrans plein écran : ils ont leur propre barre, ni menu ni barre du haut
 const PLEIN = ["/app/connexion", "/app/devis"];
 // Titre affiché à droite de la barre du haut
 const TITRES: [string, string][] = [
-  ["/app/demandes/", "Ma demande"], ["/app/compte/supprimer", "Mon compte"], ["/mes-demandes", "Ma demande"], ["/app/alerte", "Nouvelle alerte"],
+  ["/app/demandes/", "Ma demande"], ["/app/pro/offre/", "Votre offre"], ["/app/pro/missions/", "Mission"], ["/app/pro/missions", "Missions"], ["/app/pro/entreprise", "Mon entreprise"],
+  ["/app/pro/bourse/publier", "Confier une mission"], ["/app/pro/bourse/abonnement", "Abonnement"], ["/app/compte/supprimer", "Mon compte"], ["/mes-demandes", "Ma demande"], ["/app/alerte", "Nouvelle alerte"],
   ["/demande", "Demande de devis"], ["/paiement", "Réservation"], ["/login", "Connexion"], ["/aide", "Aide"], ["/compte", "Mes informations"], ["/cgu", "CGU"],
   ["/pro/leads", "Votre offre"], ["/pro/missions", "Missions"], ["/pro/factures", "Factures"], ["/pro/avis", "Avis clients"],
   ["/pro/profil", "Mon entreprise"], ["/pro/bourse", "Entre confrères"],
@@ -128,8 +130,12 @@ export function AppNav() {
     // Connexion et demande de devis : l'écran de l'appli, en gardant les paramètres (sauf la modification d'une demande, restée sur le site)
     if (chemin === "/login") { router.replace(`/app/connexion${q.size ? `?vue=connexion&${q}` : "?vue=connexion"}`); return; }
     if (chemin === "/demande" && !q.has("modifier")) { router.replace(`/app/devis${q.size ? `?${q}` : ""}`); return; }
-    const ecran = ECRANS[chemin] ?? (/^\/mes-demandes\/[^/]+$/.test(chemin) ? chemin.replace("/mes-demandes/", "/app/demandes/") : null);
-    if (ecran) router.replace(ecran);
+    const ecran = ECRANS[chemin]
+      ?? (/^\/mes-demandes\/[^/]+$/.test(chemin) ? chemin.replace("/mes-demandes/", "/app/demandes/")
+      : /^\/pro\/leads\/[^/]+$/.test(chemin) ? chemin.replace("/pro/leads/", "/app/pro/offre/")
+      : /^\/pro\/missions\/[^/]+$/.test(chemin) ? chemin.replace("/pro/", "/app/pro/") : null);
+    // Les paramètres suivent (retour de paiement Stripe, par exemple)
+    if (ecran) router.replace(`${ecran}${q.size ? `?${q}` : ""}`);
   }, [visible, chemin, router]);
 
   if (!visible || plein) return null;
