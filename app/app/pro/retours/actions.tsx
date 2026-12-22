@@ -1,0 +1,83 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
+import { AddressInput } from "@/components/AddressInput";
+
+// Répondre à une réservation de retour à vide
+export function RepondreReservation({ reservationId }: { reservationId: string }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [erreur, setErreur] = useState<string | null>(null);
+  async function run(action: "valider" | "refuser") {
+    setBusy(true); setErreur(null);
+    const r = await fetch("/api/reservations", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reservation_id: reservationId, action }) });
+    const j = await r.json().catch(() => ({}));
+    setBusy(false);
+    if (!r.ok) setErreur(j.error ?? "La réponse n'a pas pu être enregistrée.");
+    router.refresh();
+  }
+  return (
+    <>
+      {erreur && <p className="erreur" role="alert">{erreur}</p>}
+      <div className="duo">
+        <button type="button" className="btn clair" disabled={busy} onClick={() => run("refuser")}>Refuser</button>
+        <button type="button" className="btn" disabled={busy} onClick={() => run("valider")}>Accepter</button>
+      </div>
+    </>
+  );
+}
+
+// Publier un retour à vide
+const VIDE = { depart: "", depart_dept: "", arrivee: "", arrivee_dept: "", date: "", heure: "", places: "", prix: "" };
+export function PublierRetourApp({ transporteurId }: { transporteurId: string }) {
+  const router = useRouter();
+  const supabase = createClient();
+  const [form, setForm] = useState(VIDE);
+  const [busy, setBusy] = useState(false);
+  const [ok, setOk] = useState(false);
+  const [erreur, setErreur] = useState<string | null>(null);
+  const set = (k: keyof typeof VIDE, v: string) => { setOk(false); setForm((f) => ({ ...f, [k]: v })); };
+
+  async function publier() {
+    setErreur(null);
+    if (!form.depart || !form.arrivee || !form.date || !(Number(form.places) > 0) || !(Number(form.prix) > 0)) { setErreur("Indiquez le trajet, la date, les places et le prix."); return; }
+    setBusy(true);
+    const { data: cree, error } = await supabase.from("retours_vide").insert({
+      transporteur_id: transporteurId, depart_adresse: form.depart, depart_departement: form.depart_dept || "00",
+      arrivee_adresse: form.arrivee, arrivee_departement: form.arrivee_dept || "00",
+      date_dispo: form.date, heure_apres: form.heure || null, places: Number(form.places), prix_fixe: Number(form.prix),
+    }).select("id").single();
+    setBusy(false);
+    if (error) { setErreur(error.message); return; }
+    // Prévient les clients dont l'alerte correspond à ce trajet (jamais bloquant)
+    if (cree?.id) fetch("/api/retours/publie", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ retour_id: cree.id }) }).catch(() => {});
+    setForm(VIDE); setOk(true); router.refresh();
+  }
+
+  return (
+    <>
+      <div className="trajet">
+        <div className="champ"><small>Départ</small>
+          <AddressInput value={form.depart} placeholder="Ville de départ" mode="international" onChange={(v) => setForm((f) => ({ ...f, depart: v, depart_dept: "" }))} onSelect={(s) => setForm((f) => ({ ...f, depart: s.label, depart_dept: s.dept }))} />
+        </div>
+        <div className="champ"><small>Arrivée</small>
+          <AddressInput value={form.arrivee} placeholder="Ville d'arrivée" mode="international" onChange={(v) => setForm((f) => ({ ...f, arrivee: v, arrivee_dept: "" }))} onSelect={(s) => setForm((f) => ({ ...f, arrivee: s.label, arrivee_dept: s.dept }))} />
+        </div>
+      </div>
+      <div className="duo">
+        <label className="champ"><small>Date</small><input type="date" value={form.date} onChange={(e) => set("date", e.target.value)} /></label>
+        <label className="champ"><small>Départ après</small><input type="time" value={form.heure} onChange={(e) => set("heure", e.target.value)} /></label>
+      </div>
+      <div className="duo">
+        <label className="champ"><small>Places</small><input type="number" inputMode="numeric" min={1} placeholder="55" value={form.places} onChange={(e) => set("places", e.target.value)} /></label>
+        <label className="champ"><small>Prix fixe net, en €</small><input type="number" inputMode="decimal" min={1} placeholder="890" value={form.prix} onChange={(e) => set("prix", e.target.value)} /></label>
+      </div>
+      <p className="s">L&apos;autocar est réservé en entier par un seul groupe, et vous acceptez chaque demande avant confirmation.</p>
+      {erreur && <p className="erreur" role="alert">{erreur}</p>}
+      {ok && <p className="s" role="status"><b>Trajet publié.</b></p>}
+      <button type="button" className="btn" disabled={busy} onClick={publier}>{busy ? "Publication…" : "Publier ce trajet"}</button>
+    </>
+  );
+}

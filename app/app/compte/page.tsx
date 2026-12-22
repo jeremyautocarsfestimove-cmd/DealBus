@@ -55,8 +55,7 @@ export default async function AppCompte() {
       ],
       [
         { href: "/app/compte/informations", icone: "cadenas", titre: "Coordonnées et mot de passe" },
-        { href: "/aide", icone: "aide", titre: "Aide", detail: "Écrire à DealBus" },
-        { href: "/cgu", icone: "doc", titre: "CGU et confidentialité" },
+        { href: "/app/cgu", icone: "doc", titre: "CGU et confidentialité" },
       ],
     ];
   } else {
@@ -76,8 +75,7 @@ export default async function AppCompte() {
       ],
       [
         { href: "/app/compte/informations", icone: "cadenas", titre: "Mot de passe" },
-        { href: "/aide", icone: "aide", titre: "Aide", detail: "Écrire à DealBus" },
-        { href: "/cgu", icone: "doc", titre: "CGU et confidentialité" },
+        { href: "/app/cgu", icone: "doc", titre: "CGU et confidentialité" },
       ],
     ];
   }

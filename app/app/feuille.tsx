@@ -54,13 +54,37 @@ export function FeuillePayer({ cible, id, prixTransport, titre, libelle }: { cib
             <label className="coche"><input type="checkbox" checked={renonciation} onChange={(e) => setRenonciation(e.target.checked)} />
               <span>Je demande la mise en relation immédiate et je renonce à mon droit de rétractation sur les frais de service.</span></label>
             <label className="coche"><input type="checkbox" checked={conditions} onChange={(e) => setConditions(e.target.checked)} />
-              <span>J&apos;accepte les conditions d&apos;annulation et les <a href="/cgu" target="_blank" rel="noreferrer">CGU de DealBus</a>.</span></label>
+              <span>J&apos;accepte les conditions d&apos;annulation et les <a href="/app/cgu">CGU de DealBus</a>.</span></label>
             {erreur && <p className="erreur" role="alert">{erreur}</p>}
             <button type="button" className="btn" disabled={busy} onClick={payer}>{busy ? "Ouverture du paiement…" : `Payer ${euros(f.ttc)} et réserver`}</button>
             <p className="s c">Paiement sécurisé par carte</p>
           </div>
         </div>
       )}
+    </>
+  );
+}
+
+// Retenir une offre sans paiement en ligne (écoles, collectivités, ou frais de service éteints), en deux temps.
+export function RetenirApp({ offreId }: { offreId: string }) {
+  const [confirme, setConfirme] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [erreur, setErreur] = useState<string | null>(null);
+  async function retenir() {
+    setBusy(true); setErreur(null);
+    const res = await fetch("/api/selection", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "retenir_offre", offre_id: offreId }) });
+    if (!res.ok) { const b = await res.json().catch(() => ({})); setErreur(b.error ?? "L'offre n'a pas pu être retenue."); setBusy(false); return; }
+    window.location.reload();
+  }
+  if (!confirme) return <button type="button" className="btn" onClick={() => setConfirme(true)}>Retenir cette offre</button>;
+  return (
+    <>
+      <p className="s">Vous vous engagez avec ce transporteur. Ses coordonnées s&apos;affichent, et les autres offres sont refusées.</p>
+      {erreur && <p className="erreur" role="alert">{erreur}</p>}
+      <div className="duo">
+        <button type="button" className="btn clair" disabled={busy} onClick={() => setConfirme(false)}>Annuler</button>
+        <button type="button" className="btn" disabled={busy} onClick={retenir}>{busy ? "Confirmation…" : "Je confirme"}</button>
+      </div>
     </>
   );
 }

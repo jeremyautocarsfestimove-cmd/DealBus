@@ -145,7 +145,7 @@ export function FormInscription({ connecte, email, sansCommission }: { connecte:
         {connecte
           ? <p className="s">Compte utilisé : <b>{email}</b></p>
           : <>{Champ("email", "E-mail", { type: "email", inputMode: "email", autoCapitalize: "none", autoComplete: "email" })}{Champ("password", "Mot de passe", { type: "password", autoComplete: "new-password", placeholder: "6 caractères minimum" })}</>}
-        <label className="coche"><input type="checkbox" checked={cgu} onChange={(e) => setCgu(e.target.checked)} /><span>J&apos;accepte les <a href="/cgu" target="_blank" rel="noreferrer">CGU de DealBus</a>.</span></label>
+        <label className="coche"><input type="checkbox" checked={cgu} onChange={(e) => setCgu(e.target.checked)} /><span>J&apos;accepte les <a href="/app/cgu">CGU de DealBus</a>.</span></label>
         {erreur && <p className="erreur" role="alert">{erreur}</p>}
       </main>
       <div className="pied"><button type="button" className="btn" disabled={busy} onClick={envoyer}>{busy ? "Envoi…" : "Envoyer mon inscription"}</button></div>

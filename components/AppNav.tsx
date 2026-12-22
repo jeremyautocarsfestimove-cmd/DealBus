@@ -51,7 +51,7 @@ function Icone({ nom }: { nom: Onglet["icone"] }) {
 const ECRANS: Record<string, string> = {
   "/": "/app", "/mes-demandes": "/app/demandes", "/retours": "/app/retours",
   "/pro": "/app/pro", "/pro/offres": "/app/pro/offres", "/pro/retours": "/app/pro/retours",
-  "/pro/missions": "/app/pro/missions", "/pro/bourse": "/app/pro/bourse", "/pro/profil": "/app/pro/entreprise", "/pro/factures": "/app/pro/factures", "/pro/avis": "/app/pro/avis", "/compte": "/app/compte/informations",
+  "/pro/missions": "/app/pro/missions", "/pro/bourse": "/app/pro/bourse", "/pro/profil": "/app/pro/entreprise", "/pro/factures": "/app/pro/factures", "/pro/avis": "/app/pro/avis", "/compte": "/app/compte/informations", "/cgu": "/app/cgu",
 };
 // Écrans plein écran : ils ont leur propre barre, ni menu ni barre du haut
 const PLEIN = ["/app/connexion", "/app/devis", "/app/pro/inscription"];
@@ -59,7 +59,7 @@ const PLEIN = ["/app/connexion", "/app/devis", "/app/pro/inscription"];
 const TITRES: [string, string][] = [
   ["/app/demandes/", "Ma demande"], ["/app/pro/offre/", "Votre offre"], ["/app/pro/missions/", "Mission"], ["/app/pro/missions", "Missions"], ["/app/pro/entreprise", "Mon entreprise"],
   ["/app/pro/entreprise/zones", "Mes zones"], ["/app/pro/entreprise/vehicules", "Mes véhicules"], ["/app/pro/entreprise/depot", "Dépôt et tarifs"], ["/app/pro/entreprise/cgv", "Mes CGV"], ["/app/pro/entreprise/suppression", "Mon compte"],
-  ["/app/pro/factures", "Factures"], ["/app/pro/avis", "Avis clients"], ["/app/compte/informations", "Mes informations"],
+  ["/app/cgu", "CGU"], ["/app/pro/factures", "Factures"], ["/app/pro/avis", "Avis clients"], ["/app/compte/informations", "Mes informations"],
   ["/app/pro/bourse/publier", "Confier une mission"], ["/app/pro/bourse/abonnement", "Abonnement"], ["/app/compte/supprimer", "Mon compte"], ["/mes-demandes", "Ma demande"], ["/app/alerte", "Nouvelle alerte"],
   ["/demande", "Demande de devis"], ["/paiement", "Réservation"], ["/login", "Connexion"], ["/aide", "Aide"], ["/compte", "Mes informations"], ["/cgu", "CGU"],
   ["/pro/leads", "Votre offre"], ["/pro/missions", "Missions"], ["/pro/factures", "Factures"], ["/pro/avis", "Avis clients"],
