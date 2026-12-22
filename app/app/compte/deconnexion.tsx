@@ -8,8 +8,9 @@ export function Deconnexion() {
   const [busy, setBusy] = useState(false);
   async function sortir() {
     setBusy(true);
+    try { await fetch("/api/push/appareil", { method: "DELETE" }); } catch { /* hors ligne */ }
     try { await createClient().auth.signOut(); } catch { /* on vide quand même le cache local */ }
-    try { localStorage.removeItem("dealbus_nav"); } catch { /* stockage indisponible */ }
+    try { localStorage.removeItem("dealbus_nav"); localStorage.removeItem("dealbus_verrou"); } catch { /* stockage indisponible */ }
     window.location.replace("/app");
   }
   return (

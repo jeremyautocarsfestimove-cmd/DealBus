@@ -28,11 +28,34 @@
 
 - **Mettre l'appli en ligne.** La coque ouvre `https://dealbus.fr/app`. Tant que la branche `appli-dealbus` n'est pas en production, l'appli n'affiche rien d'utile.
 - **Finir les écrans** validés sur maquettes : connexion, demande de devis, réservation, côté transporteur, admin.
-- **Suppression de compte depuis l'appli, côté client.** Exigée par Apple et par Google. Elle existe côté transporteur et dans l'admin, pas côté client.
-- **Une vraie fonction d'appli.** Une coque qui affiche un site est souvent refusée par Apple (règle 4.2).
-  À ajouter : notifications (nouvelle offre, réservation à valider, alerte retour à vide) et verrouillage par Face ID.
-  Les notifications demandent une clé APNs chez Apple et un projet Firebase pour Android.
 - **Paiement réel.** Stripe est en mode test. Passer en production après validation des CGU par l'avocat.
+
+Fait le 22 décembre 2026, côté code, jamais essayé sur un téléphone :
+
+- **Suppression de compte** dans Mon compte > Supprimer mon compte (client). Le transporteur garde sa demande de suppression dans Mon entreprise.
+- **Notifications** : nouvelle offre, offre retenue, réservation à valider, autocar à prix réduit sur une alerte.
+- **Verrouillage par Face ID ou empreinte**, à activer dans Mon compte.
+
+## 2 bis. Réglages natifs à faire au premier build
+
+Notifications (Firebase Cloud Messaging) :
+
+1. Créer un projet Firebase, y ajouter l'appli Android et l'appli iOS avec l'identifiant `fr.dealbus.app`.
+2. Poser `google-services.json` dans `android/app/` et `GoogleService-Info.plist` dans le projet iOS.
+3. Android, dans `android/app/src/main/AndroidManifest.xml`, à l'intérieur de `<application>` :
+
+       <meta-data android:name="firebase_messaging_installation_id_enabled" android:value="true" />
+
+   et une icône de notification blanche sur fond transparent (`default_notification_icon`).
+4. iOS : activer « Push Notifications » dans les capacités, déposer la clé APNs dans Firebase, activer les identifiants d'installation
+   comme l'indique la documentation de `@capacitor-firebase/messaging`. Le projet iOS doit utiliser Swift Package Manager.
+5. Sur Vercel, variable `FIREBASE_SERVICE_ACCOUNT` : le contenu du fichier JSON du compte de service Firebase. Sans elle, aucune notification ne part.
+6. Appliquer la migration `supabase/migrations/0036_appareils_push.sql`.
+
+Face ID :
+
+- iOS, dans `Info.plist` : `NSFaceIDUsageDescription` = « DealBus utilise Face ID pour déverrouiller l'appli. »
+- Android : la permission `USE_BIOMETRIC` est ajoutée par le module.
 
 ## 3. Ce qu'Apple et Google regardent de près
 

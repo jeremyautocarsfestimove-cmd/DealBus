@@ -510,3 +510,7 @@
 .appli .compteur>label{display:flex;flex-direction:column;flex:1}
 .appli .pm i{cursor:pointer;user-select:none}
 .appli .hero .voir{font-size:14.5px}
+.appli .btn.danger{background:#B42318;color:#fff}
+.appli label.coche{cursor:pointer} .appli .coche input{flex:none;width:22px;height:22px;accent-color:var(--orange);margin:0}
+.appli .inter.off{background:#D8DCE1} .appli .inter.off::after{right:auto;left:3px}
+.appli button.rang{width:100%;background:none;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer}

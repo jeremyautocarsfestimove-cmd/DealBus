@@ -3,6 +3,7 @@ import { Resend } from "resend";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { emailHtml } from "@/lib/email";
 import { NOTIF_FROM, REPLY_TO } from "@/lib/expediteur";
+import { envoyerPush } from "@/lib/push";
 
 // Emails transactionnels du cycle de vie :
 // - "offre"            → au CLIENT : nouvelle offre de devis reçue (anonyme)
@@ -32,6 +33,7 @@ export async function POST(req: Request) {
         admin.from("profiles").select("email").eq("id", d.client_id).single(),
         admin.from("transporteurs").select("numero_anonyme, note_moyenne, nb_avis").eq("id", offre.transporteur_id).single(),
       ]);
+      await envoyerPush([d.client_id], { titre: "Nouvelle offre reçue", corps: `${d.depart_adresse} → ${d.arrivee_adresse} : ${Number(offre.prix_ttc).toLocaleString("fr-FR")} € pour le transport.`, lien: `/app/demandes/${d.id}` });
       if (!client?.email) return NextResponse.json({ ok: true, sent: 0 });
       await resend.emails.send({
         from, replyTo: REPLY_TO, to: client.email,
@@ -87,6 +89,7 @@ export async function POST(req: Request) {
       const r = (resa as any)?.retour;
       if (!resa || !r) return NextResponse.json({ error: "réservation introuvable" }, { status: 404 });
       const { data: transporteur } = await admin.from("profiles").select("email").eq("id", r.transporteur_id).single();
+      await envoyerPush([r.transporteur_id], { titre: "Réservation à valider", corps: `Un groupe demande votre retour à vide ${r.depart_adresse} → ${r.arrivee_adresse}.`, lien: "/app/pro/retours" });
       if (!transporteur?.email) return NextResponse.json({ ok: true, sent: 0 });
       await resend.emails.send({
         from, replyTo: REPLY_TO, to: transporteur.email,

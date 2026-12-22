@@ -54,7 +54,7 @@ const ECRANS: Record<string, string> = {
 };
 // Titre affiché à droite de la barre du haut
 const TITRES: [string, string][] = [
-  ["/app/demandes/", "Ma demande"], ["/mes-demandes", "Ma demande"], ["/app/alerte", "Nouvelle alerte"],
+  ["/app/demandes/", "Ma demande"], ["/app/compte/supprimer", "Mon compte"], ["/mes-demandes", "Ma demande"], ["/app/alerte", "Nouvelle alerte"],
   ["/demande", "Demande de devis"], ["/paiement", "Réservation"], ["/login", "Connexion"], ["/aide", "Aide"], ["/compte", "Mes informations"], ["/cgu", "CGU"],
   ["/pro/leads", "Votre offre"], ["/pro/missions", "Missions"], ["/pro/factures", "Factures"], ["/pro/avis", "Avis clients"],
   ["/pro/profil", "Mon entreprise"], ["/pro/bourse", "Entre confrères"],
