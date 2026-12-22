@@ -63,7 +63,8 @@ export default async function AppProMission({ params }: { params: Promise<{ id: 
         {m.demande?.precisions && <section className="bloc"><span className="s" style={{ whiteSpace: "pre-line" }}>« {m.demande.precisions} »</span></section>}
 
         <div className="groupe">
-          {m.demande?.id && <Link href={`/pro/leads/${m.demande.id}?complet=1`} className="rang"><Rang icone="doc" titre="Détail de la demande" /></Link>}
+          {m.demande?.id && <Link href={`/app/pro/offre/${m.demande.id}/detail`} className="rang"><Rang icone="doc" titre="Détail de la demande" /></Link>}
+          {m.demande?.id && <Link href={`/app/pro/offre/${m.demande.id}/messages`} className="rang"><Rang icone="envoi" titre="Messages avec le client" /></Link>}
           <Link href="/aide" className="rang"><Rang icone="aide" titre="Signaler un problème" /></Link>
           {m.statut === "a_venir" && !annulationEnCours && <Link href={complet} className="rang"><Rang icone="croix" titre="Annuler la mission" /></Link>}
         </div>

@@ -145,7 +145,7 @@ export function AppNav() {
   const courant = (o: Onglet) => (o.exact ? chemin === o.href : chemin === o.href || chemin.startsWith(o.href + "/"));
   const initiale = (compte.nom ?? "").trim().charAt(0).toUpperCase();
 
-  const titre = TITRES.find(([c]) => chemin.startsWith(c))?.[1] ?? "";
+  const titre = chemin.endsWith("/messages") ? "Messages" : chemin.endsWith("/detail") ? "La demande" : TITRES.find(([c]) => chemin.startsWith(c))?.[1] ?? "";
 
   // Écran secondaire : barre du haut avec le retour et le titre, sans menu
   if (!principal) {
