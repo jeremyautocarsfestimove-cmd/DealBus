@@ -14,15 +14,23 @@
 | Appli en ligne sur dealbus.fr/app | Non : la branche n'est pas fusionnée |
 | Comptes développeur Apple et Google | À ouvrir |
 
-## 1. Ce que toi seul peux faire (à lancer tout de suite, les délais sont longs)
+## 1. Comptes développeur : décision du 22 décembre 2026
 
-1. **Numéro D-U-N-S de la société qui publie.** Gratuit, demandé par Apple et par Google pour un compte au nom d'une société.
-   Passer par l'outil de recherche D-U-N-S d'Apple : il dit d'abord si la société en a déjà un.
-2. **Compte Apple Developer** au nom de la société (payant, à l'année). Il sert aussi à déclarer le statut de professionnel
-   exigé pour distribuer dans l'Union européenne.
-3. **Compte Google Play Console de type Organisation** (frais uniques à l'inscription).
-   Ne pas prendre un compte Personnel : Google impose alors un test fermé avec 12 testeurs pendant 14 jours avant toute mise en production.
-4. **Clé secrète Supabase à changer et dépôt GitHub à passer en privé** (déjà prévu). À faire avant toute publication.
+DealBus est publiée sur les comptes existants, puis transférée vers les comptes de la société éditrice quand elle sera fixée.
+Apple et Google permettent tous deux de transférer une appli d'un compte à un autre.
+
+- **Google Play** : compte Organisation « WayPilot Enterprise ». Surtout pas le compte personnel, soumis au test fermé de 12 testeurs pendant 14 jours.
+  Nom de développeur affiché sur la fiche : « WayPilot Enterprise ».
+- **Apple** : compte actuel, encore de type Individuel. Vendeur affiché : le nom du titulaire.
+  La conversion en compte Organisation (D-U-N-S déjà obtenu) changera ce nom pour toutes les applis du compte.
+
+À faire par le titulaire des comptes :
+
+1. App Store Connect : créer l'identifiant `fr.dealbus.app`, puis la fiche de l'appli « DealBus ».
+2. Google Play Console (compte Organisation) : créer l'appli « DealBus », package `fr.dealbus.app`.
+3. Firebase : un projet dédié à DealBus, avec l'appli iOS et l'appli Android. Ne pas réutiliser celui de WayPilot, pour ne pas mêler les notifications.
+4. Codemagic : ajouter le dépôt DealBus et les fichiers de signature (certificat Apple, keystore Android neuf).
+5. Changer la clé secrète Supabase et passer le dépôt GitHub en privé, avant toute publication.
 
 ## 2. Ce qui bloque l'envoi côté appli
 
