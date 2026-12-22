@@ -6,6 +6,7 @@ import { abonnementBourse } from "@/lib/abonnement";
 import { initiales } from "@/lib/pro";
 import { ORGANISMES } from "@/lib/assistant-demande";
 import { Deconnexion } from "./deconnexion";
+import { VerrouBiometrique } from "./verrou";
 import { Rang } from "../ui";
 
 export const metadata = { title: "Mon compte", robots: { index: false, follow: false } };
@@ -90,7 +91,9 @@ export default async function AppCompte() {
             {g.map((l) => <Link key={l.titre} href={l.href} className="rang"><Rang icone={l.icone} titre={l.titre} detail={l.detail} /></Link>)}
           </nav>
         ))}
+        <VerrouBiometrique />
         <Deconnexion />
+        <Link href="/app/compte/supprimer" className="petit">Supprimer mon compte</Link>
         <Link href="/app?quitter=1" className="petit">Revenir au site classique</Link>
       </main>
     </>

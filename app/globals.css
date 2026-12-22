@@ -164,3 +164,11 @@ select option { color: #12151B; background-color: #FFFFFF; }
 .mode-app .label { font-family: var(--font-inter), -apple-system, sans-serif; font-size: 12.5px; font-weight: 600; text-transform: none; letter-spacing: 0; }
 .mode-app .tag { font-family: var(--font-inter), -apple-system, sans-serif; text-transform: none; letter-spacing: 0; border-radius: 999px; font-size: 12px; padding: 4px 9px; }
 .app-nav-av { background: #EEF0F2; color: #111; }
+
+/* Écran de verrouillage de l'appli (Face ID ou empreinte) */
+.app-verrou { position: fixed; inset: 0; z-index: 300; background: #EEF0F2; color: #111; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+.app-verrou svg { width: 72px; height: 72px; }
+.app-verrou b { font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
+.app-verrou p { font-size: 14px; color: #717171; }
+.app-verrou button { background: #E8750A; color: #fff; font-weight: 700; font-size: 16px; padding: 15px 28px; border-radius: 14px; }
+.app-verrou button.lien { background: none; color: #717171; font-weight: 600; font-size: 14px; text-decoration: underline; padding: 6px; }

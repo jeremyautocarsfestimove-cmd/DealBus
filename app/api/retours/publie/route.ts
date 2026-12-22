@@ -1,3 +1,4 @@
+import { envoyerPush } from "@/lib/push";
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import { createClient } from "@/lib/supabase/server";
@@ -35,6 +36,14 @@ export async function POST(req: Request) {
 
   /* eslint-disable @typescript-eslint/no-explicit-any */
   const cibles = (alertes as any[]).filter((a) => !a.arrivee_departement || a.arrivee_departement === retour.arrivee_departement);
+  // Notification dans l'appli, en plus de l'e-mail
+  if (cibles.length) {
+    await envoyerPush(cibles.map((x) => x.client_id), {
+      titre: "Un autocar à prix réduit sur votre trajet",
+      corps: `${retour.depart_adresse} → ${retour.arrivee_adresse}, le ${new Date(retour.date_dispo).toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}.`,
+      lien: "/app/retours",
+    });
+  }
   if (!cibles.length || !process.env.RESEND_API_KEY) return NextResponse.json({ ok: true, prevenus: 0 });
 
   const resend = new Resend(process.env.RESEND_API_KEY);

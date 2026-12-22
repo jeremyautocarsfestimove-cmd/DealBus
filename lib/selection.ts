@@ -1,5 +1,6 @@
 // Confirmation d'une offre ou d'un retour à vide : création de la mission, clôture, e-mails.
 // SERVEUR UNIQUEMENT. Partagé entre la sélection directe et le retour de paiement Stripe.
+import { envoyerPush } from "@/lib/push";
 import { Resend } from "resend";
 import type { createAdminClient } from "./supabase/admin";
 import { emailHtml } from "./email";
@@ -19,6 +20,7 @@ export function commissionTaux(prix: number, source: "devis" | "enchere" | "reto
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export async function notifierTransporteur(admin: Admin, transporteurId: string, clientId: string, trajet: string, prix: number, sansCommission = false) {
+  await envoyerPush([transporteurId], { titre: "Votre offre est retenue", corps: `${trajet} : le client vous a choisi.`, lien: "/app/pro/offres" });
   if (!process.env.RESEND_API_KEY) return;
   try {
     const [{ data: tUser }, { data: clientProfile }] = await Promise.all([
