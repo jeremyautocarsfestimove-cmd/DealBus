@@ -524,14 +524,12 @@
 .appli .vitrine.carte-fr{margin:16px 22px 0;border:1px solid var(--bord,#E0E3E7);border-radius:28px;padding:12px 8px 14px;display:flex;flex-direction:column;gap:4px;align-items:center;overflow:hidden}
 .appli .france{display:block;width:100%;height:auto;max-height:40vh}
 .appli .france .d{stroke-width:.7}
-.appli .france .l{fill:none;stroke:#111;stroke-width:1.3;opacity:.5;stroke-dasharray:1;stroke-dashoffset:0;animation:fr-trace 11s linear infinite backwards;animation-delay:calc(var(--i)*35ms)}
 .appli .france .p{transform-box:fill-box;transform-origin:center;animation:fr-pop 11s ease-out infinite backwards;animation-delay:calc(var(--i)*45ms)}
 .appli .france .p circle{fill:var(--orange);stroke:none}
 .appli .france .p .h{opacity:.2;transform-box:fill-box;transform-origin:center;animation:fr-halo 2.4s ease-in-out infinite;animation-delay:calc(var(--i)*90ms)}
-@keyframes fr-trace{0%,28%{stroke-dashoffset:1;opacity:.5}44%{stroke-dashoffset:0;opacity:.5}92%{stroke-dashoffset:0;opacity:.5}100%{stroke-dashoffset:0;opacity:0}}
 @keyframes fr-pop{0%,3%{transform:scale(0);opacity:0}7%{transform:scale(1.4);opacity:1}10%{transform:scale(1);opacity:1}92%{transform:scale(1);opacity:1}100%{transform:scale(1);opacity:0}}
 @keyframes fr-halo{0%,100%{transform:scale(.7);opacity:.28}50%{transform:scale(1.25);opacity:.08}}
-@media (prefers-reduced-motion:reduce){.appli .france .l,.appli .france .p,.appli .france .p .h{animation:none}}
+@media (prefers-reduced-motion:reduce){.appli .france .p,.appli .france .p .h{animation:none}}
 .appli .couv{font-size:14px;color:var(--orange-t)} .appli .couv b{font-weight:800}
 .appli .accroche{padding:26px 22px 0;display:flex;flex-direction:column;gap:10px}
 .appli .accroche h1{font-size:33px;font-weight:800;letter-spacing:-.04em;line-height:1.08;text-wrap:balance}
