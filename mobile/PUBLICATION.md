@@ -36,13 +36,18 @@ Apple et Google permettent tous deux de transférer une appli d'un compte à un 
 
 Quand les applis seront téléchargeables, dealbus.fr ne garde que la vitrine. Le reste (demandes, offres, réservation, compte, espace transporteur) se gère dans l'appli, et le site renvoie vers les stores.
 
-À trancher avant de basculer :
+Choix retenu : vitrine + demande de devis.
 
-- la demande de devis reste-t-elle possible sur le site, ou passe-t-elle aussi par l'appli ;
-- les transporteurs gardent-ils un accès sur ordinateur ;
-- l'administration reste sur ordinateur dans tous les cas.
+- Restent sur le site : la présentation, la demande de devis, la présentation et l'inscription des transporteurs, la connexion, le mot de passe oublié, les CGU, l'aide, l'administration.
+- Passent dans l'appli seulement : mes demandes et les offres, la réservation, les retours à vide, le compte, tout l'espace transporteur connecté.
+- Hors de l'appli, ces pages affichent l'écran « Téléchargez l'appli ».
 
-La bascule se fera par un interrupteur, éteint tant que les deux applis ne sont pas publiées.
+Pour basculer, dans les variables d'environnement Vercel de la production :
+
+- `NEXT_PUBLIC_VITRINE=1`
+- `NEXT_PUBLIC_APP_STORE_URL` et `NEXT_PUBLIC_PLAY_STORE_URL` : les liens des deux fiches
+
+À faire avant de basculer : que les liens des e-mails (nouvelle offre, réservation) ouvrent l'appli quand elle est installée (liens universels iOS et App Links Android).
 
 ## 2. Ce qui bloque l'envoi côté appli
 
