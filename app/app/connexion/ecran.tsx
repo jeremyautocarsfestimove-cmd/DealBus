@@ -11,7 +11,7 @@ type Vue = "bienvenue" | "connexion" | "inscription" | "oubli" | "oubli-ok";
 
 // Écran 1 de l'appli : bienvenue avec la carte de France, connexion, création de compte, mot de passe oublié.
 // La carte est dessinée côté serveur et reçue toute prête.
-export function EcranConnexion({ next, vueInitiale, couverture, carte }: { next: string; vueInitiale: Vue; couverture: string; carte: React.ReactNode }) {
+export function EcranConnexion({ next, vueInitiale, couverture, suite, carte }: { next: string; vueInitiale: Vue; couverture: string; suite: string; carte: React.ReactNode }) {
   const supabase = createClient();
   const [vue, setVue] = useState<Vue>(vueInitiale);
   const [pro, setPro] = useState(false);
@@ -127,7 +127,7 @@ export function EcranConnexion({ next, vueInitiale, couverture, carte }: { next:
         </div>
         <div className="vitrine carte-fr">
           {carte}
-          {couverture && <p className="couv"><b>{couverture}</b> déjà couverts</p>}
+          {couverture && <p className="couv"><b>{couverture}</b> {suite}</p>}
         </div>
         <div className="accroche">
           <h1>L&apos;autocar de votre groupe, <em>au juste prix.</em></h1>
