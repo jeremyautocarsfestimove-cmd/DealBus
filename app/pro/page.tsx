@@ -1,3 +1,6 @@
+import { headers } from "next/headers";
+import { VITRINE, dansAppli } from "@/lib/vitrine";
+import { Telecharger } from "@/components/Telecharger";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -39,6 +42,9 @@ export default async function ProPage() {
       </main>
     );
   }
+
+  // Site en vitrine : l'espace connecté ne s'ouvre que dans l'appli
+  if (VITRINE && !dansAppli((await headers()).get("user-agent"))) return <Telecharger pro />;
 
   const supabase = await createClient();
   const admin = createAdminClient();
