@@ -26,7 +26,7 @@ export function FormAlerte({ alertes }: { alertes: AlerteApp[] }) {
     if (!form.depart || !form.date_debut || !form.date_fin || !passagers) { setErreur("Indiquez le départ, la période et le nombre de passagers."); return; }
     setBusy(true);
     const r = await fetch("/api/alertes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...form, passagers }) });
-    if (r.status === 401) { router.push("/login?next=/app/alerte"); return; }
+    if (r.status === 401) { router.push("/app/connexion?vue=connexion&next=/app/alerte"); return; }
     const d = await r.json().catch(() => ({}));
     setBusy(false);
     if (!r.ok) { setErreur(d.error ?? "L'alerte n'a pas pu être enregistrée."); return; }
@@ -53,7 +53,7 @@ export function FormAlerte({ alertes }: { alertes: AlerteApp[] }) {
         </EcranOk>
         <div className="pied">
           <Link href="/app/retours" className="btn">Voir les trajets du moment</Link>
-          <Link href="/demande" className="btn clair">Demander un devis à date fixe</Link>
+          <Link href="/app/devis" className="btn clair">Demander un devis à date fixe</Link>
         </div>
       </>
     );

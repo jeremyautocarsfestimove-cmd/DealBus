@@ -23,7 +23,7 @@ const ORGANISME: Record<string, string> = { ecole: "école", association: "assoc
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export default async function AppPro() {
   const ctx = await contexteTransporteur();
-  if (!ctx) redirect("/login?next=/app/pro");
+  if (!ctx) redirect("/app/connexion?vue=connexion&next=/app/pro");
   const { user, transporteur, compteurs } = ctx;
   if (!transporteur) {
     return <main className="corps"><ActiverModeApp role={null} /><Vide titre="Espace transporteur" texte="Recevez les demandes d'autocar de votre secteur et répondez avec votre prix." href="/pro?complet=1" bouton="Inscrire mon entreprise" /></main>;

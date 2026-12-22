@@ -1,6 +1,12 @@
 // Petites briques visuelles de l'appli, utilisables côté serveur comme côté navigateur.
 const TRACES: Record<string, React.ReactNode> = {
   ok: <path d="M5 12.5l4.5 4.5L19 7.5" />,
+  gauche: <path d="M15 5l-7 7 7 7" />,
+  croix: <path d="M6 6l12 12M18 6L6 18" />,
+  inverse: <path d="M8 4v15M4 15l4 4 4-4M16 20V5M12 9l4-4 4 4" />,
+  oeil: <><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z" /><circle cx="12" cy="12" r="2.6" /></>,
+  bouclier: <><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.500-7-4.500-7-9V6z" /><path d="M9 12l2.200 2.200L15 10.500" /></>,
+  prix: <><path d="M4 5h8l8 8-7 7-9-9z" /><circle cx="8.5" cy="9.5" r="1.200" /></>,
   fleche: <path d="M4 12h16M14 6l6 6-6 6" />,
   droite: <path d="M9 5l7 7-7 7" />,
   bas: <path d="M5 9l7 7 7-7" />,

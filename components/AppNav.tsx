@@ -52,6 +52,8 @@ const ECRANS: Record<string, string> = {
   "/": "/app", "/mes-demandes": "/app/demandes", "/retours": "/app/retours",
   "/pro": "/app/pro", "/pro/offres": "/app/pro/offres", "/pro/retours": "/app/pro/retours",
 };
+// Écrans plein écran : ils ont leur propre barre, ni menu ni barre du haut
+const PLEIN = ["/app/connexion", "/app/devis"];
 // Titre affiché à droite de la barre du haut
 const TITRES: [string, string][] = [
   ["/app/demandes/", "Ma demande"], ["/app/compte/supprimer", "Mon compte"], ["/mes-demandes", "Ma demande"], ["/app/alerte", "Nouvelle alerte"],
@@ -109,22 +111,28 @@ export function AppNav() {
   const proMode = compte.role === "transporteur";
   // Écran principal (un onglet du menu) ou écran secondaire (barre du haut avec « retour », pas de menu)
   const principal = (proMode ? PRO : CLIENT).some((o) => o.href === chemin);
+  const plein = PLEIN.includes(chemin);
   useLayoutEffect(() => {
     const h = document.documentElement;
     h.classList.toggle("mode-app", visible);
     h.classList.toggle("app-sous", visible && !principal);
-    return () => { h.classList.remove("mode-app"); h.classList.remove("app-sous"); };
-  }, [visible, principal]);
+    h.classList.toggle("app-plein", visible && plein);
+    return () => { h.classList.remove("mode-app"); h.classList.remove("app-sous"); h.classList.remove("app-plein"); };
+  }, [visible, principal, plein]);
 
   // En mode appli, les pages du site qui ont leur écran d'appli y renvoient.
   // « ?complet=1 » garde la page du site (messagerie, annulation, inscription).
   useEffect(() => {
-    if (!visible || new URLSearchParams(window.location.search).has("complet")) return;
+    const q = new URLSearchParams(window.location.search);
+    if (!visible || q.has("complet")) return;
+    // Connexion et demande de devis : l'écran de l'appli, en gardant les paramètres (sauf la modification d'une demande, restée sur le site)
+    if (chemin === "/login") { router.replace(`/app/connexion${q.size ? `?vue=connexion&${q}` : "?vue=connexion"}`); return; }
+    if (chemin === "/demande" && !q.has("modifier")) { router.replace(`/app/devis${q.size ? `?${q}` : ""}`); return; }
     const ecran = ECRANS[chemin] ?? (/^\/mes-demandes\/[^/]+$/.test(chemin) ? chemin.replace("/mes-demandes/", "/app/demandes/") : null);
     if (ecran) router.replace(ecran);
   }, [visible, chemin, router]);
 
-  if (!visible) return null;
+  if (!visible || plein) return null;
 
   const pro = compte.role === "transporteur" || chemin === "/pro" || chemin.startsWith("/pro/") || chemin.startsWith("/app/pro");
   const onglets = pro && compte.role === "transporteur" ? PRO : CLIENT;
@@ -151,7 +159,7 @@ export function AppNav() {
     <nav className={`app-nav${petit ? " app-nav-petit" : ""}`} aria-label="Menu de l'appli">
       {onglets.map((o) => {
         // Sans compte connecté, « Mon compte » mène à la connexion
-        const href = o.icone === "compte" && !compte.nom ? "/login" : o.href;
+        const href = o.icone === "compte" && !compte.nom ? "/app/connexion" : o.href;
         return (
           <Link key={o.href} href={href} aria-label={o.label} aria-current={courant(o) ? "page" : undefined}>
             {o.icone === "compte" && initiale ? <span className="app-nav-av">{initiale}</span> : <Icone nom={o.icone} />}

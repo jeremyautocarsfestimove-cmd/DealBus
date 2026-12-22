@@ -5,7 +5,8 @@ import { CLE_MODE_APP } from "@/components/AppNav";
 
 // Active le « mode appli » sur cet appareil (barre de menu flottante en bas).
 // Un transporteur est envoyé vers son espace ; /app?quitter=1 revient au site normal.
-export function ActiverModeApp({ role }: { role: string | null }) {
+// Au tout premier lancement, sans compte connecté, on montre l'écran de bienvenue une fois.
+export function ActiverModeApp({ role, connecte = true }: { role: string | null; connecte?: boolean }) {
   useLayoutEffect(() => {
     const quitter = new URLSearchParams(window.location.search).has("quitter");
     try {
@@ -16,6 +17,11 @@ export function ActiverModeApp({ role }: { role: string | null }) {
     if (quitter) window.location.replace("/");
     else if (role === "transporteur") window.location.replace("/app/pro");
     else if (role === "admin") window.location.replace("/admin");
-  }, [role]);
+    else if (!connecte) {
+      try {
+        if (localStorage.getItem("dealbus_bienvenue") !== "1") { localStorage.setItem("dealbus_bienvenue", "1"); window.location.replace("/app/connexion"); }
+      } catch { /* stockage indisponible : on reste sur l'accueil */ }
+    }
+  }, [role, connecte]);
   return null;
 }

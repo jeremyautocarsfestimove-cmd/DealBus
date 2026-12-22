@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 export default async function AppSupprimerCompte() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/login?next=/app/compte/supprimer");
+  if (!user) redirect("/app/connexion?vue=connexion&next=/app/compte/supprimer");
   const { data: profil } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
   if (profil?.role === "transporteur") {
     return (
