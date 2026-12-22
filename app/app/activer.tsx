@@ -16,7 +16,7 @@ export function ActiverModeApp({ role, connecte = true }: { role: string | null;
     window.dispatchEvent(new Event("dealbus-mode-app"));
     if (quitter) window.location.replace("/");
     else if (role === "transporteur") window.location.replace("/app/pro");
-    else if (role === "admin") window.location.replace("/admin");
+    else if (role === "admin") window.location.replace("/app/admin");
     else if (!connecte) {
       try {
         if (localStorage.getItem("dealbus_bienvenue") !== "1") { localStorage.setItem("dealbus_bienvenue", "1"); window.location.replace("/app/connexion"); }
