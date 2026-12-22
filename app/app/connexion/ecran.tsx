@@ -35,7 +35,7 @@ export function EcranConnexion({ next, vueInitiale, couverture, carte }: { next:
     const { data: p } = await supabase.from("profiles").select("nom, role").eq("id", userId).maybeSingle();
     const role = p?.role ?? "client";
     try { localStorage.setItem("dealbus_nav", JSON.stringify({ n: p?.nom?.trim() || mail?.split("@")[0] || "Mon compte", r: role })); } catch { /* stockage indisponible */ }
-    const cible = role === "admin" ? "/admin" : next && !next.startsWith("/admin") ? next : role === "transporteur" ? "/app/pro" : "/app";
+    const cible = role === "admin" ? "/app/admin" : next && !next.startsWith("/admin") ? next : role === "transporteur" ? "/app/pro" : "/app";
     window.location.assign(cible);
   }
 

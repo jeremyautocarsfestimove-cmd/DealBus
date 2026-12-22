@@ -14,7 +14,7 @@ import { FEATURES } from "@/lib/features";
 export const CLE_MODE_APP = "dealbus_app";
 const CLE_NAV = "dealbus_nav"; // cache tenu par components/Nav.tsx : { n: nom, r: rôle }
 
-type Onglet = { href: string; label: string; icone: "maison" | "liste" | "prix" | "envoi" | "retour" | "missions" | "confreres" | "compte"; exact?: boolean };
+type Onglet = { href: string; label: string; icone: "maison" | "liste" | "prix" | "envoi" | "retour" | "missions" | "confreres" | "compte" | "bus" | "alerte" | "plus"; exact?: boolean };
 
 const CLIENT: Onglet[] = [
   { href: "/app", label: "Accueil", icone: "maison", exact: true },
@@ -31,6 +31,15 @@ const PRO: Onglet[] = [
   { href: "/app/compte", label: "Mon compte", icone: "compte" },
 ];
 
+// Administration : seulement sur les écrans /app/admin, l'administration du site reste telle quelle
+const ADMIN: Onglet[] = [
+  { href: "/app/admin", label: "Tableau de bord", icone: "maison", exact: true },
+  { href: "/app/admin/transporteurs", label: "Transporteurs", icone: "bus" },
+  { href: "/app/admin/demandes", label: "Demandes", icone: "liste" },
+  { href: "/app/admin/litiges", label: "Litiges", icone: "alerte" },
+  { href: "/app/admin/plus", label: "Plus", icone: "plus" },
+];
+
 function Icone({ nom }: { nom: Onglet["icone"] }) {
   const p = { fill: "none", stroke: "currentColor", strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
   return (
@@ -42,6 +51,9 @@ function Icone({ nom }: { nom: Onglet["icone"] }) {
       {nom === "retour" && (<><path d="M20 8H8a4 4 0 0 0 0 8h8" {...p} /><path d="M13 13l3 3-3 3" {...p} /></>)}
       {nom === "compte" && (<><circle cx="12" cy="8" r="4" {...p} /><path d="M4 20c1.5-4 5-5 8-5s6.5 1 8 5" {...p} /></>)}
       {nom === "confreres" && (<><circle cx="8" cy="9" r="3" {...p} /><circle cx="17" cy="9" r="3" {...p} /><path d="M2 19c1-3 3.5-4 6-4s5 1 6 4M14 15.5c3-1 6.5 0 8 3.5" {...p} /></>)}
+      {nom === "bus" && (<><rect x="4" y="4" width="16" height="13" rx="3" {...p} /><path d="M4 11h16M8 20v-3M16 20v-3" {...p} /></>)}
+      {nom === "alerte" && (<><path d="M12 4l9 16H3z" {...p} /><path d="M12 10v4M12 17v.1" {...p} /></>)}
+      {nom === "plus" && (<><circle cx="5" cy="12" r="1.4" fill="currentColor" /><circle cx="12" cy="12" r="1.4" fill="currentColor" /><circle cx="19" cy="12" r="1.4" fill="currentColor" /></>)}
       {nom === "missions" && (<><rect x="4" y="5" width="16" height="15" rx="3" {...p} /><path d="M4 10h16M9 3v4M15 3v4" {...p} /></>)}
     </svg>
   );
@@ -57,6 +69,7 @@ const ECRANS: Record<string, string> = {
 const PLEIN = ["/app/connexion", "/app/devis", "/app/pro/inscription"];
 // Titre affiché à droite de la barre du haut
 const TITRES: [string, string][] = [
+  ["/app/admin/transporteurs/", "Dossier transporteur"], ["/app/admin/demandes/", "Demande"], ["/app/admin/litiges/", "Annulation demandée"], ["/app/admin/facturation", "Facturation"],
   ["/app/demandes/", "Ma demande"], ["/app/pro/offre/", "Votre offre"], ["/app/pro/missions/", "Mission"], ["/app/pro/missions", "Missions"], ["/app/pro/entreprise", "Mon entreprise"],
   ["/app/pro/entreprise/zones", "Mes zones"], ["/app/pro/entreprise/vehicules", "Mes véhicules"], ["/app/pro/entreprise/depot", "Dépôt et tarifs"], ["/app/pro/entreprise/cgv", "Mes CGV"], ["/app/pro/entreprise/suppression", "Mon compte"],
   ["/app/cgu", "CGU"], ["/app/pro/factures", "Factures"], ["/app/pro/avis", "Avis clients"], ["/app/compte/informations", "Mes informations"],
@@ -111,10 +124,11 @@ export function AppNav() {
   }, [actif]);
 
   // L'habillage d'appli ne s'applique ni à l'administration ni à un compte administrateur
-  const visible = actif && !chemin.startsWith("/admin") && compte.role !== "admin";
+  const adminApp = chemin === "/app/admin" || chemin.startsWith("/app/admin/");
+  const visible = actif && !chemin.startsWith("/admin") && (compte.role !== "admin" || adminApp);
   const proMode = compte.role === "transporteur";
   // Écran principal (un onglet du menu) ou écran secondaire (barre du haut avec « retour », pas de menu)
-  const principal = (proMode ? PRO : CLIENT).some((o) => o.href === chemin);
+  const principal = (adminApp ? ADMIN : proMode ? PRO : CLIENT).some((o) => o.href === chemin);
   const plein = PLEIN.includes(chemin);
   useLayoutEffect(() => {
     const h = document.documentElement;
@@ -128,7 +142,7 @@ export function AppNav() {
   // « ?complet=1 » garde la page du site (messagerie, annulation, inscription).
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
-    if (!visible || q.has("complet")) return;
+    if (!visible || adminApp || q.has("complet")) return;
     // Connexion et demande de devis : l'écran de l'appli, en gardant les paramètres 
     if (chemin === "/login") { router.replace(`/app/connexion${q.size ? `?vue=connexion&${q}` : "?vue=connexion"}`); return; }
     if (chemin === "/demande") { router.replace(`/app/devis${q.size ? `?${q}` : ""}`); return; }
@@ -143,7 +157,7 @@ export function AppNav() {
   if (!visible || plein) return null;
 
   const pro = compte.role === "transporteur" || chemin === "/pro" || chemin.startsWith("/pro/") || chemin.startsWith("/app/pro");
-  const onglets = pro && compte.role === "transporteur" ? PRO : CLIENT;
+  const onglets = adminApp ? ADMIN : pro && compte.role === "transporteur" ? PRO : CLIENT;
   const courant = (o: Onglet) => (o.exact ? chemin === o.href : chemin === o.href || chemin.startsWith(o.href + "/"));
   const initiale = (compte.nom ?? "").trim().charAt(0).toUpperCase();
 
