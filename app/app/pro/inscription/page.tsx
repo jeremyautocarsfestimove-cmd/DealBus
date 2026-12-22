@@ -14,5 +14,5 @@ export default async function AppProInscription() {
     const { data: t } = await supabase.from("transporteurs").select("id").eq("id", user.id).maybeSingle();
     if (t) redirect("/app/pro");
   }
-  return <FormInscription connecte={!!user} email={user?.email ?? ""} sansCommission={FEATURES.fraisService} />;
+  return <div className="plein"><FormInscription connecte={!!user} email={user?.email ?? ""} sansCommission={FEATURES.fraisService} /></div>;
 }

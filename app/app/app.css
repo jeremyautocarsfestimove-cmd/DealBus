@@ -480,7 +480,8 @@
 .appli .intro{color:var(--gris)}
 .appli .profil{color:var(--encre)}
 /* ---------- Compléments propres à l'appli ---------- */
-.appli{min-height:100vh;background:#EEF0F2}
+.appli{min-height:100vh;min-height:100dvh;background:#EEF0F2;display:flex;flex-direction:column}
+.appli>*{flex:none} .appli>.corps,.appli>.plein,.appli>.ecran1{flex:1 0 auto}
 .appli a{color:inherit;text-decoration:none}
 .appli .hero{padding-bottom:0}
 .appli .corps:last-child{padding-bottom:28px}
@@ -615,7 +616,7 @@
 .appli .contexte .duo{gap:8px;margin-top:2px} .appli a.voir2{white-space:nowrap}
 .appli .bloc.carte-b{padding:0;overflow:hidden} .appli .carte-b>div{margin:0!important;border:0!important;border-radius:0!important}
 .appli .recap.fiche .ligne{align-items:flex-start;padding:10px 0;font-size:14px} .appli .recap.fiche .ligne span{color:var(--gris);flex:none;max-width:42%} .appli .recap.fiche .ligne b{text-align:right;font-weight:600}
-.appli .corps.conv{gap:8px;padding-bottom:16px;min-height:calc(100vh - 172px);min-height:calc(100dvh - 172px);justify-content:flex-end}
+.appli .corps.conv{gap:8px;padding-bottom:16px;justify-content:flex-end}
 .appli .bulle{max-width:84%;align-self:flex-start;background:#fff;border:1px solid var(--bord,#E0E3E7);border-radius:16px 16px 16px 4px;padding:9px 13px}
 .appli .bulle p{font-size:15px;white-space:pre-line;overflow-wrap:anywhere} .appli .bulle small{display:block;font-size:11.5px;color:var(--gris);margin-top:2px}
 .appli .bulle.moi{align-self:flex-end;background:var(--orange-f);border-color:#F6D9B8;border-radius:16px 16px 4px 16px} .appli .bulle.moi small{text-align:right}
