@@ -26,6 +26,7 @@ export function FormOffre({ demandeId, fraisClient, fourchette, nuits, flotte, r
   const [inclus, setInclus] = useState<string[]>(["peages", ...(nuits ? ["hebergement", "repas"] : [])]);
   const [validite, setValidite] = useState(14);
   const [conditions, setConditions] = useState("");
+  const [avecConditions, setAvecConditions] = useState(false);
   const [ouverte, setOuverte] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
@@ -79,10 +80,11 @@ export function FormOffre({ demandeId, fraisClient, fourchette, nuits, flotte, r
 
   return (
     <>
-      <main className="corps">
-        <label className="saisie"><small>Votre prix net TTC, tout compris</small>
+      <main className="corps serre">
+        {children}
+        <label className="saisie petit-s"><small>Votre prix net TTC, tout compris</small>
           <span className="prix-s"><input inputMode="decimal" placeholder="0" aria-label="Votre prix TTC en euros" value={prixTxt} onChange={(e) => setPrixTxt(e.target.value.replace(/[^\d.,]/g, ""))} /><b>€</b></span>
-          {fourchette && <span>{fraisClient ? "Estimation du transport, hors frais de service :" : "Le client a vu une estimation de"} {fourchette.min.toLocaleString("fr-FR")} à {fourchette.max.toLocaleString("fr-FR")} €</span>}
+          {fourchette && <span>Estimation vue par le client : {fourchette.min.toLocaleString("fr-FR")} à {fourchette.max.toLocaleString("fr-FR")} €{fraisClient ? ", hors frais" : ""}</span>}
         </label>
 
         {flotte.length > 0 && (
@@ -92,46 +94,30 @@ export function FormOffre({ demandeId, fraisClient, fourchette, nuits, flotte, r
           </Liste>
         )}
         {autre && (
-          <>
+          <div className="duo large-g">
             <Liste titre="Type de véhicule" valeur={type ? TYPES_VEHICULES[type] : ""} vide="Choisir" ouverte={ouverte === "type"} basculer={() => basculer("type")}>
               {Object.entries(TYPES_VEHICULES).map(([id, nom]) => <Option key={id} on={type === id} choisir={() => { setType(id); setOuverte(null); }}>{nom}</Option>)}
             </Liste>
-            <label className="champ"><small>Nombre de places</small><input type="number" inputMode="numeric" min={1} placeholder="53" value={places} onChange={(e) => setPlaces(e.target.value)} /></label>
-          </>
+            <label className="champ"><small>Places</small><input type="number" inputMode="numeric" min={1} placeholder="53" value={places} onChange={(e) => setPlaces(e.target.value)} /></label>
+          </div>
         )}
         <Liste titre="Inclus dans votre prix" valeur={inclus.map((id) => INCLUS.find((k) => k.id === id)?.label).filter(Boolean).join(", ")} vide="Rien de particulier" ouverte={ouverte === "inclus"} basculer={() => basculer("inclus")}>
           {INCLUS.map((k) => { const on = inclus.includes(k.id); return <Option key={k.id} on={on} choisir={() => setInclus(on ? inclus.filter((x) => x !== k.id) : [...inclus, k.id])}>{k.label}</Option>; })}
         </Liste>
-        <Liste titre="Offre valable" valeur={`${validite} jours`} vide="" ouverte={ouverte === "validite"} basculer={() => basculer("validite")}>
-          {VALIDITES.map((n) => <Option key={n} on={validite === n} choisir={() => { setValidite(n); setOuverte(null); }}>{n} jours</Option>)}
-        </Liste>
-        <label className="zone"><small>Conditions ou précisions (facultatif)</small>
-          <textarea rows={3} placeholder="Acompte, horaires, point de rendez-vous…" value={conditions} onChange={(e) => setConditions(e.target.value)} />
-        </label>
-
-        {prix > 0 && (
-          <section className="bloc"><div className="recap">
-            {fraisClient ? (
-              <>
-                <div className="ligne"><span>Vous touchez<small>Aucune commission DealBus</small></span><b>{euros(prix)}</b></div>
-                <div className="ligne"><span>Frais de service ajoutés pour le client</span><b>{euros(f.ttc)}</b></div>
-                <div className="ligne tot"><span>Prix affiché au client</span><span className="px">{euros(f.total)}</span></div>
-              </>
-            ) : (
-              <>
-                <div className="ligne"><span>Votre prix<small>Réglé par le client</small></span><b>{euros(prix)}</b></div>
-                <div className="ligne"><span>Commission DealBus si l&apos;offre est retenue<small>{taux} % du prix TTC</small></span><b>{euros(commission)}</b></div>
-                <div className="ligne tot"><span>Vous touchez</span><span className="px">{euros(prix - commission)}</span></div>
-              </>
-            )}
-          </div></section>
-        )}
-        {children}
+        <div className="rangee"><span className="lab">Offre valable</span>
+          <div className="choix quatre">{VALIDITES.map((n) => <button key={n} type="button" aria-pressed={validite === n} className={validite === n ? "on" : ""} onClick={() => setValidite(n)}>{n} j</button>)}</div>
+        </div>
+        {avecConditions ? (
+          <label className="zone"><small>Conditions ou précisions</small>
+            <textarea rows={2} autoFocus placeholder="Acompte, horaires, point de rendez-vous…" value={conditions} onChange={(e) => setConditions(e.target.value)} />
+          </label>
+        ) : <button type="button" className="ajout" onClick={() => setAvecConditions(true)}>+ Ajouter des conditions ou des précisions</button>}
         {erreur && <p className="erreur" role="alert">{erreur}</p>}
       </main>
       <div className="pied">
+        {prix > 0 && <div className="est"><span>{fraisClient ? "Vous touchez, sans commission" : `Vous touchez (commission ${taux} %)`}</span><b>{euros(prix - commission)}</b></div>}
         <button type="button" className="btn" disabled={busy} onClick={envoyer}>{busy ? "Envoi…" : "Envoyer l'offre"}</button>
-        <p className="s c">Votre nom reste masqué jusqu&apos;à la réservation du client.</p>
+        <p className="s c">Votre nom reste masqué jusqu&apos;à la réservation.</p>
       </div>
     </>
   );

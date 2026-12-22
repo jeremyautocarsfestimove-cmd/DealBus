@@ -599,4 +599,17 @@
 .appli a.bloc{display:flex}
 .appli .px small{font-size:12px;font-weight:600;color:var(--gris)}
 .appli .grandp small{font-size:14px}
+.appli .corps.serre{gap:12px;padding-top:14px}
+.appli .saisie.petit-s{padding:12px 14px 14px}
+.appli .saisie.petit-s .prix-s input,.appli .saisie.petit-s b{font-size:40px}
+.appli .repere{font-size:13px;color:var(--gris);text-align:center;margin-top:-4px}
+.appli a.bloc.contexte{padding:12px 14px;gap:5px;border-radius:14px}
+.appli .contexte .s{font-size:13.5px} .appli .contexte .s b{color:var(--encre);font-weight:600}
+.appli .extrait{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.appli .voir2{display:flex;align-items:center;gap:4px;font-size:13.5px;font-weight:600;color:var(--orange-t)} .appli .voir2 svg{width:14px;height:14px;stroke-width:2.4}
+.appli .rangee{display:flex;align-items:center;justify-content:space-between;gap:12px} .appli .rangee .lab{margin:0;white-space:nowrap}
+.appli .choix.quatre{grid-template-columns:repeat(4,1fr);gap:6px;flex:1;max-width:240px} .appli .choix.quatre button{padding:10px 2px;border-radius:10px}
+.appli .duo.large-g{grid-template-columns:1.7fr 1fr;align-items:start}
+.appli button.ajout{background:none;border:0;padding:4px 0;font:inherit;font-size:14px;font-weight:600;color:var(--orange-t);text-align:left;cursor:pointer}
+.appli .pied .est{padding:0 2px} .appli .pied .est b{white-space:nowrap}
 .appli .groupe button.rang{display:grid;width:100%;background:none;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
