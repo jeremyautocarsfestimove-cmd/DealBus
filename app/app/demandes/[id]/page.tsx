@@ -48,7 +48,7 @@ export default async function AppDemande({ params }: { params: Promise<{ id: str
           <div className="offre-t"><span className="av">{initiales(nom)}</span><span className="g"><b>{nom}</b><span className="s">{[contact?.nom, contact?.email].filter(Boolean).join(" · ")}</span></span></div>
           <div className="duo">
             {contact?.telephone ? <a href={`tel:${String(contact.telephone).replace(/\s/g, "")}`} className="btn clair">Appeler</a> : <span />}
-            <Link href={complet} className="btn clair">Écrire</Link>
+            <Link href={`/app/demandes/${id}/messages?t=${mission.transporteur_id}`} className="btn clair">Écrire</Link>
           </div>
           <div className="recap">
             <div className="ligne"><span>{resume}</span></div>
@@ -102,7 +102,7 @@ export default async function AppDemande({ params }: { params: Promise<{ id: str
               </div>
               {conditions && <details><summary>Conditions du transporteur</summary><div>{conditions}</div></details>}
               {enLigne ? <FeuillePayer cible="offre" id={o.id} prixTransport={prix} titre={`Réserver l'offre ${LETTRES[i] ?? i + 1}`} /> : <RetenirOffre offreId={o.id} />}
-              <Link href={complet} className="lien2">Poser une question</Link>
+              <Link href={`/app/demandes/${id}/messages?t=${o.transporteur_id}`} className="lien2">Poser une question</Link>
             </section>
           );
         })}

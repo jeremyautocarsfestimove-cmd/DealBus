@@ -43,7 +43,7 @@ export default async function AppProOffre({ params }: { params: Promise<{ id: st
       <span className="s">{[jour(String(d.date_aller)), hA && hR ? `${hA} à ${hR}` : hA, `${d.passagers} passagers`, organisme].filter(Boolean).join(" · ")}</span>
     </div>
   );
-  const detail = `/pro/leads/${id}?complet=1`;
+  const detail = `/app/pro/offre/${id}/detail`;
 
   if (offre || d.statut !== "ouverte") {
     const etat = offre?.statut === "non_retenue" ? { t: "Offre non retenue", x: "Le client a retenu une autre offre." }
@@ -56,7 +56,8 @@ export default async function AppProOffre({ params }: { params: Promise<{ id: st
         <Resume />
         <main className="corps">
           <Vide titre={etat.t} texte={etat.x} />
-          <Link href={detail} className="btn clair">Voir la demande et la messagerie</Link>
+          <Link href={detail} className="btn clair">Voir la demande</Link>
+          <Link href={`/app/pro/offre/${id}/messages`} className="btn clair">Écrire au client</Link>
         </main>
       </>
     );
@@ -85,11 +86,14 @@ export default async function AppProOffre({ params }: { params: Promise<{ id: st
         flotte={((flotte ?? []) as any[]).map((v) => ({ id: v.id, nom: `${TYPES_VEHICULES[v.type] ?? v.type}${v.marque_modele ? `, ${v.marque_modele}` : ""}`, places: v.places, annee: v.annee }))}
         recap={{ de: ville(d.depart_adresse), vers: ville(d.arrivee_adresse), date: jour(String(d.date_aller)) }}
       >
-        <Link href={detail} className="bloc contexte">
+        <section className="bloc contexte">
           {besoins && <span className="s"><b>À bord :</b> {besoins.toLowerCase()}</span>}
           {d.precisions && <span className="s extrait">« {d.precisions} »</span>}
-          <span className="voir2">Itinéraire, détail et messagerie <Ic n="droite" /></span>
-        </Link>
+          <div className="duo">
+            <Link href={detail} className="voir2">Itinéraire et détail <Ic n="droite" /></Link>
+            <Link href={`/app/pro/offre/${id}/messages`} className="voir2">Écrire au client <Ic n="droite" /></Link>
+          </div>
+        </section>
       </FormOffre>
     </>
   );
