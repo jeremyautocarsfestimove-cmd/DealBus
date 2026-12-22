@@ -133,7 +133,7 @@ select option { color: #12151B; background-color: #FFFFFF; }
 .mode-app.app-sous:not(.app-plein) .appli { min-height: calc(100vh - 53px - env(safe-area-inset-top, 0px)); min-height: calc(100dvh - 53px - env(safe-area-inset-top, 0px)); }
 .mode-app.app-plein .aide-widget { display: none; }
 .mode-app .nav-capsule, .mode-app footer.sombre { display: none; }
-.mode-app .aide-widget { bottom: calc(108px + env(safe-area-inset-bottom, 0px)); }
+.mode-app .aide-widget { display: none; } /* pas d'aide flottante dans l'appli */
 .mode-app.app-sous .aide-widget { display: none; }
 
 .app-barre { position: fixed; top: 0; left: 0; right: 0; z-index: 94; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; padding: calc(6px + env(safe-area-inset-top, 0px)) 10px 6px; background: #EEF0F2; border-bottom: 1px solid #E0E3E7; color: #111; text-align: center; font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }

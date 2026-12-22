@@ -4,7 +4,8 @@ import { createClient } from "@/lib/supabase/server";
 import type { RetourVide } from "@/lib/types";
 import { FEATURES } from "@/lib/features";
 import { calculFrais, euros } from "@/lib/frais";
-import { ReserverRetourButton } from "@/app/retours/reserver-button";
+import { ville } from "@/lib/pro";
+import { ReserverRetour } from "./reserver";
 import { Ic, Trajet, heure, jour } from "../ui";
 
 export const metadata = { title: "Prix réduits", robots: { index: false, follow: false } };
@@ -38,8 +39,8 @@ export default async function AppRetours() {
             <section key={r.id} className="bloc">
               <div className="tete-t"><span className="g"><Trajet de={r.depart_adresse} vers={r.arrivee_adresse} /><span className="s">{jour(r.date_dispo)}</span></span><span className="px">{prix(r.prix_fixe)}</span></div>
               <div className="inclus"><span className="v">Vérifié</span><span>{r.places} places</span>{r.heure_apres ? <span>Après {heure(r.heure_apres)}</span> : null}</div>
-              <ReserverRetourButton retourId={r.id} reservationId={x?.id ?? null} prixTransport={Number(r.prix_fixe)}
-                initialStatut={(x?.statut as "en_attente" | "a_payer" | "validee" | "refusee" | undefined) ?? "idle"} />
+              <ReserverRetour retourId={r.id} reservationId={x?.id ?? null} prixTransport={Number(r.prix_fixe)} titre={`${ville(r.depart_adresse)} → ${ville(r.arrivee_adresse)}`}
+                initial={(x?.statut as "en_attente" | "a_payer" | "validee" | "refusee" | undefined) ?? "idle"} />
             </section>
           );
         })}

@@ -64,7 +64,7 @@ export default async function AppProMission({ params }: { params: Promise<{ id: 
         <div className="groupe">
           {m.demande?.id && <Link href={`/app/pro/offre/${m.demande.id}/detail`} className="rang"><Rang icone="doc" titre="Détail de la demande" /></Link>}
           {m.demande?.id && <Link href={`/app/pro/offre/${m.demande.id}/messages`} className="rang"><Rang icone="envoi" titre="Messages avec le client" /></Link>}
-          <Link href="/aide" className="rang"><Rang icone="aide" titre="Signaler un problème" /></Link>
+          <a href="mailto:contact@dealbus.fr?subject=Probl%C3%A8me%20sur%20une%20mission" className="rang"><Rang icone="aide" titre="Signaler un problème" detail="Par e-mail" /></a>
           {m.statut === "a_venir" && !annulationEnCours && <Link href={`/app/pro/missions/${id}/annuler`} className="rang"><Rang icone="croix" titre="Annuler la mission" /></Link>}
         </div>
       </main>

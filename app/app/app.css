@@ -635,4 +635,7 @@
 .appli .duo.large-d{grid-template-columns:1fr 1.7fr}
 .appli .coche a{text-decoration:underline}
 .appli .etoiles-l{color:var(--orange);font-size:18px;letter-spacing:1px} .appli .etoiles-l i{font-style:normal;color:#D8DCE1}
+.appli .cgu-app{gap:0} .appli .cgu-app h1{font-size:24px!important;margin-bottom:6px} .appli .cgu-app h2{font-size:17px!important;margin-bottom:8px}
+.appli .cgu-app section{margin-bottom:22px} .appli .cgu-app p,.appli .cgu-app li{font-size:14.5px;line-height:1.55;color:var(--gris)} .appli .cgu-app a{text-decoration:underline}
+.appli .cgu-app ul{padding-left:18px;list-style:disc} .appli .cgu-app .eyebrow{align-self:flex-start;margin-bottom:10px}
 .appli .groupe button.rang{display:grid;width:100%;background:none;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer}

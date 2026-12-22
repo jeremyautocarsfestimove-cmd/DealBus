@@ -4,7 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { contexteTransporteur } from "@/lib/pro";
 import { FEATURES } from "@/lib/features";
 import { calculFrais, euros } from "@/lib/frais";
-import { PublierRetour, ReservationActions } from "@/app/pro/pro-actions";
+import { PublierRetourApp, RepondreReservation } from "./actions";
 import { Trajet, heure, jour, pluriel } from "../../ui";
 
 export const metadata = { title: "Retours à vide", robots: { index: false, follow: false } };
@@ -50,7 +50,7 @@ export default async function AppProRetours() {
               <Trajet de={r.depart_adresse} vers={r.arrivee_adresse} />
               <span className="s">{jour(r.date_dispo)}{r.heure_apres ? ` · après ${heure(r.heure_apres)}` : ""} · {r.places} places</span>
               {FEATURES.fraisService && <span className="s">Affiché {euros(calculFrais(Number(r.prix_fixe)).total)} au client, frais de service inclus.</span>}
-              {attente.map((x: any) => <ReservationActions key={x.id} reservationId={x.id} retourId={r.id} />)}
+              {attente.map((x: any) => <RepondreReservation key={x.id} reservationId={x.id} />)}
               {validees.map((x: any) => (
                 <div key={x.id} className="recap"><div className="ligne"><span>{x.client?.nom ?? "Le client"}<small>{[x.client?.telephone, x.client?.email].filter(Boolean).join(" · ")}</small></span></div></div>
               ))}
@@ -60,7 +60,7 @@ export default async function AppProRetours() {
 
         <h2>Publier un trajet</h2>
         {nbAlertes > 0 && <p className="s">{pluriel(nbAlertes, "groupe")} {nbAlertes > 1 ? "attendent" : "attend"} un autocar au départ de vos zones.</p>}
-        <section className="bloc"><PublierRetour transporteurId={user.id} /></section>
+        <PublierRetourApp transporteurId={user.id} />
         <p className="s c">Votre nom s&apos;affiche au client après votre accord.</p>
       </main>
     </>
