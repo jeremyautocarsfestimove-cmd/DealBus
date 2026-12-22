@@ -15,7 +15,7 @@ Textes prêts à coller. Les limites de longueur sont celles des stores.
 
 **Sous-titre (30 caractères maximum)**
 
-    Autocar pour groupes, sur devis
+    Autocar pour groupes sur devis
 
 **Texte promotionnel (170 maximum)**
 
