@@ -8,7 +8,6 @@ import { ENGAGEMENT_OFFRE, CGU_VERSION } from "@/lib/cgu";
 import { calculFrais, euros } from "@/lib/frais";
 import { TYPES_VEHICULES } from "@/app/pro/pro-actions";
 import { EcranOk } from "../../../ok";
-import { Trajet } from "../../../ui";
 import { Liste, Option } from "../../../liste";
 
 const ENGAGEMENT_SANS_COMMISSION = "En envoyant cette offre, je m'engage sur ce prix et sur les conditions d'annulation communes de DealBus. Les frais de service sont payés par le client : aucune commission ne m'est facturée sur cette mission.";
@@ -67,7 +66,7 @@ export function FormOffre({ demandeId, fraisClient, fourchette, nuits, flotte, r
       <>
         <EcranOk titre="Offre envoyée" texte={`Vous êtes prévenu dès que le client répond. Il a jusqu'au ${fin} pour choisir.`}>
           <section className="bloc fort large">
-            <div className="tete-t"><span className="g"><Trajet de={recap.de} vers={recap.vers} /><span className="s">{recap.date} · {vNom.toLowerCase()}, {vPlaces} places</span></span><span className="px">{prix.toLocaleString("fr-FR")} €</span></div>
+            <div className="tete-t"><span className="g"><span className="t">{recap.de} <i>→</i> {recap.vers}</span><span className="s">{recap.date} · {vNom.toLowerCase()}, {vPlaces} places</span></span><span className="px">{prix.toLocaleString("fr-FR")} €</span></div>
           </section>
         </EcranOk>
         <div className="pied">

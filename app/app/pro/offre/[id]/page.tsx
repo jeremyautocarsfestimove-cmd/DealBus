@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { Demande } from "@/lib/types";
-import { contexteTransporteur } from "@/lib/pro";
+import { contexteTransporteur, ville } from "@/lib/pro";
 import { fraisPayesParClient } from "@/lib/frais";
 import { ORGANISMES, EQUIPEMENTS, analyser } from "@/lib/assistant-demande";
 import { estimerFourchette } from "@/lib/calibration-serveur";
@@ -83,7 +83,7 @@ export default async function AppProOffre({ params }: { params: Promise<{ id: st
         fourchette={fourchette ? { min: fourchette.min, max: fourchette.max } : null}
         nuits={analyse.nuits > 0}
         flotte={((flotte ?? []) as any[]).map((v) => ({ id: v.id, nom: `${TYPES_VEHICULES[v.type] ?? v.type}${v.marque_modele ? `, ${v.marque_modele}` : ""}`, places: v.places, annee: v.annee }))}
-        recap={{ de: d.depart_adresse, vers: d.arrivee_adresse, date: jour(String(d.date_aller)) }}
+        recap={{ de: ville(d.depart_adresse), vers: ville(d.arrivee_adresse), date: jour(String(d.date_aller)) }}
       >
         {(besoins || d.precisions) && (
           <section className="bloc">
