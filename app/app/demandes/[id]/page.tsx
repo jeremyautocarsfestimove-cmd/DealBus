@@ -21,7 +21,7 @@ export default async function AppDemande({ params }: { params: Promise<{ id: str
   const { id } = await params;
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect(`/login?next=/app/demandes/${id}`);
+  if (!user) redirect(`/app/connexion?vue=connexion&next=/app/demandes/${id}`);
 
   const { data: demande } = await supabase.from("demandes").select("*").eq("id", id).maybeSingle();
   if (!demande) {
@@ -63,7 +63,7 @@ export default async function AppDemande({ params }: { params: Promise<{ id: str
   }
 
   if (d.statut !== "ouverte") {
-    return <><Resume /><main className="corps"><Vide titre="Demande close" texte={d.statut === "annulee" ? "Cette demande a été annulée." : "Cette demande a été close sans sélection."} href="/demande" bouton="Nouvelle demande de devis" /></main></>;
+    return <><Resume /><main className="corps"><Vide titre="Demande close" texte={d.statut === "annulee" ? "Cette demande a été annulée." : "Cette demande a été close sans sélection."} href="/app/devis" bouton="Nouvelle demande de devis" /></main></>;
   }
   if (d.mode === "enchere") {
     return <><Resume /><main className="corps"><Vide titre="Enchère en direct" texte="Les transporteurs proposent leur prix en temps réel." href={complet} bouton="Suivre l'enchère" /></main></>;

@@ -14,7 +14,7 @@ export default async function AppDemandes({ searchParams }: { searchParams: Prom
   const { vue } = await searchParams;
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/login?next=/app/demandes");
+  if (!user) redirect("/app/connexion?vue=connexion&next=/app/demandes");
 
   const { data: demandes } = await supabase.from("demandes").select("*").eq("client_id", user.id).order("created_at", { ascending: false });
   const D = (demandes ?? []) as Demande[];
@@ -42,7 +42,7 @@ export default async function AppDemandes({ searchParams }: { searchParams: Prom
 
   return (
     <>
-      <div className="titre-page"><h1>Mes demandes</h1><Link href="/demande" className="plus" aria-label="Nouvelle demande de devis"><Ic n="plus" /></Link></div>
+      <div className="titre-page"><h1>Mes demandes</h1><Link href="/app/devis" className="plus" aria-label="Nouvelle demande de devis"><Ic n="plus" /></Link></div>
       <main className="corps">
         <div className="onglets">
           <Link href="/app/demandes" className={voirPassees ? "" : "on"}>En cours · {actives.length}</Link>
@@ -86,7 +86,7 @@ export default async function AppDemandes({ searchParams }: { searchParams: Prom
             </Link>
           );
         })}
-        {!voirPassees && !actives.length && <Vide titre="Aucune demande en cours" texte="Décrivez votre voyage, les transporteurs de votre région vous envoient leur prix." href="/demande" bouton="Demander un devis" />}
+        {!voirPassees && !actives.length && <Vide titre="Aucune demande en cours" texte="Décrivez votre voyage, les transporteurs de votre région vous envoient leur prix." href="/app/devis" bouton="Demander un devis" />}
 
         {voirPassees && passees.map((d) => (
           <Link key={d.id} href={`/app/demandes/${d.id}`} className="bloc">

@@ -11,7 +11,7 @@ export default async function AppAlerte() {
   if (!FEATURES.retours) redirect("/app");
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/login?next=/app/alerte");
+  if (!user) redirect("/app/connexion?vue=connexion&next=/app/alerte");
   const aujourdhui = new Date().toISOString().slice(0, 10);
   const { data } = await supabase.from("alertes_retour").select("id, depart_ville, arrivee_ville, date_debut, date_fin, passagers")
     .eq("client_id", user.id).eq("active", true).gte("date_fin", aujourdhui).order("date_debut", { ascending: true });

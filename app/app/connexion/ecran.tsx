@@ -1,0 +1,234 @@
+"use client";
+
+import Link from "next/link";
+import { useLayoutEffect, useState } from "react";
+import { createClient } from "@/lib/supabase/client";
+import { CLE_MODE_APP } from "@/components/AppNav";
+import { Logo } from "@/components/Logo";
+import { Ic } from "../ok";
+
+type Vue = "bienvenue" | "connexion" | "inscription" | "oubli" | "oubli-ok";
+
+// Écran 1 de l'appli : bienvenue avec la carte de France, connexion, création de compte, mot de passe oublié.
+// La carte est dessinée côté serveur et reçue toute prête.
+export function EcranConnexion({ next, vueInitiale, couverture, carte }: { next: string; vueInitiale: Vue; couverture: string; carte: React.ReactNode }) {
+  const supabase = createClient();
+  const [vue, setVue] = useState<Vue>(vueInitiale);
+  const [pro, setPro] = useState(false);
+  const [nom, setNom] = useState("");
+  const [email, setEmail] = useState("");
+  const [mdp, setMdp] = useState("");
+  const [voir, setVoir] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [erreur, setErreur] = useState<string | null>(null);
+
+  // Arriver ici, c'est être dans l'appli : le mode appli est posé sur l'appareil
+  useLayoutEffect(() => {
+    try { localStorage.setItem(CLE_MODE_APP, "1"); } catch { /* stockage indisponible */ }
+    window.dispatchEvent(new Event("dealbus-mode-app"));
+  }, []);
+
+  const aller = (v: Vue) => { setErreur(null); setVue(v); window.scrollTo(0, 0); };
+
+  // Après connexion : on mémorise le nom et le rôle pour le menu, puis on part vers le bon espace
+  async function entrer(userId: string, mail: string | undefined) {
+    const { data: p } = await supabase.from("profiles").select("nom, role").eq("id", userId).maybeSingle();
+    const role = p?.role ?? "client";
+    try { localStorage.setItem("dealbus_nav", JSON.stringify({ n: p?.nom?.trim() || mail?.split("@")[0] || "Mon compte", r: role })); } catch { /* stockage indisponible */ }
+    const cible = role === "admin" ? "/admin" : next && !next.startsWith("/admin") ? next : role === "transporteur" ? "/app/pro" : "/app";
+    window.location.assign(cible);
+  }
+
+  async function connecter() {
+    setErreur(null);
+    if (!email.trim() || mdp.length < 6) { setErreur("Indiquez votre e-mail et votre mot de passe (6 caractères au moins)."); return; }
+    setBusy(true);
+    try {
+      // Une session résiduelle abîmée peut bloquer la connexion : on repart de zéro
+      try { await supabase.auth.signOut(); } catch { /* sans importance */ }
+      const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password: mdp });
+      if (error) { setErreur(error.message.includes("Invalid") ? "E-mail ou mot de passe incorrect." : error.message); return; }
+      await entrer(data.user.id, data.user.email);
+    } catch (e) {
+      setErreur(`Connexion impossible : ${(e as Error).message || "erreur réseau"}. Réessayez.`);
+    } finally { setBusy(false); }
+  }
+
+  async function inscrire() {
+    setErreur(null);
+    if (!email.trim() || mdp.length < 6) { setErreur("Indiquez votre e-mail et un mot de passe de 6 caractères au moins."); return; }
+    setBusy(true);
+    try {
+      try { await supabase.auth.signOut(); } catch { /* sans importance */ }
+      const { data, error } = await supabase.auth.signUp({ email: email.trim(), password: mdp });
+      if (error) {
+        if (error.message.toLowerCase().includes("already registered")) { setVue("connexion"); setErreur("Un compte existe déjà avec cet e-mail. Connectez-vous."); }
+        else setErreur(error.message);
+        return;
+      }
+      if (!data.session) { setErreur("Ouvrez le lien de confirmation reçu par e-mail, puis connectez-vous."); return; }
+      // Le profil n'est créé que s'il n'existe pas : un rôle déjà attribué n'est jamais écrasé
+      await supabase.from("profiles").upsert(
+        { id: data.session.user.id, role: "client", email: data.session.user.email, ...(nom.trim() && { nom: nom.trim() }) },
+        { onConflict: "id", ignoreDuplicates: true },
+      );
+      await entrer(data.session.user.id, data.session.user.email);
+    } catch (e) {
+      setErreur(`Création impossible : ${(e as Error).message || "erreur réseau"}. Réessayez.`);
+    } finally { setBusy(false); }
+  }
+
+  async function envoyerLien() {
+    setErreur(null);
+    const cible = email.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cible)) { setErreur("Adresse e-mail invalide."); return; }
+    setBusy(true);
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(cible, { redirectTo: `${window.location.origin}/nouveau-mot-de-passe` });
+      if (error) { setErreur(error.status === 429 ? "Trop de demandes en peu de temps. Patientez une minute." : error.message); return; }
+      // Même message que le compte existe ou non
+      setVue("oubli-ok");
+    } catch (e) {
+      setErreur(`Envoi impossible : ${(e as Error).message || "erreur réseau"}. Réessayez.`);
+    } finally { setBusy(false); }
+  }
+
+  const Barre = ({ titre, retour }: { titre: string; retour: Vue }) => (
+    <div className="barre">
+      <button type="button" className="rb" aria-label="Retour" onClick={() => aller(retour)}><Ic n="gauche" /></button>
+      <b>{titre}</b><span className="dr" />
+    </div>
+  );
+  const Role = () => (
+    <div className="role" role="tablist" aria-label="Type de compte">
+      <button type="button" role="tab" aria-selected={!pro} className={pro ? "" : "on"} onClick={() => setPro(false)}>Je cherche un autocar</button>
+      <button type="button" role="tab" aria-selected={pro} className={pro ? "on" : ""} onClick={() => setPro(true)}>Je suis transporteur</button>
+    </div>
+  );
+  const champEmail = (
+    <label className="champ"><small>E-mail</small>
+      <input type="email" inputMode="email" autoComplete="email" autoCapitalize="none" placeholder="vous@exemple.fr" value={email} onChange={(e) => setEmail(e.target.value)} />
+    </label>
+  );
+  const champMdp = (auto: string, action: () => void) => (
+    <label className="champ avec-oeil"><small>Mot de passe</small>
+      <input type={voir ? "text" : "password"} autoComplete={auto} placeholder="6 caractères minimum" value={mdp}
+        onChange={(e) => setMdp(e.target.value)} onKeyDown={(e) => e.key === "Enter" && action()} />
+      <button type="button" className="oeil" aria-label={voir ? "Masquer le mot de passe" : "Afficher le mot de passe"} aria-pressed={voir} onClick={(e) => { e.preventDefault(); setVoir(!voir); }}><Ic n="oeil" /></button>
+    </label>
+  );
+
+  if (vue === "bienvenue") {
+    return (
+      <div className="ecran1">
+        <div className="haut">
+          <div className="marque"><Logo size={25} /></div>
+          <button type="button" className="lang" onClick={() => aller("connexion")}>Se connecter</button>
+        </div>
+        <div className="vitrine carte-fr">
+          {carte}
+          {couverture && <p className="couv"><b>{couverture}</b> déjà couverts</p>}
+        </div>
+        <div className="accroche">
+          <h1>L&apos;autocar de votre groupe, <em>au juste prix.</em></h1>
+          <p>Une demande, plusieurs offres de transporteurs vérifiés.</p>
+        </div>
+        <div className="bas">
+          <button type="button" className="btn" onClick={() => aller("inscription")}>Créer un compte</button>
+          <button type="button" className="btn clair" onClick={() => aller("connexion")}>J&apos;ai déjà un compte</button>
+          <p className="lienbas">Vous êtes transporteur ? <button type="button" onClick={() => { setPro(true); aller("connexion"); }}><b>Ouvrir l&apos;espace pro</b></button></p>
+          <p className="lienbas"><Link href="/app"><b>Continuer sans compte</b></Link></p>
+        </div>
+      </div>
+    );
+  }
+
+  if (vue === "connexion") {
+    return (
+      <div className="ecran1">
+        <Barre titre="Connexion" retour="bienvenue" />
+        <main className="corps">
+          <h1 className="q">Content de vous revoir.</h1>
+          <Role />
+          {champEmail}
+          {champMdp("current-password", connecter)}
+          <button type="button" className="oubli" onClick={() => aller("oubli")}>Mot de passe oublié ?</button>
+          {erreur && <p className="erreur" role="alert">{erreur}</p>}
+        </main>
+        <div className="bas">
+          <button type="button" className="btn" disabled={busy} onClick={connecter}>{busy ? "Connexion…" : "Se connecter"}</button>
+          <p className="lienbas">Pas encore de compte ? <button type="button" onClick={() => aller("inscription")}><b>Créer un compte</b></button></p>
+        </div>
+      </div>
+    );
+  }
+
+  if (vue === "inscription") {
+    return (
+      <div className="ecran1">
+        <Barre titre="Créer un compte" retour="bienvenue" />
+        <main className="corps">
+          <h1 className="q">Bienvenue sur DealBus.</h1>
+          <Role />
+          {pro ? (
+            <>
+              <p className="s">L&apos;inscription d&apos;un transporteur demande votre SIRET, votre licence et votre assurance. Elle se fait en 3 étapes, gratuitement.</p>
+              <div className="avantages">
+                <div><Ic n="liste" />Les demandes de groupes de votre secteur</div>
+                <div><Ic n="retour" />Vos retours à vide vendus au lieu de rouler à vide</div>
+                <div><Ic n="bouclier" />Compte contrôlé avant la première offre</div>
+              </div>
+            </>
+          ) : (
+            <>
+              <label className="champ"><small>Prénom et nom</small>
+                <input autoComplete="name" placeholder="Camille Durand" value={nom} onChange={(e) => setNom(e.target.value)} />
+              </label>
+              {champEmail}
+              {champMdp("new-password", inscrire)}
+              <div className="avantages">
+                <div><Ic n="liste" />Une demande, plusieurs offres à comparer</div>
+                <div><Ic n="bouclier" />Transporteurs vérifiés, identité masquée jusqu&apos;à votre choix</div>
+                <div><Ic n="prix" />Autocars à prix réduit quand ils rentrent à vide</div>
+              </div>
+            </>
+          )}
+          {erreur && <p className="erreur" role="alert">{erreur}</p>}
+        </main>
+        <div className="bas">
+          {pro
+            ? <Link className="btn" href="/pro?complet=1#inscription">Commencer l&apos;inscription</Link>
+            : <button type="button" className="btn" disabled={busy} onClick={inscrire}>{busy ? "Création…" : "Créer mon compte"}</button>}
+          {!pro && <p className="cgu">En créant un compte, vous acceptez les <Link href="/cgu">CGU de DealBus</Link>.</p>}
+          <p className="lienbas">Déjà inscrit ? <button type="button" onClick={() => aller("connexion")}><b>Se connecter</b></button></p>
+        </div>
+      </div>
+    );
+  }
+
+  if (vue === "oubli") {
+    return (
+      <div className="ecran1">
+        <Barre titre="Mot de passe oublié" retour="connexion" />
+        <main className="corps">
+          <h1 className="q">On vous envoie un lien.</h1>
+          <p className="s">Indiquez l&apos;e-mail de votre compte. Vous recevez un lien pour choisir un nouveau mot de passe.</p>
+          {champEmail}
+          {erreur && <p className="erreur" role="alert">{erreur}</p>}
+        </main>
+        <div className="bas"><button type="button" className="btn" disabled={busy} onClick={envoyerLien}>{busy ? "Envoi…" : "Recevoir le lien"}</button></div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="ecran1">
+      <main className="corps fin">
+        <div className="rond"><Ic n="ok" /></div>
+        <h1 className="q">E-mail envoyé</h1>
+        <p className="s">Ouvrez le lien reçu à {email.trim()} pour choisir un nouveau mot de passe. Pensez à regarder vos courriers indésirables.</p>
+      </main>
+      <div className="bas"><button type="button" className="btn" onClick={() => aller("connexion")}>Revenir à la connexion</button></div>
+    </div>
+  );
+}

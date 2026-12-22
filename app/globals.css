@@ -129,6 +129,8 @@ select option { color: #12151B; background-color: #FFFFFF; }
 .mode-app { --nav-h: 0px; }
 .mode-app body { background: #EEF0F2; padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px)); }
 .mode-app.app-sous body { padding-top: calc(53px + env(safe-area-inset-top, 0px)); padding-bottom: 0; }
+.mode-app.app-plein body { padding-top: 0; padding-bottom: 0; }
+.mode-app.app-plein .aide-widget { display: none; }
 .mode-app .nav-capsule, .mode-app footer.sombre { display: none; }
 .mode-app .aide-widget { bottom: calc(108px + env(safe-area-inset-bottom, 0px)); }
 .mode-app.app-sous .aide-widget { display: none; }

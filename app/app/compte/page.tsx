@@ -19,7 +19,7 @@ type Ligne = { href: string; icone: string; titre: string; detail?: string };
 export default async function AppCompte() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/login?next=/app/compte");
+  if (!user) redirect("/app/connexion?vue=connexion&next=/app/compte");
 
   const [{ data: profil }, { data: t }] = await Promise.all([
     supabase.from("profiles").select("*").eq("id", user.id).maybeSingle() as any,

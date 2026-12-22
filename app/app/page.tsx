@@ -48,16 +48,16 @@ export default async function AppAccueil() {
 
   return (
     <>
-      <ActiverModeApp role={profil?.role ?? null} />
+      <ActiverModeApp role={profil?.role ?? null} connecte={!!user} />
       <header className="hero">
         <div className="ligne">
           <div className="marque"><Logo size={25} /></div>
-          {!user && <Link href="/login?next=/app" className="voir">Se connecter</Link>}
+          {!user && <Link href="/app/connexion?vue=connexion&next=/app" className="voir">Se connecter</Link>}
         </div>
         <h1>{prenom ? <>Bonjour {prenom},<br />où part votre groupe ?</> : "Où part votre groupe ?"}</h1>
       </header>
       <main className="corps">
-        <Link href="/demande" className="recherche" aria-label="Demander un devis">
+        <Link href="/app/devis" className="recherche" aria-label="Demander un devis">
           <span className="pt a" /><span><small>Départ</small><em>Ville de départ</em></span>
           <span className="sep" />
           <span className="pt b" /><span><small>Destination</small><em>Ville, lieu, adresse</em></span>
