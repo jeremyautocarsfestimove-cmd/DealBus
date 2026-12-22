@@ -1,45 +1,64 @@
-# Publier l'appli DealBus sur l'App Store et Google Play
+# Publier DealBus sur l'App Store et Google Play
 
-La coque est dans ce dossier `mobile/`. Elle n'entre pas dans le build du site : Vercel l'ignore.
-Elle affiche https://dealbus.fr/app, donc toute mise à jour du site arrive dans l'appli sans repasser par les stores.
+État au 22 décembre 2026. Les règles des stores changent : chaque point daté est à revérifier le jour de l'envoi.
 
-## 1. Générer les projets natifs (sur un Mac pour iOS)
+## Où on en est
+
+| Élément | État |
+| --- | --- |
+| Coque de l'appli (`mobile/`, Capacitor 9) | Prête, jamais compilée |
+| Icône, écran de démarrage (`mobile/assets/`) | Prêts |
+| Captures d'écran et visuel Google Play (`mobile/stores/`) | Prêts en version maquette, à refaire depuis la vraie appli avant l'envoi |
+| Textes des fiches (`FICHES-STORES.md`) | Prêts, à relire |
+| Écrans de l'appli au nouveau design | 9 sur une quarantaine, sur la branche `appli-dealbus` |
+| Appli en ligne sur dealbus.fr/app | Non : la branche n'est pas fusionnée |
+| Comptes développeur Apple et Google | À ouvrir |
+
+## 1. Ce que toi seul peux faire (à lancer tout de suite, les délais sont longs)
+
+1. **Numéro D-U-N-S de la société qui publie.** Gratuit, demandé par Apple et par Google pour un compte au nom d'une société.
+   Passer par l'outil de recherche D-U-N-S d'Apple : il dit d'abord si la société en a déjà un.
+2. **Compte Apple Developer** au nom de la société (payant, à l'année). Il sert aussi à déclarer le statut de professionnel
+   exigé pour distribuer dans l'Union européenne.
+3. **Compte Google Play Console de type Organisation** (frais uniques à l'inscription).
+   Ne pas prendre un compte Personnel : Google impose alors un test fermé avec 12 testeurs pendant 14 jours avant toute mise en production.
+4. **Clé secrète Supabase à changer et dépôt GitHub à passer en privé** (déjà prévu). À faire avant toute publication.
+
+## 2. Ce qui bloque l'envoi côté appli
+
+- **Mettre l'appli en ligne.** La coque ouvre `https://dealbus.fr/app`. Tant que la branche `appli-dealbus` n'est pas en production, l'appli n'affiche rien d'utile.
+- **Finir les écrans** validés sur maquettes : connexion, demande de devis, réservation, côté transporteur, admin.
+- **Suppression de compte depuis l'appli, côté client.** Exigée par Apple et par Google. Elle existe côté transporteur et dans l'admin, pas côté client.
+- **Une vraie fonction d'appli.** Une coque qui affiche un site est souvent refusée par Apple (règle 4.2).
+  À ajouter : notifications (nouvelle offre, réservation à valider, alerte retour à vide) et verrouillage par Face ID.
+  Les notifications demandent une clé APNs chez Apple et un projet Firebase pour Android.
+- **Paiement réel.** Stripe est en mode test. Passer en production après validation des CGU par l'avocat.
+
+## 3. Ce qu'Apple et Google regardent de près
+
+- **Abonnement à 9,99 € (Apple, règle 3.1).** Un abonnement numérique vendu dans l'appli doit passer par l'achat intégré d'Apple.
+  Sur iPhone, le bouton d'abonnement est donc masqué : le transporteur s'abonne sur dealbus.fr.
+  Les frais de service, liés à un transport réel, passent par Stripe sans difficulté.
+- **Comptes de démonstration.** Fournir à la vérification un compte client et un compte transporteur de test, avec des données d'exemple.
+- **Données personnelles.** Les deux stores demandent la liste des données collectées (voir `FICHES-STORES.md`) et une page de politique de confidentialité en ligne.
+- **Versions techniques.** Apple : compilation avec Xcode 26 ou plus récent. Google : cible Android 16 (niveau d'API 36). Capacitor 9 les couvre, à confirmer au premier build.
+
+## 4. Compiler
 
     cd mobile
     npm install
-    npm run android
-    npm run ios
+    npm run android      # crée le projet Android
+    npm run ios          # crée le projet iOS (sur un Mac, ou via Codemagic)
+    npm run ressources   # pose l'icône et l'écran de démarrage dans les deux projets
 
-Les versions de Capacitor dans `package.json` sont à mettre à jour vers la dernière version stable avant la première installation.
+- Identifiant de l'appli : `fr.dealbus.app` (à changer dans `capacitor.config.ts` avant de créer les projets, plus après).
+- Android : le fichier de signature (keystore) et son mot de passe sont à garder en lieu sûr. Perdu, il empêche toute mise à jour.
+- Sans Mac : le modèle `codemagic.exemple.yaml` compile et envoie les deux versions. Il n'a jamais été exécuté.
 
-## 2. Identifiants à fournir
+## 5. Ordre conseillé
 
-- Identifiant de l'appli : `fr.dealbus.app` (modifiable dans `capacitor.config.ts` avant de générer les projets).
-- Icône 1024 × 1024 et écran de démarrage aux couleurs DealBus.
-- iOS : équipe Apple, certificat de distribution et profil de provisionnement.
-- Android : fichier de signature (keystore) et son mot de passe, à garder en lieu sûr.
-
-## 3. Ce qu'Apple regarde de près
-
-- **Appli trop proche d'un site (règle 4.2).** Une coque seule risque le refus, comme pour WayPilot.
-  À ajouter avant l'envoi : notifications (nouvelle offre, réservation à valider, alerte retour à vide)
-  et verrouillage par Face ID. Les notifications demandent une clé APNs côté Apple et un projet Firebase côté Android.
-- **Abonnement à 9,99 € (règle 3.1).** Apple peut exiger son propre système de paiement pour un abonnement
-  numérique vendu dans l'appli. Sur iPhone, le bouton d'abonnement est donc masqué dans la coque :
-  le transporteur s'abonne sur dealbus.fr. Les frais de service liés à un transport réel passent par Stripe sans difficulté.
-- **Compte de démonstration.** Apple demande un compte client et un compte transporteur de test pour sa vérification.
-- **Suppression de compte.** L'appli doit permettre de demander la suppression du compte. Elle existe côté transporteur,
-  à vérifier côté client.
-
-## 4. Fiches des stores
-
-- Nom : DealBus
-- Sous-titre : Autocar avec chauffeur pour les groupes
-- Catégorie : Voyages
-- Politique de confidentialité : adresse de la page correspondante sur dealbus.fr
-- Captures d'écran : accueil, retours à vide, offres reçues, espace transporteur
-
-## 5. Envoi
-
-Un modèle de configuration Codemagic est fourni dans `codemagic.exemple.yaml`.
-Il n'a pas été exécuté : il est à adapter à tes comptes avant le premier build.
+1. Lancer le D-U-N-S et les deux comptes (toi).
+2. Finir les écrans, la suppression de compte, les notifications et Face ID (code).
+3. Fusionner en production, passer Stripe en réel.
+4. Premier build, test interne sur ton téléphone (TestFlight et test interne Google Play).
+5. Refaire les captures depuis la vraie appli, remplir les fiches, envoyer en vérification.
