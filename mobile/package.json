@@ -6,15 +6,17 @@
   "scripts": {
     "ios": "cap add ios && cap sync ios",
     "android": "cap add android && cap sync android",
-    "sync": "cap sync"
+    "sync": "cap sync",
+    "ressources": "capacitor-assets generate --iconBackgroundColor '#E8750A' --splashBackgroundColor '#EEF0F2' --splashBackgroundColorDark '#111111'"
   },
   "dependencies": {
-    "@capacitor/android": "^7.0.0",
-    "@capacitor/core": "^7.0.0",
-    "@capacitor/ios": "^7.0.0"
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/ios": "^9.2.0"
   },
   "devDependencies": {
-    "@capacitor/cli": "^7.0.0",
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^9.2.0",
     "typescript": "^5.7.3"
   }
 }
