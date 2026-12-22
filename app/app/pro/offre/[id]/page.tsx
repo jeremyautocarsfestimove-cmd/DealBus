@@ -85,13 +85,11 @@ export default async function AppProOffre({ params }: { params: Promise<{ id: st
         flotte={((flotte ?? []) as any[]).map((v) => ({ id: v.id, nom: `${TYPES_VEHICULES[v.type] ?? v.type}${v.marque_modele ? `, ${v.marque_modele}` : ""}`, places: v.places, annee: v.annee }))}
         recap={{ de: ville(d.depart_adresse), vers: ville(d.arrivee_adresse), date: jour(String(d.date_aller)) }}
       >
-        {(besoins || d.precisions) && (
-          <section className="bloc">
-            {besoins && <span className="s">Le client a besoin de : {besoins}</span>}
-            {d.precisions && <span className="s" style={{ whiteSpace: "pre-line" }}>« {d.precisions} »</span>}
-          </section>
-        )}
-        <Link href={detail} className="lien2"><Ic n="doc" /> Itinéraire, détail et messagerie</Link>
+        <Link href={detail} className="bloc contexte">
+          {besoins && <span className="s"><b>À bord :</b> {besoins.toLowerCase()}</span>}
+          {d.precisions && <span className="s extrait">« {d.precisions} »</span>}
+          <span className="voir2">Itinéraire, détail et messagerie <Ic n="droite" /></span>
+        </Link>
       </FormOffre>
     </>
   );
