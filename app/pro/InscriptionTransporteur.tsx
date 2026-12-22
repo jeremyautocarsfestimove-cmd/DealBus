@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { CGU_VERSION } from "@/lib/cgu";
+import { lireZones, messageZonesInvalides } from "@/lib/zones";
 import { BackButton } from "@/components/BackButton";
 
 const DEPARTEMENTS_HINT = "Ex. 76, 27, 14";
@@ -48,16 +49,10 @@ export function InscriptionTransporteur() {
       setError("SIREN (9 chiffres) ou SIRET (14 chiffres) invalide.");
       return;
     }
-    // Découpe sur virgule, espace, point-virgule ou barre oblique, valide le
-    // format département (01-95, 2A/2B, 971-976) et dédoublonne.
-    const zones = [...new Set(
-      form.zones.split(/[,\s;/|]+/)
-        .map((z) => z.trim().toUpperCase())
-        .filter(Boolean)
-        .map((z) => (/^\d$/.test(z) ? `0${z}` : z))
-        .filter((z) => /^(\d{2,3}|2A|2B)$/.test(z))
-    )];
-    if (zones.length === 0) { setError("Indiquez au moins un département de prise en charge valide (ex. 76, 2A, 974)."); return; }
+    // Départements de prise en charge : toute saisie non comprise est signalée, jamais écartée en silence.
+    const { zones, invalides } = lireZones(form.zones);
+    if (invalides.length) { setError(messageZonesInvalides(invalides)); return; }
+    if (zones.length === 0) { setError("Indiquez au moins un département de prise en charge (ex. 76, 2A, 974)."); return; }
     if (form.password.length < 6) { setError("Mot de passe : 6 caractères minimum."); return; }
 
     setSaving(true);
