@@ -4,11 +4,11 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { AddressInput } from "@/components/AddressInput";
+import { lireZones, messageZonesInvalides } from "@/lib/zones";
 import { TYPES_VEHICULES } from "@/app/pro/pro-actions";
 import { Liste, Option } from "../../liste";
 
 // Réglages du transporteur dans l'appli : zones, véhicules, dépôt et tarifs, CGV, suppression du compte.
-const deptValide = (d: string) => /^2[AB]$/.test(d) || /^97[1-6]$/.test(d) || (/^\d{2}$/.test(d) && Number(d) >= 1 && Number(d) <= 95 && d !== "20");
 
 export function Zones({ id, zones }: { id: string; zones: string[] }) {
   const router = useRouter();
@@ -19,11 +19,10 @@ export function Zones({ id, zones }: { id: string; zones: string[] }) {
 
   async function ajouter() {
     setErreur(null);
-    const deps = saisie.split(/[,\s;/|]+/).map((d) => d.trim().toUpperCase()).filter(Boolean).map((d) => (/^\d$/.test(d) ? `0${d}` : d));
+    const { zones: deps, invalides } = lireZones(saisie);
+    if (invalides.length) { setErreur(messageZonesInvalides(invalides)); return; }
     if (!deps.length) return;
-    const faux = deps.filter((d) => !deptValide(d));
-    if (faux.length) { setErreur(`Département invalide : ${faux.join(", ")}. Attendu : 01 à 95, 2A, 2B ou 971 à 976.`); return; }
-    const nouveaux = [...new Set(deps)].filter((d) => !zones.includes(d));
+    const nouveaux = deps.filter((d) => !zones.includes(d));
     if (!nouveaux.length) { setSaisie(""); return; }
     setBusy(true);
     const { error } = await supabase.from("transporteur_zones").insert(nouveaux.map((departement) => ({ transporteur_id: id, departement })));
