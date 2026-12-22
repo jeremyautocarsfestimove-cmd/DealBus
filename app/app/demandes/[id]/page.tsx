@@ -5,7 +5,7 @@ import type { Demande, Offre, TransporteurAnonyme } from "@/lib/types";
 import { INCLUS } from "@/lib/assistant-demande";
 import { calculFrais, euros, fraisPayesParClient } from "@/lib/frais";
 import { initiales } from "@/lib/pro";
-import { PayerFrais } from "@/components/PayerFrais";
+import { FeuillePayer } from "../../feuille";
 import { RetenirOffre } from "@/app/mes-demandes/[id]/client-actions";
 import { EcranOk, Trajet, Vide, jour, pluriel } from "../../ui";
 
@@ -101,7 +101,7 @@ export default async function AppDemande({ params }: { params: Promise<{ id: str
                 {(o.inclus ?? []).map((x) => <span key={x}>{INCLUS.find((k) => k.id === x)?.label ?? x}</span>)}
               </div>
               {conditions && <details><summary>Conditions du transporteur</summary><div>{conditions}</div></details>}
-              {enLigne ? <PayerFrais cible="offre" id={o.id} prixTransport={prix} /> : <RetenirOffre offreId={o.id} />}
+              {enLigne ? <FeuillePayer cible="offre" id={o.id} prixTransport={prix} titre={`Réserver l'offre ${LETTRES[i] ?? i + 1}`} /> : <RetenirOffre offreId={o.id} />}
               <Link href={complet} className="lien2">Poser une question</Link>
             </section>
           );

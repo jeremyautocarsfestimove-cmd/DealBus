@@ -578,3 +578,12 @@
 .appli .estim .px{white-space:normal}
 .appli .plein{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 .appli .plein .fin{min-height:0}
+/* ---------- Feuille de réservation qui monte du bas ---------- */
+.appli .voile-f{position:fixed;inset:0;z-index:120;background:rgba(17,17,17,.45);display:flex;flex-direction:column;justify-content:flex-end}
+.appli .feuille{background:#fff;border-radius:20px 20px 0 0;padding:10px 22px calc(22px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px;max-height:92vh;max-height:92dvh;overflow-y:auto;animation:f-monte .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes f-monte{from{transform:translateY(100%)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.appli .feuille{animation:none}}
+.appli .poignee{width:36px;height:4px;border-radius:4px;background:var(--trait);align-self:center;margin-bottom:4px;flex:none}
+.appli .fermer{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--trait);display:grid;place-items:center;color:var(--gris);background:#fff;font:inherit;cursor:pointer}
+.appli .feuille .q{font-size:22px}
+.appli .feuille .coche a{text-decoration:underline}

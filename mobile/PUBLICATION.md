@@ -32,6 +32,18 @@ Apple et Google permettent tous deux de transférer une appli d'un compte à un 
 4. Codemagic : ajouter le dépôt DealBus et les fichiers de signature (certificat Apple, keystore Android neuf).
 5. Changer la clé secrète Supabase et passer le dépôt GitHub en privé, avant toute publication.
 
+## 1 bis. Le site devient une vitrine : décision du 22 décembre 2026
+
+Quand les applis seront téléchargeables, dealbus.fr ne garde que la vitrine. Le reste (demandes, offres, réservation, compte, espace transporteur) se gère dans l'appli, et le site renvoie vers les stores.
+
+À trancher avant de basculer :
+
+- la demande de devis reste-t-elle possible sur le site, ou passe-t-elle aussi par l'appli ;
+- les transporteurs gardent-ils un accès sur ordinateur ;
+- l'administration reste sur ordinateur dans tous les cas.
+
+La bascule se fera par un interrupteur, éteint tant que les deux applis ne sont pas publiées.
+
 ## 2. Ce qui bloque l'envoi côté appli
 
 - **Mettre l'appli en ligne.** La coque ouvre `https://dealbus.fr/app`. Tant que la branche `appli-dealbus` n'est pas en production, l'appli n'affiche rien d'utile.
