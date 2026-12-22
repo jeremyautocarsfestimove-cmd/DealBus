@@ -1,5 +1,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { DEPARTEMENTS } from "@/lib/carte-france";
 import { pluriel } from "../ui";
 import { CarteFrance } from "./carte";
 import { EcranConnexion } from "./ecran";
@@ -17,22 +19,33 @@ export default async function Connexion({ searchParams }: { searchParams: Promis
   const { data: { user } } = await supabase.auth.getUser();
   if (user) redirect(sur(next) || "/app");
 
-  // Départements où un transporteur validé a son siège (lecture publique des transporteurs validés)
-  const { data } = await supabase.from("transporteurs").select("departement_siege").eq("statut", "valide");
-  const couverts: Record<string, number> = {};
-  for (const t of (data ?? []) as { departement_siege: string | null }[]) {
-    let d = (t.departement_siege ?? "").trim().toUpperCase();
-    if (d === "20") d = "2A";
-    if (/^(\d{2}|2A|2B)$/.test(d)) couverts[d] = (couverts[d] ?? 0) + 1;
+  // Sièges des transporteurs validés (les points de la carte) et départements où ils prennent des groupes en charge (la couverture).
+  // Lecture par le client d'administration : seuls des codes de département sortent d'ici, aucune identité.
+  const db = createAdminClient();
+  const { data } = await db.from("transporteurs").select("departement_siege, zones:transporteur_zones(departement)").eq("statut", "valide");
+  const connus = new Set(DEPARTEMENTS.map(([id]) => id));
+  const code = (v: string) => { const d = v.trim().toUpperCase().replace(/^(\d)$/, "0$1"); return d === "20" ? ["2A", "2B"] : connus.has(d) ? [d] : []; };
+  const sieges: Record<string, number> = {};
+  const couverts = new Set<string>();
+  const liste = (data ?? []) as { departement_siege: string | null; zones: { departement: string }[] | null }[];
+  for (const t of liste) {
+    const s = code(t.departement_siege ?? "")[0];
+    if (s) { sieges[s] = (sieges[s] ?? 0) + 1; couverts.add(s); }
+    for (const z of t.zones ?? []) {
+      // Une zone mal saisie peut contenir plusieurs codes (« 91/45/28 ») ou « France entière »
+      if (/france enti/i.test(z.departement)) { connus.forEach((d) => couverts.add(d)); continue; }
+      for (const morceau of z.departement.split(/[^0-9A-Za-z]+/)) code(morceau).forEach((d) => couverts.add(d));
+    }
   }
-  const nb = Object.keys(couverts).length;
+  const nb = couverts.size;
 
   return (
     <EcranConnexion
       next={sur(next)}
       vueInitiale={vue === "connexion" || vue === "inscription" ? vue : "bienvenue"}
-      couverture={nb ? pluriel(nb, "département") : ""}
-      carte={<CarteFrance couverts={couverts} />}
+      couverture={nb >= connus.size ? "Toute la France" : nb ? pluriel(nb, "département") : ""}
+      suite={nb >= connus.size ? `couverte par ${pluriel(liste.length, "transporteur")}` : nb > 1 ? "déjà couverts" : "déjà couvert"}
+      carte={<CarteFrance couverts={couverts} sieges={sieges} />}
     />
   );
 }

@@ -1,14 +1,14 @@
 import { DEPARTEMENTS, VUE_FRANCE } from "@/lib/carte-france";
 
 // Carte de France animée de l'écran de bienvenue (maquette validée, écran 1).
-// Un point par département où DealBus a un transporteur validé, du nord au sud, puis les liaisons se tracent.
+// Les départements couverts sont colorés. Un point par département où un transporteur validé est installé, du nord au sud, puis les liaisons se tracent.
 // Tout est dessiné côté serveur ; l'animation est en CSS, et l'état final reste visible si elle est coupée.
 type Point = { x: number; y: number; n: number };
 const r1 = (n: number) => Math.round(n * 10) / 10;
 const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 
-export function CarteFrance({ couverts }: { couverts: Record<string, number> }) {
-  const pts: Point[] = DEPARTEMENTS.filter(([id]) => couverts[id]).map(([id, x, y]) => ({ x, y, n: couverts[id] })).sort((a, b) => a.y - b.y);
+export function CarteFrance({ couverts, sieges }: { couverts: Set<string>; sieges: Record<string, number> }) {
+  const pts: Point[] = DEPARTEMENTS.filter(([id]) => sieges[id]).map(([id, x, y]) => ({ x, y, n: sieges[id] })).sort((a, b) => a.y - b.y);
 
   // Liaisons : le plus court réseau qui relie tous les points, plus les deux voisins proches de chacun
   const cles = new Set<string>();
@@ -31,8 +31,8 @@ export function CarteFrance({ couverts }: { couverts: Record<string, number> }) 
     .sort((p, q) => Math.min(p.a.y, p.b.y) - Math.min(q.a.y, q.b.y));
 
   return (
-    <svg className="france" viewBox={VUE_FRANCE} role="img" aria-label={`Carte de France : ${pts.length} départements où DealBus a des transporteurs, reliés entre eux`}>
-      <g>{DEPARTEMENTS.map(([id, , , d]) => <path key={id} className={couverts[id] ? "d on" : "d"} d={d} />)}</g>
+    <svg className="france" viewBox={VUE_FRANCE} role="img" aria-label={`Carte de France : ${couverts.size} départements couverts, ${pts.length} départements où un transporteur est installé`}>
+      <g>{DEPARTEMENTS.map(([id, , , d]) => <path key={id} className={couverts.has(id) ? "d on" : "d"} d={d} />)}</g>
       <g>
         {liens.map(({ a, b }, k) => {
           const d = dist(a, b), c = Math.min(d * 0.09, 9);
