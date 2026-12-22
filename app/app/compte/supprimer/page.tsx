@@ -18,7 +18,7 @@ export default async function AppSupprimerCompte() {
       <main className="corps">
         <h1 className="q">Supprimer mon compte</h1>
         <p className="s">Un compte transporteur porte des missions et des factures. Sa suppression se demande depuis la fiche de l&apos;entreprise, et notre équipe la traite.</p>
-        <Link href="/pro/profil?complet=1#compte" className="btn">Ouvrir Mon entreprise</Link>
+        <Link href="/app/pro/entreprise/suppression" className="btn">Ouvrir Mon entreprise</Link>
         <Link href="/app/compte" className="btn clair">Retour</Link>
       </main>
     );

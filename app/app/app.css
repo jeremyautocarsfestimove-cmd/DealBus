@@ -624,4 +624,14 @@
 .appli .ecrire textarea:focus{border-color:var(--encre)}
 .appli .ecrire button{flex:none;width:48px;height:48px;border-radius:50%;border:0;background:var(--orange);color:#fff;display:grid;place-items:center;cursor:pointer} .appli .ecrire button:disabled{opacity:.4} .appli .ecrire button svg{width:21px;height:21px}
 .appli .pied details ul{padding-left:16px;list-style:disc;white-space:normal}
+.appli .etoiles{display:flex;justify-content:center;gap:6px}
+.appli .etoiles button{background:none;border:0;padding:2px 4px;font-size:44px;line-height:1;color:#D8DCE1;cursor:pointer} .appli .etoiles button.on{color:var(--orange)}
+.appli .pastilles{display:flex;flex-wrap:wrap;gap:8px}
+.appli .pastilles span{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--bord,#E0E3E7);border-radius:999px;padding:7px 8px 7px 14px;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
+.appli .pastilles button{width:26px;height:26px;border-radius:50%;border:0;background:#EEF0F2;color:var(--gris);font-size:12px;cursor:pointer}
+.appli .rang.sans-ic{grid-template-columns:1fr auto} .appli .rang.sans-ic b small{display:block;font-weight:400;font-size:13px;color:var(--gris)}
+.appli button.retirer{background:none;border:0;padding:6px 0;font:inherit;font-size:13.5px;font-weight:600;color:#B42318;cursor:pointer}
+.appli .duo.large-d{grid-template-columns:1fr 1.7fr}
+.appli .coche a{text-decoration:underline}
+.appli .etoiles-l{color:var(--orange);font-size:18px;letter-spacing:1px} .appli .etoiles-l i{font-style:normal;color:#D8DCE1}
 .appli .groupe button.rang{display:grid;width:100%;background:none;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer}

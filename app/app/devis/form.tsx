@@ -47,6 +47,27 @@ export function FormDevis() {
   const basculer = (nom: string) => setOuverte((o) => (o === nom ? null : nom));
   const passagers = Number(form.passagers) || 0;
   const allerSimple = form.type_trajet === "aller_simple";
+  const modifierId = params.get("modifier");
+
+  // Modification : la demande existante est rechargée (seul son client y accède)
+  useEffect(() => {
+    if (!modifierId) return;
+    let actif = true;
+    (async () => {
+      const { data: d } = await supabase.from("demandes").select("*").eq("id", modifierId).maybeSingle();
+      if (!actif) return;
+      if (!d || d.statut !== "ouverte") { setErreur("Cette demande n'est plus modifiable."); return; }
+      setForm({
+        type_trajet: d.type_trajet, depart_adresse: d.depart_adresse, depart_departement: d.depart_departement ?? "", arrivee_adresse: d.arrivee_adresse,
+        date_aller: String(d.date_aller), heure_aller: d.heure_aller ? String(d.heure_aller).slice(0, 5) : "",
+        date_retour: d.date_retour ? String(d.date_retour) : "", heure_retour: d.heure_retour ? String(d.heure_retour).slice(0, 5) : "",
+        passagers: String(d.passagers), vehicule_utilise_sur_place: !!d.vehicule_utilise_sur_place, sur_place_repondu: !!d.sur_place_repondu,
+        organisme: d.organisme ?? "", motif: d.motif ?? "", equipements: d.equipements ?? [], precisions: d.precisions ?? "",
+      });
+    })();
+    return () => { actif = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [modifierId]);
 
   // L'appli est en plein écran ici ; un brouillon mis de côté avant la connexion est repris à l'étape 3
   useEffect(() => {
@@ -134,6 +155,19 @@ export function FormDevis() {
     const e = erreurEtape(1) ?? erreurEtape(2);
     if (e) { setErreur(e); return; }
     setBusy(true); setErreur(null);
+    if (modifierId) {
+      const departement = form.depart_departement || await departementDepuisAdresse(form.depart_adresse).catch(() => "");
+      const res = await fetch("/api/demandes/modifier", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "modifier", demande_id: modifierId, champs: {
+        type_trajet: form.type_trajet, depart_adresse: form.depart_adresse, depart_departement: departement, arrivee_adresse: form.arrivee_adresse,
+        date_aller: form.date_aller, heure_aller: form.heure_aller || null, date_retour: allerSimple ? null : form.date_retour || null, heure_retour: allerSimple ? null : form.heure_retour || null,
+        passagers, vehicule_utilise_sur_place: form.vehicule_utilise_sur_place, sur_place_repondu: form.sur_place_repondu,
+        organisme: form.organisme || null, motif: form.motif || null, equipements: form.equipements, precisions: form.precisions.trim() || null, completude: score,
+      } }) });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok) { setErreur(j.error ?? "La demande n'a pas pu être modifiée."); setBusy(false); return; }
+      router.push(`/app/demandes/${modifierId}`); router.refresh();
+      return;
+    }
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) {
       // Pas encore de compte : la demande est mise de côté, et reprise juste après la connexion
@@ -180,9 +214,9 @@ export function FormDevis() {
     <>
       <div className="barre">
         {n === 1
-          ? <button type="button" className="rb" aria-label="Fermer" onClick={() => router.push("/app")}><Ic n="croix" /></button>
+          ? <button type="button" className="rb" aria-label="Fermer" onClick={() => router.push(modifierId ? `/app/demandes/${modifierId}` : "/app")}><Ic n="croix" /></button>
           : <button type="button" className="rb" aria-label="Retour" onClick={reculer}><Ic n="gauche" /></button>}
-        <b>Demande de devis</b><span className="dr">{n} sur 3</span>
+        <b>{modifierId ? "Modifier ma demande" : "Demande de devis"}</b><span className="dr">{n} sur 3</span>
       </div>
       <div className="avance"><i style={{ width: `${Math.round((n / 3) * 100)}%` }} /></div>
     </>
@@ -332,8 +366,8 @@ export function FormDevis() {
         {erreur && <p className="erreur" role="alert">{erreur}</p>}
       </main>
       <div className="pied">
-        <button type="button" className="btn" disabled={busy} onClick={envoyer}>{busy ? "Envoi…" : "Envoyer ma demande"}</button>
-        <p className="s c">Gratuit et sans engagement. Votre identité reste masquée jusqu&apos;à votre choix.</p>
+        <button type="button" className="btn" disabled={busy} onClick={envoyer}>{busy ? "Envoi…" : modifierId ? "Enregistrer les modifications" : "Envoyer ma demande"}</button>
+        <p className="s c">{modifierId ? "Les transporteurs de votre zone voient la version mise à jour." : "Gratuit et sans engagement. Votre identité reste masquée jusqu'à votre choix."}</p>
       </div>
     </>
   );

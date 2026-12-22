@@ -28,7 +28,7 @@ export default async function AppDemande({ params }: { params: Promise<{ id: str
     return <main className="corps"><Vide titre="Demande introuvable" texte="Elle n'existe pas ou n'est pas rattachée à ce compte." href="/app/demandes" bouton="Voir mes demandes" /></main>;
   }
   const d = demande as Demande;
-  const complet = `/mes-demandes/${id}?complet=1`;
+  const gerer = `/app/demandes/${id}/gerer`;
   const resume = `${jour(d.date_aller)} · ${pluriel(d.passagers, "passager")}${d.type_trajet === "aller_retour" ? " · aller-retour" : d.type_trajet === "circuit" ? " · circuit" : ""}`;
   const Resume = () => <div className="resume"><Trajet de={d.depart_adresse} vers={d.arrivee_adresse} /><span className="s">{resume} · demande n° {d.numero}</span></div>;
 
@@ -57,7 +57,7 @@ export default async function AppDemande({ params }: { params: Promise<{ id: str
           </div>
         </section>
         <Link href="/app/demandes" className="btn">Voir mes demandes</Link>
-        <Link href={complet} className="petit">Annuler ou donner mon avis</Link>
+        <Link href={gerer} className="petit">Annuler ou donner mon avis</Link>
       </EcranOk>
     );
   }
@@ -66,7 +66,7 @@ export default async function AppDemande({ params }: { params: Promise<{ id: str
     return <><Resume /><main className="corps"><Vide titre="Demande close" texte={d.statut === "annulee" ? "Cette demande a été annulée." : "Cette demande a été close sans sélection."} href="/app/devis" bouton="Nouvelle demande de devis" /></main></>;
   }
   if (d.mode === "enchere") {
-    return <><Resume /><main className="corps"><Vide titre="Enchère en direct" texte="Les transporteurs proposent leur prix en temps réel." href={complet} bouton="Suivre l'enchère" /></main></>;
+    return <><Resume /><main className="corps"><Vide titre="Enchère en direct" texte="Les transporteurs proposent leur prix en temps réel." href={gerer} bouton="Suivre l'enchère" /></main></>;
   }
 
   const { data: offres } = await supabase.from("offres").select("*").eq("demande_id", id).order("prix_ttc", { ascending: true });
@@ -110,7 +110,7 @@ export default async function AppDemande({ params }: { params: Promise<{ id: str
         {!liste.length && (
           <>
             <Vide titre="En attente d'offres" texte="Votre demande est diffusée aux transporteurs de votre région. Vous recevez un e-mail à chaque offre." />
-            <Link href={complet} className="btn clair">Modifier ou annuler ma demande</Link>
+            <Link href={gerer} className="btn clair">Modifier ou annuler ma demande</Link>
           </>
         )}
         {liste.length > 0 && <p className="s c">Le nom et les coordonnées du transporteur s&apos;affichent après la réservation.</p>}

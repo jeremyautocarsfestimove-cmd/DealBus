@@ -20,7 +20,7 @@ export default async function AppProEntreprise() {
     supabase.from("vehicules").select("id", { count: "exact", head: true }).eq("transporteur_id", user.id),
     supabase.from("transporteur_zones").select("departement", { count: "exact", head: true }).eq("transporteur_id", user.id),
   ]);
-  const site = (ancre: string) => `/pro/profil?complet=1#${ancre}`;
+  const site = (section: string) => `/app/pro/entreprise/${section}`;
 
   return (
     <FormEntreprise id={user.id} initial={{
@@ -31,7 +31,7 @@ export default async function AppProEntreprise() {
       <div className="groupe">
         <div className="rang"><Rang icone="doc" titre="Licence de transport" detail="Vérifiée" /></div>
         <div className="rang"><Rang icone="doc" titre="Assurance RC Pro" detail="Vérifiée" /></div>
-        <Link href={site("conditions")} className="rang"><Rang icone="doc" titre="CGV" detail={t.cgv ? "Modifier" : "Ajouter"} /></Link>
+        <Link href={site("cgv")} className="rang"><Rang icone="doc" titre="CGV" detail={t.cgv ? "Modifier" : "Ajouter"} /></Link>
       </div>
       <p className="lab">Réglages</p>
       <div className="groupe">
@@ -39,6 +39,7 @@ export default async function AppProEntreprise() {
         <Link href={site("vehicules")} className="rang"><Rang icone="bus" titre="Mes véhicules" detail={pluriel(vehicules ?? 0, "véhicule")} /></Link>
         <Link href={site("depot")} className="rang"><Rang icone="retour" titre="Mon dépôt et mes tarifs" /></Link>
       </div>
+      <Link href={site("suppression")} className="petit">Supprimer mon compte</Link>
     </FormEntreprise>
   );
 }
