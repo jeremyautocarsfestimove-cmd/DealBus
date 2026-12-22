@@ -43,15 +43,15 @@ export default async function AppCompte() {
     sous = `${t!.statut === "valide" ? "Entreprise vérifiée" : "En attente de validation"}${t!.departement_siege ? ` · ${String(t!.departement_siege).trim()}` : ""}`;
     groupes = [
       [
-        { href: "/pro/profil", icone: "compte", titre: "Mon entreprise", detail: t!.statut === "valide" ? "Vérifiée" : "À compléter" },
-        { href: "/pro/profil", icone: "liste", titre: "Mes zones", detail: zones ? `${zones} départements` : "À indiquer" },
-        { href: "/pro/profil", icone: "bus", titre: "Mes véhicules", detail: vehicules ? `${vehicules}` : "À ajouter" },
+        { href: "/app/pro/entreprise", icone: "compte", titre: "Mon entreprise", detail: t!.statut === "valide" ? "Vérifiée" : "À compléter" },
+        { href: "/pro/profil?complet=1#zones", icone: "liste", titre: "Mes zones", detail: zones ? `${zones} départements` : "À indiquer" },
+        { href: "/pro/profil?complet=1#vehicules", icone: "bus", titre: "Mes véhicules", detail: vehicules ? `${vehicules}` : "À ajouter" },
       ],
       [
-        { href: "/pro/missions", icone: "liste", titre: "Missions", detail: missions ? `${missions} à venir` : "" },
+        { href: "/app/pro/missions", icone: "liste", titre: "Missions", detail: missions ? `${missions} à venir` : "" },
         { href: "/pro/factures", icone: "doc", titre: "Factures", detail: factures ? `${factures} à régler` : "À jour" },
         { href: "/pro/avis", icone: "etoile", titre: "Avis clients", detail: avis ? `${avis}` : "" },
-        ...(FEATURES.bourse ? [{ href: "/pro/bourse", icone: "confreres", titre: "Abonnement confrères", detail: abo?.actif ? "Actif" : "9,99 € HT par mois" }] : []),
+        ...(FEATURES.bourse ? [{ href: "/app/pro/bourse/abonnement", icone: "confreres", titre: "Abonnement confrères", detail: abo?.actif ? "Actif" : "9,99 € HT par mois" }] : []),
       ],
       [
         { href: "/compte", icone: "cadenas", titre: "E-mail et mot de passe" },

@@ -49,7 +49,7 @@ export default async function AppProOffres({ searchParams }: { searchParams: Pro
           const retenue = o.statut === "retenue" && !voirPassees;
           const n = messages.get(o.demande_id) ?? 0;
           return (
-            <Link key={o.id} href={`/pro/leads/${o.demande_id}`} className={`bloc ${retenue ? "fort" : ""}`}>
+            <Link key={o.id} href={`/app/pro/offre/${o.demande_id}`} className={`bloc ${retenue ? "fort" : ""}`}>
               <div className="ligne"><span className={`pu ${s.cls}`}>{s.label}</span><span className="px">{euros(Number(o.prix_ttc))}</span></div>
               <Trajet de={o.demande?.depart_adresse ?? ""} vers={o.demande?.arrivee_adresse ?? ""} />
               <span className="s">{jour(o.demande?.date_aller)} · {pluriel(o.demande?.passagers ?? 0, "passager")}{retenue ? " · mission à venir" : ""}</span>
