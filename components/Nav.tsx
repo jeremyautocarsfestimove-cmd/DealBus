@@ -138,6 +138,7 @@ export function Nav({ pro }: { pro?: Compteurs } = {}) {
               onClick={() => setMenuOuvert((o) => !o)}
               aria-expanded={menuOuvert}
               aria-haspopup="menu"
+              aria-label={`Menu de ${name}`}
               className={`flex items-center gap-2.5 text-sm font-semibold rounded-full pl-1 pr-3 py-1 transition border
                 ${menuOuvert ? "bg-white border-black/10" : "border-transparent hover:bg-white"}`}
             >
@@ -145,7 +146,11 @@ export function Nav({ pro }: { pro?: Compteurs } = {}) {
                 {name.charAt(0)}
               </span>
               <span className="hidden sm:block max-w-[140px] truncate">{name}</span>
-              <span className={`text-blanc-faint text-[10px] transition ${menuOuvert ? "rotate-180" : ""}`}>▼</span>
+              {/* Trois traits. Sur téléphone, la flèche reste quand le bouton Menu (déjà trois traits) est affiché à côté */}
+              {(client || pro) && <span className={`lg:hidden text-blanc-faint text-[10px] transition ${menuOuvert ? "rotate-180" : ""}`}>▼</span>}
+              <svg className={client || pro ? "hidden lg:block" : ""} width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                {menuOuvert ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
+              </svg>
             </button>
 
             {menuOuvert && (
