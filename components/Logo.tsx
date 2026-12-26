@@ -16,10 +16,10 @@ export function Logo({ size = 26 }: { size?: number }) {
   );
 }
 
-// Logo de la version ordinateur (lettres noires et orange) : à poser sur un fond clair.
-export function LogoDesktop({ className = "" }: { className?: string }) {
+// Logo de la barre de menu (lettres noires et orange) : à poser sur un fond clair.
+export function LogoCouleur({ className = "" }: { className?: string }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src="/img/logo-dealbus.webp" alt="DealBus" width={651} height={144} className={`h-[30px] w-auto max-w-none ${className}`} />
+    <img src="/img/logo-dealbus.webp" alt="DealBus" width={651} height={144} className={`w-auto max-w-none ${className}`} />
   );
 }
