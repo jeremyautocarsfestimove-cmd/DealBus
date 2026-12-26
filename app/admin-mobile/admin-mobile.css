@@ -225,3 +225,10 @@
 .adm-app .pied { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .adm-app .pied > p, .adm-app .pied > a, .adm-app .pied > .confirme { grid-column: 1 / -1; }
 .adm-app .pied:has(.confirme) > .btn { display: none; }
+/* Haut des écrans : bandeau blanc sous le logo, titres en lettres rondes noires et point orange du logo */
+.adm-app .hero, .adm-app .titre-page { max-width: none; background: #fff; border-radius: 0 0 26px 26px; padding: 6px max(20px, calc((100% - 580px) / 2)) 22px; }
+.adm-app .hero { gap: 4px; }
+.adm-app .hero h1, .adm-app .titre-page h1, .adm-app .q, .adm-app h2 { font-family: var(--police-ronde), sans-serif; font-weight: 900; letter-spacing: -.02em; color: #000; }
+.adm-app .hero h1, .adm-app .titre-page h1 { font-size: 32px; line-height: 1.15; }
+.adm-app .hero h1::after, .adm-app .titre-page h1::after { content: "."; color: #FF8700; }
+.adm-app .corps:last-child { padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px)); }

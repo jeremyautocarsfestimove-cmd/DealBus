@@ -140,8 +140,8 @@
 /* Téléphone et tablette : modules sans écran dédié, dans l'habillage des maquettes de l'appli */
 @media (max-width: 1023px) {
   .adm { --c-surface: 238 240 242; background: #EEF0F2; font-size: 15px; }
-  .adm .admin-crm { padding: 20px 18px calc(110px + env(safe-area-inset-bottom, 0px)); }
-  .adm .crm-titre, .adm h1.h-display, .adm .text-4xl.h-display { font-family: var(--font-inter), -apple-system, sans-serif; font-size: 26px; font-weight: 800; letter-spacing: -0.035em !important; text-transform: none; }
+  .adm .admin-crm { padding: 20px 18px calc(40px + env(safe-area-inset-bottom, 0px)); }
+  .adm .crm-titre, .adm h1.h-display, .adm .text-4xl.h-display { font-family: var(--police-ronde), sans-serif; font-size: 28px; font-weight: 900; letter-spacing: -0.02em !important; text-transform: none; color: #000; }
   .adm h2 { font-family: var(--font-inter), -apple-system, sans-serif !important; font-weight: 800; letter-spacing: -0.02em !important; }
   .adm .crm-sous { font-size: 14px; color: #717171; }
   .adm .card, .adm .crm-panel, .adm .crm-kpi { border: 1px solid #E0E3E7; border-radius: 18px; box-shadow: none; }

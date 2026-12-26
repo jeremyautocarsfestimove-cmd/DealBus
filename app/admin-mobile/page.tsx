@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { LogoCouleur } from "@/components/Logo";
 import { euros } from "@/lib/euros";
 import { ville } from "@/lib/pro";
 import { dateDepassee } from "@/lib/demandes";
@@ -45,7 +44,6 @@ export default async function AppAdmin() {
   return (
     <>
       <header className="hero">
-        <div className="ligne"><div className="marque"><LogoCouleur className="h-[27px]" /><span className="pro">Admin</span></div></div>
         <h1>Bonjour{nom ? ` ${nom.split(" ")[0]}` : ""}</h1>
         <p className="point">{total ? <><b>{pluriel(total, "point")}</b> à traiter aujourd&apos;hui.</> : "Rien à traiter pour le moment."}</p>
       </header>

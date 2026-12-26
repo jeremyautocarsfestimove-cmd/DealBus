@@ -57,7 +57,7 @@ export function AdminMenu({ alertes, admin }: {
 
   return (
     <>
-      {/* Téléphone et tablette : menu flottant et barre de l'appli */}
+      {/* Téléphone et tablette : logo et menu à trois traits */}
       <MenuMobile />
 
       <aside className="adm-sb hidden lg:flex lg:sticky lg:top-0 lg:h-screen flex-col overflow-y-auto px-3 py-4">
