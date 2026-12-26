@@ -86,6 +86,8 @@ select option { color: #12151B; background-color: #FFFFFF; }
 /* À poser sur le premier bloc d'une page pour qu'il passe sous la capsule */
 .sous-capsule { margin-top: calc(var(--nav-h) * -1); padding-top: var(--nav-h); }
 .nav-ruban { position: absolute; left: 30px; top: 31px; transform: rotate(-5deg); background: #12151B; color: #F7B84B; font-family: var(--font-inter), -apple-system, sans-serif; font-size: 10.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; line-height: 1.5; padding: 4px 10px; border-radius: 7px; white-space: nowrap; box-shadow: 0 0 0 2px rgba(255, 255, 255, .85), 0 8px 16px -8px rgba(0, 0, 0, .8); pointer-events: none; }
+/* Sur ordinateur, le logo est plus haut : le ruban descend pour ne pas mordre sur les lettres */
+@media (min-width: 1024px) { .nav-ruban { top: 36px; } }
 
 /* Onglets de l'espace transporteur dans la capsule du menu */
 .nav-capsule .pro-tabs { align-items: center; }
