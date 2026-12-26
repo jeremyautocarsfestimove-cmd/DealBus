@@ -81,7 +81,7 @@ export default async function FicheClientPage({ params }: { params: Promise<{ id
 
   return (
     <main>
-      <BackButton href="/admin/clients" className="mb-5" />
+      <BackButton href="/admin/clients" className="retour-page mb-5" />
 
       <div className="flex items-start justify-between gap-4 flex-wrap mb-6">
         <div>

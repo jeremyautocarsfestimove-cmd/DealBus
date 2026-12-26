@@ -9,6 +9,11 @@ type CookieToSet = { name: string; value: string; options: CookieOptions };
 const AVEC_SESSION = ["/mes-demandes", "/admin", "/pro", "/demande", "/compte"];
 const PROTEGES = ["/mes-demandes", "/admin", "/compte"];
 
+// Administration sur téléphone : ces adresses sont servies par les écrans de app/admin-mobile
+// (maquettes de l'appli). « ?complet=1 » garde la page complète.
+const TELEPHONE = /iPhone|iPod|Android.*Mobile|Windows Phone/i;
+const ADMIN_MOBILE = /^\/admin(\/(plus|facturation|litiges(\/(mission|demande)\/[^/]+)?|(transporteurs|demandes)(\/[^/]+)?))?$/;
+
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   let response = NextResponse.next({ request });
@@ -65,6 +70,14 @@ export async function middleware(request: NextRequest) {
     url.pathname = "/login";
     url.searchParams.set("next", pathname);
     return NextResponse.redirect(url);
+  }
+
+  if (ADMIN_MOBILE.test(pathname) && !request.nextUrl.searchParams.has("complet") && TELEPHONE.test(request.headers.get("user-agent") ?? "")) {
+    const url = request.nextUrl.clone();
+    url.pathname = pathname.replace("/admin", "/admin-mobile");
+    const mobile = NextResponse.rewrite(url, { request });
+    response.cookies.getAll().forEach((c) => mobile.cookies.set(c)); // session rafraîchie
+    return mobile;
   }
 
   return response;

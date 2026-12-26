@@ -1,0 +1,16 @@
+/* Menu flottant et barre de retour de l'administration sur téléphone et tablette (maquettes de l'appli) */
+.amob-menu { position: fixed; z-index: 60; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); width: min(calc(100% - 36px), 444px); display: flex; align-items: center; padding: 5px; border-radius: 999px; background: rgba(255, 255, 255, .94); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); border: 1px solid #E0E3E7; transition: width .32s cubic-bezier(.3, .7, .2, 1), padding .32s; }
+.amob-menu a { flex: 1; display: grid; place-items: center; padding: 12px 0; border-radius: 999px; color: #8A8A8A; transition: padding .3s; }
+.amob-menu a[aria-current="page"] { background: #E8750A; color: #fff; }
+.amob-menu svg, .amob-barre svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.amob-menu svg { width: 25px; height: 25px; transition: width .3s, height .3s; }
+.amob-menu a[aria-current="page"] svg { stroke-width: 2.1; }
+.amob-petit { width: min(calc(100% - 100px), 380px); padding: 4px; }
+.amob-petit a { padding: 8px 0; }
+.amob-petit svg { width: 21px; height: 21px; }
+.amob-barre { position: sticky; top: 0; z-index: 60; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; padding: calc(6px + env(safe-area-inset-top, 0px)) 10px 6px; background: #EEF0F2; border-bottom: 1px solid #E0E3E7; text-align: center; color: #111; }
+.amob-barre b { font-size: 15.5px; font-weight: 600; }
+.amob-barre button { width: 44px; height: 40px; display: grid; place-items: center; }
+.amob-barre svg { width: 20px; height: 20px; stroke-width: 2; }
+@media (min-width: 1024px) { .amob-menu, .amob-barre { display: none; } }
+@media (prefers-reduced-motion: reduce) { .amob-menu, .amob-menu a, .amob-menu svg { transition: none; } }

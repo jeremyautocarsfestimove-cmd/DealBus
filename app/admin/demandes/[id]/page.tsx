@@ -77,7 +77,7 @@ export default async function DetailDemandePage({ params }: { params: Promise<{ 
 
   return (
     <main>
-      <BackButton href="/admin/demandes" className="mb-8" />
+      <BackButton href="/admin/demandes" className="retour-page mb-8" />
 
       <p className="font-mono text-[11px] uppercase tracking-wider text-blanc-faint mb-2">Demande #{demande.numero}</p>
       <h1 className="crm-titre mb-3">

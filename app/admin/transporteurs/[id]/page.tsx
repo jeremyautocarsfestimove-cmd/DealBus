@@ -79,7 +79,7 @@ export default async function FicheTransporteurPage({
   return (
     <>
       <main>
-        <BackButton href="/admin/transporteurs" className="mb-8" />
+        <BackButton href="/admin/transporteurs" className="retour-page mb-8" />
 
         {t.suppression_demandee_at && (
           <div className="card border-[#C2410C]/50 bg-[#FCEBE4]/40 mb-8">

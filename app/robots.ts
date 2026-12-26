@@ -10,6 +10,7 @@ export default function robots(): MetadataRoute.Robots {
         // page publique commençant par ces caractères. On cible les répertoires.
         disallow: [
           "/admin/",
+          "/admin-mobile",
           "/api/",
           "/mes-demandes/",
           "/pro/leads",

@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { MenuMobile } from "@/components/admin/MenuMobile";
 
 type Cle = "auj" | "dem" | "cpt" | "fac" | "plus";
 type Entree = { cle: Cle; href: string; label: string };
@@ -52,26 +52,16 @@ export function AdminMenu({ alertes, admin }: {
   admin: { nom: string; initiales: string };
 }) {
   const chemin = usePathname();
-  const [ouvert, setOuvert] = useState(false);
   const active = cleDe(chemin);
   const pastille = (c: Cle) => (c === "cpt" ? alertes.comptes : c === "plus" ? alertes.plus : 0);
-  const courante = ENTREES.find((e) => e.cle === active)?.label ?? "Administration";
 
   return (
     <>
-      {/* Téléphone : une seule barre, le menu s'ouvre à gauche */}
-      <div className="lg:hidden sticky top-0 z-30 flex items-center gap-3 px-4 h-[52px] bg-white border-b border-[#ECEBE8]">
-        <button type="button" onClick={() => setOuvert(true)} aria-expanded={ouvert} aria-label="Ouvrir le menu" className="adm-burger">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
-          {alertes.comptes + alertes.plus > 0 && <span className="adm-point" />}
-        </button>
-        <span className="font-semibold text-[14.5px] truncate">{courante}</span>
-        <span className="ml-auto w-7 h-7 rounded-full bg-[#111] text-white grid place-items-center text-[11px] font-semibold">{admin.initiales}</span>
-      </div>
-      {ouvert && <button type="button" aria-label="Fermer le menu" className="adm-voile lg:hidden" onClick={() => setOuvert(false)} />}
+      {/* Téléphone et tablette : menu flottant et barre de l'appli */}
+      <MenuMobile />
 
-      <aside className={`adm-sb adm-tiroir ${ouvert ? "adm-tiroir-on" : ""} lg:sticky lg:top-0 lg:h-screen flex flex-col overflow-y-auto px-3 py-4`}>
-        <Link href="/admin" onClick={() => setOuvert(false)} className="flex items-center gap-2.5 px-2 pb-4">
+      <aside className="adm-sb hidden lg:flex lg:sticky lg:top-0 lg:h-screen flex-col overflow-y-auto px-3 py-4">
+        <Link href="/admin" className="flex items-center gap-2.5 px-2 pb-4">
           <span className="w-[26px] h-[26px] rounded-[7px] bg-[#111] text-[#F5A524] grid place-items-center text-[13px] font-extrabold">D</span>
           <span className="font-semibold text-[14px] tracking-tight">DealBus</span>
           <span className="ml-auto text-[11px] text-[#9A9893]">Admin</span>
@@ -86,7 +76,7 @@ export function AdminMenu({ alertes, admin }: {
           <ul className="space-y-0.5">
             {ENTREES.map((e) => (
               <li key={e.cle}>
-                <Link href={e.href} onClick={() => setOuvert(false)} aria-current={active === e.cle ? "page" : undefined}>
+                <Link href={e.href} aria-current={active === e.cle ? "page" : undefined}>
                   <Icone nom={e.cle} />
                   <span className="truncate">{e.label}</span>
                   {pastille(e.cle) > 0 && <span className="adm-alert">{pastille(e.cle)}</span>}
@@ -115,7 +105,7 @@ export function AdminSousNav() {
   const groupe = GROUPES[active];
   if (groupe) {
     return (
-      <div className="adm-seg mb-5">
+      <div className="adm-seg hidden lg:inline-flex mb-5">
         {groupe.map((g) => (
           <Link key={g.href} href={g.href} aria-current={sous(chemin, g.href) ? "page" : undefined}>{g.label}</Link>
         ))}
@@ -123,7 +113,7 @@ export function AdminSousNav() {
     );
   }
   if (active === "plus" && chemin !== "/admin/plus") {
-    return <Link href="/admin/plus" className="inline-block text-[12.5px] text-[#77756F] hover:text-[#111] mb-4">‹ Plus</Link>;
+    return <Link href="/admin/plus" className="hidden lg:inline-block text-[12.5px] text-[#77756F] hover:text-[#111] mb-4">‹ Plus</Link>;
   }
   return null;
 }
