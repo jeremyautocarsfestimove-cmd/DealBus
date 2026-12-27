@@ -43,8 +43,8 @@ export default async function Connexion({ searchParams }: { searchParams: Promis
     <EcranConnexion
       next={sur(next)}
       vueInitiale={vue === "connexion" || vue === "inscription" ? vue : "bienvenue"}
-      couverture={nb >= connus.size ? "Toute la France" : nb ? pluriel(nb, "département") : ""}
-      suite={nb >= connus.size ? `couverte par ${pluriel(liste.length, "transporteur")}` : nb > 1 ? "déjà couverts" : "déjà couvert"}
+      couverture={liste.length ? pluriel(liste.length, "transporteur") : ""}
+      suite={nb >= connus.size ? "dans toute la France" : `dans ${pluriel(nb, "département")}`}
       carte={<CarteFrance couverts={couverts} sieges={sieges} />}
     />
   );

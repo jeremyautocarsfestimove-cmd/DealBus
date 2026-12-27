@@ -642,3 +642,38 @@
 .appli .recap b a{text-decoration:underline;font-weight:600}
 .appli .groupe .confirme{padding:0 0 14px}
 .appli .groupe button.rang{display:grid;width:100%;background:none;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+
+/* Écran de bienvenue (maquette validée le 27/12/2026) : fond gris clair, carte blanche à points orange, deux boutons */
+.appli .accueil1{position:relative;background:#EEF0F2;color:#0B0B0B;height:100vh;height:100dvh;min-height:600px;padding:calc(18px + env(safe-area-inset-top,0px)) 24px calc(20px + env(safe-area-inset-bottom,0px));overflow:hidden}
+.appli .o-haut{display:flex;align-items:center}
+.appli .o-lg{width:122px;height:27px;display:block;stroke:none}
+.appli .o-carte{flex:1;min-height:150px;display:flex;flex-direction:column;align-items:center;padding:12px 0 16px}
+.appli .o-carte .france{flex:1;min-height:0;height:0;width:100%;max-height:none}
+.appli .accueil1 .france .d,.appli .accueil1 .france .d.on{fill:#fff;stroke:#D5D9DE;stroke-width:1}
+.appli .accueil1 .france .p{animation:o-pop .55s ease-out backwards;animation-delay:calc(.3s + var(--i)*45ms)}
+.appli .accueil1 .france .p .h{display:none}
+.appli .accueil1 .france .p circle{fill:#FF8A00}
+.appli .o-couv{font-size:14.5px;margin-top:8px;color:#5F656D} .appli .o-couv b{font-weight:800;color:#0B0B0B}
+.appli .o-bas{display:flex;flex-direction:column}
+.appli .o-gt{font-size:clamp(36px,10.8vw,48px);font-weight:800;letter-spacing:-.05em;line-height:.98;text-wrap:balance} .appli .o-gt em{font-style:normal;color:#FF8A00}
+.appli .o-st{font-size:17px;line-height:1.4;margin-top:14px;max-width:19em;color:#5F656D}
+.appli .o-b1,.appli .o-b2{display:grid;place-items:center;height:60px;border-radius:999px;border:0;font:inherit;font-size:17.5px;font-weight:700;letter-spacing:-.01em;cursor:pointer}
+.appli .o-b1{margin-top:24px;background:#0B0B0B;color:#fff} .appli .o-b2{margin-top:10px;background:#fff;color:#0B0B0B}
+.appli .o-b1:active,.appli .o-b2:active{transform:scale(.98)}
+.appli .o-pro{font-size:14.5px;text-align:center;margin-top:16px;color:#5F656D} .appli .o-pro b{font-weight:700;color:#0B0B0B;text-decoration:underline}
+.appli .o-pro button{background:none;border:0;padding:0;font:inherit;cursor:pointer}
+@keyframes o-pop{0%{transform:scale(0);opacity:0}60%{transform:scale(1.5);opacity:1}100%{transform:none}}
+@keyframes o-monte{0%{opacity:0;transform:translateY(16px)}}
+/* Ouverture de l'appli, « le plongeon » : les lettres tombent et rebondissent, puis on traverse le « b » */
+.appli .ouv{position:fixed;inset:0;z-index:60;pointer-events:none;visibility:hidden;overflow:hidden;animation:s3fin 3.75s linear}
+.appli .ouv .fond3{position:absolute;inset:0;background:#FF8A00}
+.appli .ouv .grand{position:absolute;left:calc(50% - 130px);top:calc(50% - 29px);width:260px;height:57.5px;stroke:none;transform-origin:58.37% 20.83%;animation:plonge 3.9s linear}
+.appli .ouv .lt{transform-box:fill-box;transform-origin:50% 100%;animation:tombe 3.9s linear backwards;animation-delay:calc(var(--k)*90ms)}
+.appli .anime .o-haut{animation:o-monte .7s cubic-bezier(.2,.8,.2,1) 3.3s backwards}
+.appli .anime .o-carte{animation:o-monte .8s cubic-bezier(.2,.8,.2,1) 3.35s backwards}
+.appli .anime .o-bas{animation:o-monte .7s cubic-bezier(.2,.8,.2,1) 3.45s backwards}
+.appli .anime .france .p{animation-delay:calc(3.8s + var(--i)*45ms)}
+@keyframes s3fin{0%,85.5%{visibility:visible;opacity:1}99.9%{visibility:visible;opacity:0}100%{visibility:hidden;opacity:0}}
+@keyframes tombe{0%{transform:translateY(-1300px) scale(.9,1.15);animation-timing-function:cubic-bezier(.5,0,.9,.55)}13%{transform:scale(1.22,.68);animation-timing-function:cubic-bezier(.15,.6,.4,1)}19%{transform:translateY(-52px) scale(.95,1.07);animation-timing-function:cubic-bezier(.6,0,.85,.4)}25%{transform:scale(1.08,.9);animation-timing-function:ease-out}30%,100%{transform:none}}
+@keyframes plonge{0%,52%{transform:none;animation-timing-function:ease-in-out}60%{transform:scale(.88);animation-timing-function:cubic-bezier(.75,0,.8,.45)}82%,100%{transform:translate(-21.8px,16.8px) scale(75)}}
+@media (prefers-reduced-motion:reduce){.appli .ouv{display:none}.appli .anime .o-haut,.appli .anime .o-carte,.appli .anime .o-bas,.appli .accueil1 .france .p{animation:none}}

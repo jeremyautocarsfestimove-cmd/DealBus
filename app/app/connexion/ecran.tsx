@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useLayoutEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { CLE_MODE_APP } from "@/components/AppNav";
-import { Logo } from "@/components/Logo";
+import { LogoDealbus } from "../logo";
 import { Ic } from "../ok";
 
 type Vue = "bienvenue" | "connexion" | "inscription" | "oubli" | "oubli-ok";
@@ -21,6 +21,8 @@ export function EcranConnexion({ next, vueInitiale, couverture, suite, carte }: 
   const [voir, setVoir] = useState(false);
   const [busy, setBusy] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
+  // L'animation d'ouverture ne se joue qu'une fois, à l'arrivée sur l'écran de bienvenue
+  const [ouverture, setOuverture] = useState(vueInitiale === "bienvenue");
 
   // Arriver ici, c'est être dans l'appli : le mode appli est posé sur l'appareil
   useLayoutEffect(() => {
@@ -28,7 +30,7 @@ export function EcranConnexion({ next, vueInitiale, couverture, suite, carte }: 
     window.dispatchEvent(new Event("dealbus-mode-app"));
   }, []);
 
-  const aller = (v: Vue) => { setErreur(null); setVue(v); window.scrollTo(0, 0); };
+  const aller = (v: Vue) => { setErreur(null); setOuverture(false); setVue(v); window.scrollTo(0, 0); };
 
   // Après connexion : on mémorise le nom et le rôle pour le menu, puis on part vers le bon espace
   async function entrer(userId: string, mail: string | undefined) {
@@ -120,24 +122,24 @@ export function EcranConnexion({ next, vueInitiale, couverture, suite, carte }: 
 
   if (vue === "bienvenue") {
     return (
-      <div className="ecran1">
-        <div className="haut">
-          <div className="marque"><Logo size={25} /></div>
-          <button type="button" className="lang" onClick={() => aller("connexion")}>Se connecter</button>
-        </div>
-        <div className="vitrine carte-fr">
+      <div className={ouverture ? "ecran1 accueil1 anime" : "ecran1 accueil1"}>
+        {ouverture && (
+          <div className="ouv" aria-hidden="true">
+            <div className="fond3" />
+            <LogoDealbus className="grand" surOrange anime />
+          </div>
+        )}
+        <div className="o-haut"><LogoDealbus className="o-lg" /></div>
+        <div className="o-carte">
           {carte}
-          {couverture && <p className="couv"><b>{couverture}</b> {suite}</p>}
+          {couverture && <p className="o-couv"><b>{couverture}</b> {suite}</p>}
         </div>
-        <div className="accroche">
-          <h1>L&apos;autocar de votre groupe, <em>au juste prix.</em></h1>
-          <p>Une demande, plusieurs offres de transporteurs vérifiés.</p>
-        </div>
-        <div className="bas">
-          <button type="button" className="btn" onClick={() => aller("inscription")}>Créer un compte</button>
-          <button type="button" className="btn clair" onClick={() => aller("connexion")}>J&apos;ai déjà un compte</button>
-          <p className="lienbas">Vous êtes transporteur ? <button type="button" onClick={() => { setPro(true); aller("connexion"); }}><b>Ouvrir l&apos;espace pro</b></button></p>
-          <p className="lienbas"><Link href="/app"><b>Continuer sans compte</b></Link></p>
+        <div className="o-bas">
+          <h1 className="o-gt">L&apos;autocar de votre groupe, <em>au juste prix.</em></h1>
+          <p className="o-st">Une demande, plusieurs offres de transporteurs vérifiés.</p>
+          <button type="button" className="o-b1" onClick={() => aller("inscription")}>Créer un compte</button>
+          <button type="button" className="o-b2" onClick={() => aller("connexion")}>Se connecter</button>
+          <p className="o-pro">Vous êtes transporteur ? <button type="button" onClick={() => { setPro(true); aller("connexion"); }}><b>Espace pro</b></button></p>
         </div>
       </div>
     );

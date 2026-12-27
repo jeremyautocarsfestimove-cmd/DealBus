@@ -1,0 +1,55 @@
+# Compilation de la coque DealBus par Codemagic.
+# dealbus-ios-test : version de test envoyée sur TestFlight. Elle charge la branche appli-dealbus
+# (https://dealbus-test.vercel.app/app), pas le site en production.
+# Jamais exécuté avant le 27/12/2026 : le premier passage peut demander des réglages.
+#
+# À faire une fois dans Codemagic :
+# 1. Team settings > Integrations > App Store Connect : ajouter la clé API sous le nom « DealBus ».
+# 2. Team settings > Code signing identities : générer un certificat de distribution iOS,
+#    puis récupérer le profil App Store de fr.dealbus.app.
+workflows:
+  dealbus-ios-test:
+    name: DealBus iOS, TestFlight (version de test)
+    working_directory: mobile
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    integrations:
+      app_store_connect: DealBus
+    environment:
+      node: 22
+      xcode: latest
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: fr.dealbus.app
+      vars:
+        DEALBUS_URL: https://dealbus-test.vercel.app/app
+    scripts:
+      - name: Dépendances
+        script: npm install
+      - name: Projet iOS
+        script: |
+          npx cap add ios
+          npm run ressources
+          npx cap sync ios
+      - name: Réglages du projet
+        script: |
+          PLIST=ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :NSFaceIDUsageDescription string 'DealBus utilise Face ID pour déverrouiller l appli.'" "$PLIST" || true
+          /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" "$PLIST" || true
+          cd ios/App && agvtool new-version -all "$PROJECT_BUILD_NUMBER"
+      - name: Signature
+        script: xcode-project use-profiles
+      - name: Compilation
+        script: |
+          if [ -d ios/App/App.xcworkspace ]; then
+            xcode-project build-ipa --workspace ios/App/App.xcworkspace --scheme App
+          else
+            xcode-project build-ipa --project ios/App/App.xcodeproj --scheme App
+          fi
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: false
