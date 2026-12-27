@@ -4,6 +4,7 @@ import { FEATURES } from "@/lib/features";
 import { Rang } from "../../ui";
 import { exigerAdmin } from "../garde";
 import { Deconnexion, SiteOuvert } from "../actions";
+import { Notifs } from "../notifs";
 
 export const metadata = { title: "Plus", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -38,6 +39,7 @@ export default async function AppAdminPlus() {
         <div className="groupe">
           <SiteOuvert ouvert={!maintenance.actif} message={maintenance.message} retour={maintenance.retour} />
         </div>
+        <Notifs />
         <Deconnexion />
       </main>
     </>
