@@ -31,7 +31,7 @@ export function Notifs() {
       if (p?.receive === "granted") {
         const recu = new Promise<string | null>((ok) => {
           const t = setTimeout(() => ok(null), 15000);
-          fm.addListener("registered", (e: any) => { clearTimeout(t); ok(e?.fid ?? null); });
+          fm.addListener("registered", (e: any) => { clearTimeout(t); ok(e?.installationId ?? e?.fid ?? null); });
         });
         await fm.register();
         noter("Enregistrement demandé à Firebase.");

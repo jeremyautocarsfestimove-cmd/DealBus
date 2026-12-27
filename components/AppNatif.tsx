@@ -37,7 +37,8 @@ export function AppNatif() {
         const envoyer = (cible: string, type: "fid" | "token") => fetch("/api/push/appareil", {
           method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ cible, type, plateforme }),
         }).catch(() => {});
-        await fm.addListener("registered", (e: any) => { if (e?.fid) envoyer(e.fid, "fid"); });
+        // Le module livre l'identifiant sous le nom « installationId »
+        await fm.addListener("registered", (e: any) => { const fid = e?.installationId ?? e?.fid; if (fid) envoyer(fid, "fid"); });
         await fm.addListener("notificationActionPerformed", (e: any) => {
           const lien = e?.notification?.data?.lien;
           if (typeof lien === "string" && lien.startsWith("/")) window.location.assign(lien);
