@@ -49,7 +49,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
   // État réel de l'offre : la mission prime, puis le statut de l'offre, puis celui de la demande
   const etatOffre: { titre: string; texte: string; cls: string } =
     maMission?.statut === "annulee"
-      ? { titre: "Mission annulée", texte: "Cette mission a été annulée. Aucune commission n'est due.", cls: "text-[#C2410C]" }
+      ? { titre: "Mission annulée", texte: "Cette mission a été annulée. Aucune commission n'est due si elle n'a pas encore été facturée ; une commission déjà facturée reste acquise (CGU, article 12).", cls: "text-[#C2410C]" }
       : maMission
         ? { titre: "Mission confirmée", texte: "Le client a retenu votre offre. Ses coordonnées sont dans votre mission.", cls: "text-[#1A7F52]" }
         : monOffre?.statut === "non_retenue"

@@ -64,7 +64,7 @@ export default async function AdminLitigesPage() {
                   </div>
                   <div className="flex gap-2 flex-wrap justify-end">
                     <PilotageAction entity="mission" id={m.id} action="valider_annulation" label="Valider l'annulation" primary
-                      confirm="Valider : la mission passe en annulée, aucune commission, les deux parties sont prévenues." />
+                      confirm="Valider : la mission passe en annulée, les deux parties sont prévenues. Aucune commission si elle n'est pas encore facturée ; une commission déjà facturée reste due." />
                     <PilotageAction entity="mission" id={m.id} action="refuser_annulation" label="Refuser"
                       confirm="Refuser : la mission reste prévue, le demandeur est prévenu." />
                   </div>

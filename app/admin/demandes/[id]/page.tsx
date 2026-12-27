@@ -243,6 +243,7 @@ export default async function DetailDemandePage({ params }: { params: Promise<{ 
                     <td className="px-5 py-3 text-blanc-dim">
                       {o.vehicule_type} · {o.vehicule_places} pl.
                       {o.vehicule_annee ? ` · ${o.vehicule_annee}` : ""}
+                      {o.acompte != null && <p className="text-[12px] text-blanc-faint mt-1">{Number(o.acompte) === 0 ? "Sans acompte" : `Acompte ${o.acompte} %`}</p>}
                       {o.conditions && <p className="text-[12px] text-blanc-faint mt-1 max-w-xs">{o.conditions}</p>}
                       {o.engagement_commission != null && (
                         <p className="text-[11.5px] text-[#1A7F52] mt-1" title={o.engagement_texte ?? ""}>Engagement commission {Number(o.engagement_taux)} % = {eur(Number(o.engagement_commission))} · CGU {o.engagement_cgu_version} · {new Date(o.created_at).toLocaleString("fr-FR")}</p>

@@ -25,7 +25,7 @@ export default function CguPage() {
         <p className="eyebrow mb-4">Cadre d&apos;utilisation</p>
         <h1 className="h-display text-4xl mb-3">Conditions Générales d&apos;Utilisation</h1>
         <p className="font-mono text-xs text-blanc-faint mb-12">
-          Dernière mise à jour : 7 novembre 2026 · Version 1.1 (version 1.0 du 17 août 2026 : facturation mensuelle après réalisation)
+          Dernière mise à jour : 27 décembre 2026 · Version 1.2 (version 1.1 du 7 novembre 2026 : commission facturée après le transport ; version 1.0 du 17 août 2026 : facturation mensuelle après réalisation)
         </p>
 
         <Article n={1} titre="Éditeur et hébergement">
@@ -234,13 +234,12 @@ export default function CguPage() {
           </p>
         </Article>
 
-        <Article n={12} titre="Commission">
+        <Article n={12} titre="Commission et facturation">
           <p>
-            L&apos;usage de la Plateforme est intégralement gratuit pour les Clients. Les
-            Transporteurs sont redevables d&apos;une commission uniquement en cas de succès,
-            c&apos;est-à-dire lorsqu&apos;une Sélection aboutit à une Mission réalisée.
-            Aucun abonnement, aucun frais d&apos;inscription, aucun coût d&apos;accès aux
-            Demandes ne sont facturés.
+            L&apos;usage de la Plateforme est intégralement gratuit pour les Clients, qui ne
+            règlent aucune somme à DealBus. Les Transporteurs sont redevables d&apos;une
+            commission uniquement lorsqu&apos;une Sélection a lieu. Aucun abonnement, aucun frais
+            d&apos;inscription, aucun coût d&apos;accès aux Demandes ne sont facturés.
           </p>
           <p>
             La commission est calculée sur le prix TTC de la Mission selon le barème dégressif
@@ -248,23 +247,65 @@ export default function CguPage() {
             2 001 € à 5 000 € ; cinq pour cent (5 %) au-delà de 5 000 €. Ce taux est réduit
             d&apos;un point pour les Missions issues du mode enchère et de deux points pour les
             Missions issues d&apos;un Retour à vide, sans pouvoir être inférieur à trois pour
-            cent (3 %). Le taux applicable est affiché au Transporteur avant tout engagement.
+            cent (3 %). Le taux applicable et le montant de la commission sont affichés au
+            Transporteur avant tout engagement. Le montant de la commission s&apos;entend toutes
+            taxes comprises, la TVA au taux de 20 % étant récupérable par le Transporteur
+            assujetti.
           </p>
           <p>
-            La commission est due lorsque le Client a accepté l&apos;Offre du Transporteur sur la
-            Plateforme et que le transport a été effectué. Son montant s&apos;entend toutes taxes
-            comprises, la TVA au taux de 20 % étant récupérable par le Transporteur assujetti. La
-            facture de commission est émise et adressée au Transporteur le lendemain de la fin du
-            transport, sous forme électronique ; elle est payable à réception et au plus tard quinze (15) jours après
-            son émission. L&apos;envoi d&apos;une Offre vaut acceptation expresse, par le Transporteur, de la commission
-            qui en résulterait ; cette acceptation est enregistrée avec l&apos;Offre. Lorsqu&apos;un Client annule son transport, le Transporteur en
-            informe DealBus sans délai par la Plateforme, avec un justificatif d&apos;annulation. Le défaut de paiement des commissions dues entraîne, après relance
-            restée sans effet, la suspension de l&apos;accès aux Demandes puis la clôture du
-            compte, sans préjudice du recouvrement des sommes dues.
+            La commission est facturée trente (30) jours avant la date de départ. Lorsque la
+            Sélection intervient moins de trente jours avant le départ, elle est facturée dès
+            la Sélection. La facture est émise et adressée au Transporteur sous forme
+            électronique ; elle est payable à réception et au plus tard quinze (15) jours après
+            son émission.
+          </p>
+          <p>
+            Tant que la date de facturation n&apos;est pas atteinte, l&apos;annulation de la
+            Mission ne donne lieu à aucune commission. À compter de cette date, la commission
+            est définitivement acquise à DealBus : elle reste due en totalité, que le transport
+            soit ensuite réalisé ou non, et quelle que soit la partie à l&apos;origine de
+            l&apos;annulation. Elle ne donne lieu à aucun remboursement ni avoir.
+          </p>
+          <p>
+            L&apos;envoi d&apos;une Offre vaut acceptation expresse, par le Transporteur, de la
+            commission qui en résulterait et de sa facturation aux conditions du présent
+            article ; cette acceptation est enregistrée avec l&apos;Offre. Le défaut de paiement
+            des commissions dues entraîne, après relance restée sans effet, la suspension de
+            l&apos;accès aux Demandes puis la clôture du compte, sans préjudice du recouvrement
+            des sommes dues.
+          </p>
+          <p>
+            Les Offres envoyées avant l&apos;entrée en vigueur de la présente version restent
+            soumises aux conditions de commission de la version qu&apos;elles mentionnent
+            (version 1.1 : facturation le lendemain de la fin du transport).
           </p>
         </Article>
 
-        <Article n={13} titre="Annulations et vérifications">
+        <Article n={13} titre="Acompte, annulations et vérifications">
+          <p>
+            Le Transporteur indique dans chaque Offre l&apos;acompte qu&apos;il demande au Client à la
+            réservation : aucun acompte, trente pour cent (30 %) ou cinquante pour cent (50 %)
+            du prix. Ce montant est affiché au Client sur l&apos;Offre et avant la Sélection.
+            L&apos;acompte et le solde sont réglés directement au Transporteur, selon son contrat ;
+            DealBus n&apos;encaisse aucune somme pour le compte de l&apos;un ou de l&apos;autre.
+          </p>
+          <p>
+            Lorsque le Client annule la Mission, la part du prix du transport qu&apos;il doit au
+            Transporteur est la suivante, sauf conditions plus favorables au Client prévues par
+            le Transporteur : rien plus de trente (30) jours avant le départ ; trente pour cent
+            (30 %) de trente à quinze jours ; cinquante pour cent (50 %) de quatorze à huit
+            jours ; cent pour cent (100 %) à moins de huit jours. Lorsque l&apos;annulation
+            intervient plus de trente jours avant le départ, le Transporteur restitue au Client
+            l&apos;acompte versé, au plus tard quatorze (14) jours après l&apos;annulation. Ces sommes se
+            règlent entre le Client et le Transporteur ; DealBus n&apos;intervient pas dans leur
+            recouvrement.
+          </p>
+          <p>
+            Lorsque le Transporteur annule la Mission, il restitue au Client l&apos;intégralité des
+            sommes versées. DealBus peut alors relancer la Demande auprès des autres
+            Transporteurs. La commission déjà facturée reste acquise à DealBus dans les
+            conditions de l&apos;article 12.
+          </p>
           <p>
             Toute annulation d&apos;une Mission, qu&apos;elle émane du Client ou du
             Transporteur, prend la forme d&apos;une demande d&apos;annulation motivée,
@@ -274,7 +315,8 @@ export default function CguPage() {
             une annulation dont le motif est manifestement insuffisant ou contraire aux
             présentes conditions. Il en va de même d&apos;une Demande ayant déjà reçu des
             Offres. Les demandes d&apos;annulation et les décisions sont enregistrées et
-            horodatées. Une Mission régulièrement annulée ne donne lieu à aucune commission.
+            horodatées. La date retenue pour l&apos;application du présent article et de
+            l&apos;article 12 est celle du dépôt de la demande d&apos;annulation.
           </p>
           <p>
             Afin de garantir la sincérité des déclarations, DealBus peut interroger le Client
@@ -326,7 +368,9 @@ export default function CguPage() {
             — honorer chaque Offre, prix d&apos;enchère et Retour à vide publiés, au prix et aux
             conditions annoncés ;<br />
             — ne pas sous-traiter une Mission sans l&apos;accord exprès du Client ;<br />
-            — régler les commissions dues à réception de facture.
+            — régler les commissions dues à réception de facture ;<br />
+            — indiquer dans chaque Offre l&apos;acompte demandé au Client et restituer les sommes
+            dues en cas d&apos;annulation, dans les conditions de l&apos;article 13.
           </p>
         </Article>
 

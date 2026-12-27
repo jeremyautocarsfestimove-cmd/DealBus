@@ -68,7 +68,7 @@ export async function POST(req: Request) {
     } else if (entity === "mission" && (action === "valider_annulation" || action === "refuser_annulation")) {
       // Décision sur une demande d'annulation (client ou transporteur).
       const { data: m } = await admin.from("missions")
-        .select("id, client_id, transporteur_id, annulation_motif, annulation_demandee_par, annulation_demandee_role, demande:demandes(id, numero, depart_adresse, arrivee_adresse)")
+        .select("id, client_id, transporteur_id, facture_id, annulation_motif, annulation_demandee_par, annulation_demandee_role, demande:demandes(id, numero, depart_adresse, arrivee_adresse)")
         .eq("id", id).single();
       if (!m) throw new Error("Mission introuvable");
       const valide = action === "valider_annulation";
@@ -88,7 +88,7 @@ export async function POST(req: Request) {
       if (valide) {
         const paras = [`DealBus a validé l'annulation de la mission <strong>${echap(trajet)}</strong>, demandée par ${demandeurRole === "client" ? "le client" : "le transporteur"}.`, `<strong>Motif :</strong> « ${echap(m.annulation_motif ?? "")} »`];
         if (emailDemandeur) await envoyer(emailDemandeur, `✅ Annulation validée — ${trajet}`, "Annulation validée", paras, { label: "Voir le dossier", url: url(demandeurRole === "client" ? `/mes-demandes/${d?.id ?? ""}` : `/pro/missions/${id}`) });
-        if (emailAutre) await envoyer(emailAutre, `🚫 Mission annulée — ${trajet}`, "La mission est annulée", [...paras, demandeurRole === "client" ? "Aucune commission n'est due sur cette mission." : "Votre demande peut être relancée depuis votre espace : les transporteurs de votre zone seront prévenus en priorité."], { label: "Voir le dossier", url: url(demandeurRole === "client" ? `/pro/missions/${id}` : `/mes-demandes/${d?.id ?? ""}`) });
+        if (emailAutre) await envoyer(emailAutre, `🚫 Mission annulée — ${trajet}`, "La mission est annulée", [...paras, demandeurRole === "client" ? (m.facture_id ? "La commission déjà facturée reste due, comme le prévoit l'article 12 des CGU." : "Aucune commission n'est due sur cette mission.") : "Votre demande peut être relancée depuis votre espace : les transporteurs de votre zone seront prévenus en priorité."], { label: "Voir le dossier", url: url(demandeurRole === "client" ? `/pro/missions/${id}` : `/mes-demandes/${d?.id ?? ""}`) });
       } else if (emailDemandeur) {
         await envoyer(emailDemandeur, `Annulation refusée — ${trajet}`, "Votre demande d'annulation n'a pas été retenue",
           [`Après examen, DealBus ne valide pas l'annulation de la mission <strong>${echap(trajet)}</strong>. La mission reste prévue aux conditions convenues.`, "Si vous souhaitez apporter des précisions, écrivez-nous depuis la bulle Aide."],

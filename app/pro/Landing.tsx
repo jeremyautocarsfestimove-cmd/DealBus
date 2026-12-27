@@ -23,7 +23,7 @@ const ATOUTS = [
 const FAQ = [
   { q: "Qui peut s'inscrire ?", r: "Les professionnels du transport de voyageurs avec une société française et un titre d'exercice valide : licence communautaire, carte VTC, autorisation taxi ou attestation LOTI." },
   { q: "Y a-t-il un abonnement ?", r: "Non. Recevoir les demandes et y répondre est gratuit. La commission n'est due que sur les missions que vous réalisez." },
-  { q: "Quand la commission est-elle facturée ?", r: "Après le transport, sur le prix TTC de la mission. Si la mission est annulée, rien n'est dû." },
+  { q: "Quand la commission est-elle facturée ?", r: "30 jours avant le départ, sur le prix TTC de la mission, ou dès la réservation si le départ est plus proche. Si la mission est annulée avant cette date, rien n'est dû." },
   { q: "Le client voit-il mes coordonnées ?", r: "Seulement quand il retient votre offre. Avant, les échanges passent par la messagerie." },
   { q: "Suis-je obligé de répondre à toutes les demandes ?", r: "Non. Vous répondez quand votre planning le permet." },
   { q: "Comment mon compte est-il validé ?", r: "Votre titre d'exercice et votre RC Pro sont vérifiés manuellement. Vous recevez un e-mail dès que l'accès aux demandes est ouvert." },
@@ -102,14 +102,14 @@ export function DecouvrirPro() {
         <section className="a-zone a-f-nuit" id="commission">
           <span className="a-main"><svg className="a-fl" viewBox="0 0 34 14" aria-hidden="true"><path d="M1 9c6-6 14-7 22-3" /><path d="M19 2l5 4-6 3" /></svg>Et ça coûte combien ?</span>
           <h2>Rien, tant que vous n&apos;avez pas <em>gagné une mission.</em></h2>
-          <p className="a-chapo">Une commission sur le prix TTC de la mission réalisée, dégressive selon son montant. Le même taux partout en France.</p>
+          <p className="a-chapo">Une commission sur le prix TTC de la mission, dégressive selon son montant. Le même taux partout en France.</p>
           <div className="a-crit a-taux">
             <div><b>9 %</b><strong>Jusqu&apos;à 2 000 €</strong><span>Sorties à la journée, transferts.</span></div>
             <div><b>7 %</b><strong>De 2 001 à 5 000 €</strong><span>Longues distances, séjours courts.</span></div>
             <div><b>5 %</b><strong>Au-delà de 5 000 €</strong><span>Séjours et circuits.</span></div>
           </div>
           <div className="a-promo">
-            <div><h3>Pas d&apos;abonnement. <i>Pas de frais d&apos;inscription.</i></h3><p>Vous ne payez que sur les missions réalisées, après le transport.</p></div>
+            <div><h3>Pas d&apos;abonnement. <i>Pas de frais d&apos;inscription.</i></h3><p>Vous ne payez que si un client vous choisit, 30 jours avant le départ.</p></div>
             <div className="a-ex">Exemple : une sortie à 920 € TTC<b>82,80 €</b>de commission, soit 9 %.<a className="a-btn a-bloc" href="/pro#inscription" style={{ marginTop: 14 }}>Inscription gratuite</a></div>
           </div>
         </section>

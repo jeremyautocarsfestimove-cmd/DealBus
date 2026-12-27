@@ -30,8 +30,10 @@ export function AccepterCgu({ premiereFois, raisonSociale }: { premiereFois: boo
         <div className="bg-[#FAFAF8] rounded-lg px-4 py-3.5 text-[13px] space-y-2 mb-5">
           <p className="font-semibold">Ce qui vous engage, en résumé</p>
           <ul className="list-disc pl-5 space-y-1 text-[#3A3936]">
-            <li><strong>Commission uniquement en cas de succès :</strong> 9 % du prix TTC jusqu&apos;à 2 000 €, 7 % de 2 001 à 5 000 €, 5 % au-delà. Rien n&apos;est dû si le client ne vous choisit pas.</li>
-            <li><strong>Due une fois le transport effectué :</strong> la facture est émise le lendemain de la fin du transport, payable à réception. La TVA de 20 % est récupérable.</li>
+            <li><strong>Commission uniquement si le client vous choisit :</strong> 9 % du prix TTC jusqu&apos;à 2 000 €, 7 % de 2 001 à 5 000 €, 5 % au-delà. Rien n&apos;est dû sinon.</li>
+            <li><strong>Facturée 30 jours avant le départ</strong> (ou dès la réservation si le départ est plus proche), payable à réception. À partir de cette date elle reste due, même si la mission est annulée ensuite. La TVA de 20 % est récupérable.</li>
+            <li><strong>Acompte :</strong> vous indiquez dans chaque offre l&apos;acompte demandé au client (aucun, 30 % ou 50 %). Si le client annule plus de 30 jours avant le départ, vous le lui restituez (article 13).</li>
+            <li><strong>Vos offres déjà envoyées</strong> restent aux conditions de la version 1.1 : commission facturée après le transport.</li>
             <li><strong>Le client vous règle en direct</strong> le prix du transport ; DealBus ne facture que sa commission.</li>
             <li><strong>Droit de suite :</strong> toute prestation issue d&apos;une mise en relation DealBus, même conclue en direct, donne lieu à commission pendant 12 mois (article 14).</li>
           </ul>

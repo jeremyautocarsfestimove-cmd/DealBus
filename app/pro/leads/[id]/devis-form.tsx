@@ -31,6 +31,7 @@ export function DevisForm({
     vehicule_annee: "",
     conditions: "",
     validite_jours: "14",
+    acompte: "", // "0", "30" ou "50" : à choisir pour chaque offre (CGU, article 13)
     inclus: ["peages", ...(nuitsSurPlace ? ["hebergement", "repas"] : [])] as string[],
   });
   const set = (k: string, v: string) => setForm((f) => ({ ...f, [k]: v }));
@@ -73,6 +74,10 @@ export function DevisForm({
       setError("Prix, véhicule et places sont requis.");
       return;
     }
+    if (form.acompte === "") {
+      setError("Indiquez l'acompte demandé à la réservation : aucun, 30 % ou 50 %.");
+      return;
+    }
     setSaving(true);
     setError(null);
     const { data: { user } } = await supabase.auth.getUser();
@@ -94,6 +99,7 @@ export function DevisForm({
       conditions: form.conditions || null,
       inclus: form.inclus,
       validite_jours: Number(form.validite_jours) || null,
+      acompte: Number(form.acompte),
     }).select("id").single();
 
     if (err) {
@@ -243,9 +249,30 @@ export function DevisForm({
           </div>
         </div>
         <div>
-          <label className="label">Conditions (acompte, annulation, options…)</label>
+          <label className="label">Acompte demandé au client à la réservation</label>
+          <div className="flex gap-2">
+            {[["0", "Aucun"], ["30", "30 %"], ["50", "50 %"]].map(([v, nom]) => (
+              <button key={v} type="button" aria-pressed={form.acompte === v} onClick={() => set("acompte", v)}
+                className={`rounded-full border px-3.5 py-1.5 text-[12.5px] transition
+                  ${form.acompte === v ? "bg-blanc text-asphalte border-blanc" : "border-ligne-strong text-blanc-dim"}`}>
+                {nom}
+              </button>
+            ))}
+          </div>
+          {form.acompte !== "" && (
+            <p className="font-mono text-[11px] text-blanc-faint mt-1.5">
+              {form.acompte === "0"
+                ? "Le client vous règle selon votre contrat, sans acompte."
+                : prixSaisi
+                  ? `Le client vous verse ${(Math.round(prixSaisi * Number(form.acompte)) / 100).toLocaleString("fr-FR")} € à la réservation, le solde selon votre contrat.`
+                  : `Le client vous verse ${form.acompte} % du prix à la réservation.`}
+            </p>
+          )}
+        </div>
+        <div>
+          <label className="label">Conditions (solde, options, précisions…)</label>
           <textarea className="input min-h-[80px] resize-none"
-            placeholder="Ex. Acompte 30 % à la réservation, solde 15 jours avant le départ."
+            placeholder="Ex. Solde 15 jours avant le départ."
             value={form.conditions} onChange={(e) => set("conditions", e.target.value)} />
         </div>
         <div>

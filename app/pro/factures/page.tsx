@@ -36,7 +36,7 @@ export default async function FacturesProPage() {
       <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 mb-6">
         <div className="pro-kpi"><p>À régler</p><b>{euro2(total(aRegler))}</b><small>{aRegler.length} facture{aRegler.length > 1 ? "s" : ""}</small></div>
         <div className="pro-kpi"><p>Réglé</p><b>{euro2(total(F.filter((f) => f.statut === "payee")))}</b><small>{F.filter((f) => f.statut === "payee").length} facture{F.filter((f) => f.statut === "payee").length > 1 ? "s" : ""}</small></div>
-        <div className="pro-kpi hidden lg:block"><p>Comment ça marche</p><small className="!mt-2 leading-relaxed">Le client vous règle le transport en direct. DealBus vous facture uniquement sa commission, une fois le transport effectué.</small></div>
+        <div className="pro-kpi hidden lg:block"><p>Comment ça marche</p><small className="!mt-2 leading-relaxed">Le client vous règle le transport en direct. DealBus vous facture uniquement sa commission : 30 jours avant le départ pour les offres envoyées depuis la version 1.2 des CGU, après le transport pour les offres antérieures.</small></div>
       </div>
 
       <div className="card p-0 overflow-hidden">
@@ -62,7 +62,7 @@ export default async function FacturesProPage() {
                 </tr>
               );
             })}
-            {F.length === 0 && <tr><td colSpan={7} className="px-5 py-10 text-center text-blanc-dim">Aucune facture pour l&apos;instant. La première sera émise le lendemain de votre première mission réalisée.</td></tr>}
+            {F.length === 0 && <tr><td colSpan={7} className="px-5 py-10 text-center text-blanc-dim">Aucune facture pour l&apos;instant. La première sera émise 30 jours avant le départ de votre première mission.</td></tr>}
           </tbody>
         </table>
       </div>

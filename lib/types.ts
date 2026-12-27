@@ -43,6 +43,7 @@ export interface Offre {
   vehicule_places: number;
   vehicule_annee: number | null;
   conditions: string | null;
+  acompte?: number | null; // acompte demandé à la réservation : 0, 30 ou 50 (%)
   inclus?: string[] | null;
   validite_jours?: number | null;
 }

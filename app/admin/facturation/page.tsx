@@ -44,7 +44,7 @@ export default async function FacturationPage() {
       <div className="flex items-end justify-between gap-4 flex-wrap mb-6">
         <div>
           <h1 className="crm-titre">Facturation</h1>
-          <p className="crm-sous">Une facture par mission, émise et envoyée automatiquement par Qonto le lendemain de la fin du transport (chaque matin vers 7 h).</p>
+          <p className="crm-sous">Une facture par mission, émise et envoyée automatiquement par Qonto chaque matin vers 7 h : 30 jours avant le départ pour les offres sous CGU 1.2, le lendemain de la fin du transport pour les offres antérieures.</p>
         </div>
         <ActionFacturation action="synchroniser" label="Synchroniser les paiements Qonto" />
       </div>
@@ -152,7 +152,7 @@ export default async function FacturationPage() {
             {prochaines.map((m) => (
               <li key={m.id} className="flex justify-between gap-4 px-4 py-2.5 border-b border-ligne last:border-0 text-[13px]">
                 <span><span className="font-mono text-blanc-faint">{m.numero ? `#${m.numero}` : "retour"}</span> · {m.transporteur}</span>
-                <span className="font-mono text-blanc-dim">facture le lendemain du {jour(m.dateTransport)} · {euro2(m.commissionTtc)} TTC</span>
+                <span className="font-mono text-blanc-dim">{m.avantDepart ? `facture le ${jour(m.echeance)}, 30 jours avant le départ` : `facture le lendemain du ${jour(m.dateTransport)}`} · {euro2(m.commissionTtc)} TTC</span>
               </li>
             ))}
           </ul>

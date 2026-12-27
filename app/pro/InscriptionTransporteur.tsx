@@ -279,7 +279,7 @@ export function InscriptionTransporteur() {
             <input type="checkbox" className="mt-0.5 w-4 h-4 accent-ambre" checked={cguOk} onChange={(e) => setCguOk(e.target.checked)} />
             <span className="text-[13px] text-blanc-dim">
               <strong className="text-blanc">J&apos;ai lu et j&apos;accepte les{" "}
-              <a href="/cgu" target="_blank" className="underline underline-offset-2">Conditions Générales d&apos;Utilisation</a> (version {CGU_VERSION})</strong>, notamment la commission due uniquement en cas de succès (9 %, 7 % ou 5 % du prix TTC, facturée après le transport) et le droit de suite de 12 mois.
+              <a href="/cgu" target="_blank" className="underline underline-offset-2">Conditions Générales d&apos;Utilisation</a> (version {CGU_VERSION})</strong>, notamment la commission due uniquement si un client vous choisit (9 %, 7 % ou 5 % du prix TTC, facturée 30 jours avant le départ) et le droit de suite de 12 mois.
             </span>
           </label>
           <div className="flex gap-3">

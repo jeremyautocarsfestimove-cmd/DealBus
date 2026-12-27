@@ -325,6 +325,14 @@ async function DevisView({ demandeId, demande }: { demandeId: string; demande: a
               </p>
             )}
 
+            {o.acompte != null && (
+              <p className="text-[13px] text-blanc-dim mb-4">
+                {Number(o.acompte) === 0
+                  ? "Aucun acompte demandé à la réservation."
+                  : `Acompte de ${o.acompte} % à la réservation, soit ${(Math.round(Number(o.prix_ttc) * Number(o.acompte)) / 100).toLocaleString("fr-FR")} €, réglé au transporteur.`}
+              </p>
+            )}
+
             {(o.conditions || o.transporteur?.cgv) && (
               <details className="mb-5 group">
                 <summary className="font-mono text-[11.5px] uppercase tracking-wider text-blanc-faint cursor-pointer hover:text-blanc-dim">
