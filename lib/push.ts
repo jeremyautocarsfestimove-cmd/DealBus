@@ -40,13 +40,17 @@ async function acces(c: Compte): Promise<string | null> {
 
 export type Push = { titre: string; corps: string; lien?: string };
 
-// Envoie une notification à tous les appareils des comptes donnés. Renvoie le nombre d'envois réussis.
+// Envoie une notification aux comptes donnés : elle est gardée pour la cloche de l'appli, puis poussée sur leurs téléphones.
+// Renvoie le nombre d'envois réussis vers des téléphones.
 export async function envoyerPush(userIds: (string | null | undefined)[], push: Push): Promise<number> {
   try {
     const ids = [...new Set(userIds.filter((x): x is string => !!x))];
-    const c = compteService();
-    if (!c || !ids.length) return 0;
+    if (!ids.length) return 0;
     const admin = createAdminClient();
+    // La notification est d'abord gardée pour la cloche de l'appli, même si aucun téléphone n'est enregistré
+    try { await admin.from("notifications").insert(ids.map((user_id) => ({ user_id, titre: push.titre, corps: push.corps, lien: push.lien ?? null }))); } catch { /* table absente : l'envoi continue */ }
+    const c = compteService();
+    if (!c) return 0;
     const { data: appareils } = await admin.from("appareils_push").select("id, cible, type").in("user_id", ids);
     if (!appareils?.length) return 0;
     const bearer = await acces(c);
@@ -84,7 +88,6 @@ export async function envoyerPush(userIds: (string | null | undefined)[], push: 
 // `sauf` : compte à ne pas prévenir (l'administrateur à l'origine de l'action).
 export async function envoyerPushAdmins(push: Push, sauf?: string | null): Promise<number> {
   try {
-    if (!compteService()) return 0;
     const { data } = await createAdminClient().from("profiles").select("id").eq("role", "admin");
     return await envoyerPush((data ?? []).map((a: { id: string }) => a.id).filter((id) => id !== sauf), push);
   } catch { return 0; }

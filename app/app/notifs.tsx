@@ -6,7 +6,8 @@ import { useEffect, useState } from "react";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const cap = () => (typeof window === "undefined" ? null : (window as any).Capacitor);
 
-export function Notifs() {
+// « essai » ajoute le bouton de notification d'essai (administration seulement).
+export function Notifs({ essai: avecEssai = false }: { essai?: boolean }) {
   const [etat, setEtat] = useState<{ natif: boolean; module: boolean; accord: string } | null>(null);
   const [journal, setJournal] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
@@ -64,7 +65,7 @@ export function Notifs() {
       <span className="t">Notifications sur ce téléphone</span>
       <span className="s">{!etat.natif ? "Disponibles uniquement dans l'appli installée." : !etat.module ? "Module de notifications absent de cette version de l'appli." : `Autorisation ${accords[etat.accord] ?? etat.accord}.`}</span>
       {etat.natif && etat.module && <button type="button" className="btn clair" disabled={busy} onClick={activer}>{busy ? "En cours…" : etat.accord === "granted" ? "Réenregistrer ce téléphone" : "Activer les notifications"}</button>}
-      {etat.natif && etat.module && etat.accord === "granted" && <button type="button" className="btn clair" disabled={busy} onClick={essai}>Envoyer une notification d&apos;essai</button>}
+      {avecEssai && etat.natif && etat.module && etat.accord === "granted" && <button type="button" className="btn clair" disabled={busy} onClick={essai}>Envoyer une notification d&apos;essai</button>}
       {journal.map((l, i) => <span key={i} className={l.startsWith("Erreur") || l.includes("refusé") || l.startsWith("Aucun") ? "erreur" : "s"}>{l}</span>)}
     </div>
   );

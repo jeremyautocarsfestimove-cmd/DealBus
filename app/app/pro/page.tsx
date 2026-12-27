@@ -9,6 +9,7 @@ import { pointsMarche } from "@/lib/calibration-serveur";
 import { fourchetteDepuisDevis } from "@/lib/calibration-prix";
 import { gabaritPour } from "@/lib/assistant-demande";
 import { LogoDealbus } from "../logo";
+import { Cloche } from "../cloche";
 import { MasquerDemande } from "@/app/pro/masquer";
 import { ActiverModeApp } from "../activer";
 import { Ic, Trajet, Vide, jour, pluriel } from "../ui";
@@ -62,7 +63,7 @@ export default async function AppPro() {
   return (
     <>
       <header className="hero">
-        <div className="ligne"><div className="marque"><LogoDealbus className="o-lg" /><span className="pro">Pro</span></div></div>
+        <div className="ligne"><div className="marque"><LogoDealbus className="o-lg" /><span className="pro">Pro</span></div><Cloche /></div>
         <h1>Bonjour,<br />{transporteur.raison_sociale}</h1>
         <p className="point">
           <b>{pluriel(L.length, "demande")}</b> à chiffrer.

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Recherche } from "./recherche";
+import { Cloche } from "./cloche";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { FEATURES } from "@/lib/features";
@@ -56,10 +57,7 @@ export default async function AppAccueil({ searchParams }: { searchParams: Promi
       <header className="hero">
         <div className="ligne">
           <div className="marque"><LogoDealbus className="o-lg" /></div>
-          {/* La cloche : un point orange quand des offres attendent, sinon elle mène à la création d'une alerte */}
-          <Link href={demande && nbOffres ? `/app/demandes/${demande.id}` : "/app/alerte"} className="cloche" aria-label={nbOffres ? `${pluriel(nbOffres, "offre")} à comparer` : "Créer une alerte"}>
-            <Ic n="cloche" />{nbOffres > 0 && <i />}
-          </Link>
+          <Cloche />
         </div>
         <h1>{prenom ? <>Bonjour {prenom},<br />où part votre groupe ?</> : "Où part votre groupe ?"}</h1>
       </header>

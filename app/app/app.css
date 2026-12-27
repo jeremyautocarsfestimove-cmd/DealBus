@@ -742,3 +742,48 @@ html.app-ouvre:not(:has(.appli .ouv))::after{animation:ouv-relais .1s linear 8s 
 .appli .choix.quatre.trois{grid-template-columns:repeat(3,1fr)}
 .appli .profil .badge-v{width:17px;height:17px;display:inline-block;vertical-align:-3px;margin-right:5px}
 .appli .trajet.accueil-t .inv.aller{background:var(--orange);border:0;color:#fff;width:46px;height:46px;margin-top:-23px;right:12px;cursor:pointer;box-shadow:none} .appli .trajet.accueil-t .inv.aller svg{width:19px;height:19px;stroke-width:2} .appli .trajet.accueil-t .erreur{padding:0 16px 12px}
+
+/* Liste de suggestions d'adresses, version appli : carte blanche pleine largeur sous le champ */
+.appli .champ:has(.adr){position:relative}
+.appli .champ .adr{position:static}
+.appli .adr-liste{left:0;right:0;top:calc(100% + 6px);margin:0;min-width:0;width:auto;max-width:none;max-height:min(46vh,340px);overflow-y:auto;-webkit-overflow-scrolling:touch;background:#fff;border:0;border-radius:16px;box-shadow:0 14px 34px -8px rgba(11,11,11,.28),0 0 0 1px rgba(11,11,11,.06);padding:6px;z-index:60}
+.appli .adr-liste li+li .adr-item{box-shadow:inset 0 1px 0 #EEF0F2}
+.appli .adr-item{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:12px;width:100%;min-height:54px;padding:9px 10px;border:0;border-radius:11px;background:none;font:inherit;text-align:left;color:var(--encre);cursor:pointer}
+.appli .adr-item:active{background:var(--orange-f)}
+.appli .adr-liste .adr-pin{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--orange-f);color:var(--orange-t)}
+.appli .adr-pin svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.appli .adr-nom{color:var(--encre);font-size:15.5px;font-weight:600;line-height:1.25;white-space:normal;overflow-wrap:anywhere;letter-spacing:-.01em}
+.appli .adr-info{font-family:inherit;font-size:12.5px;color:var(--gris);background:#EEF0F2;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.appli .adr-source{border:0;box-shadow:inset 0 1px 0 #EEF0F2;margin-top:4px;padding:8px 10px 4px;font-family:inherit;font-size:11px;color:var(--pale);text-align:center}
+.appli .bloc.notif .av svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round} .appli .bloc.notif.nouveau{box-shadow:inset 0 0 0 2px var(--orange)}
+
+/* Cloche et liste des notifications */
+.appli .cloche-b{position:relative;flex:none}
+.appli button.cloche{background:#fff;color:var(--encre);cursor:pointer;padding:0}
+.appli .notifs{position:absolute;right:0;top:calc(100% + 10px);width:min(360px,calc(100vw - 2 * var(--cote,22px)));max-height:min(64vh,480px);overflow-y:auto;-webkit-overflow-scrolling:touch;background:#fff;border-radius:18px;box-shadow:0 18px 44px -10px rgba(11,11,11,.32),0 0 0 1px rgba(11,11,11,.06);z-index:80;padding:6px;color:var(--encre);text-align:left}
+.appli .notifs-t{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 10px 8px}
+.appli .notifs-t b{font-size:16px;font-weight:800;letter-spacing:-.02em}
+.appli .notifs-t button{background:none;border:0;padding:0;font:inherit;font-size:13px;font-weight:600;color:var(--orange-t);cursor:pointer}
+.appli .notifs-v{padding:6px 10px 14px;font-size:14px;line-height:1.4;color:var(--gris)}
+.appli .notifs ul{list-style:none;margin:0;padding:0}
+.appli .notifs li+li{box-shadow:inset 0 1px 0 #EEF0F2}
+.appli .notifs li button{display:grid;grid-template-columns:8px 1fr 14px;gap:10px;align-items:start;width:100%;padding:12px 10px;border:0;border-radius:12px;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.appli .notifs li button:active{background:var(--orange-f)}
+.appli .notifs .pt{width:8px;height:8px;border-radius:50%;margin-top:6px;background:transparent}
+.appli .notifs .neuve .pt{background:var(--orange)}
+.appli .notifs .tx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.appli .notifs .tx b{font-size:14.5px;font-weight:600;line-height:1.3}
+.appli .notifs .neuve .tx b{font-weight:800}
+.appli .notifs .tx span{font-size:13.5px;line-height:1.35;color:var(--gris);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.appli .notifs .tx small{font-size:12px;color:var(--pale);margin-top:2px}
+.appli .notifs .ch{width:14px;height:14px;color:var(--pale);margin-top:4px}
+/* Liste d'adresses : le nom en gras, le reste (code postal, ville, pays) en dessous */
+.appli .adr-nom{display:flex;flex-direction:column;gap:1px;min-width:0}
+.appli .adr-t{font-size:15.5px;font-weight:600;line-height:1.25}
+.appli .adr-r{font-size:13px;font-weight:400;color:var(--gris);line-height:1.3;letter-spacing:0}
+.appli .adr-v{display:none}
+.appli .adr-info{font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;background:none;padding:0;color:var(--pale)}
+.appli .adr-item{min-height:56px;padding:10px}
+/* Sur l'accueil, la liste s'ouvre sous le bloc entier : elle ne cache ni l'autre champ ni la flèche */
+.appli .trajet.accueil-t .champ:has(.adr){position:static}
+.appli .trajet.accueil-t .adr-liste{top:calc(100% + 8px)}
