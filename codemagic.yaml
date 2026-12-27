@@ -35,6 +35,8 @@ workflows:
         script: |
           PLIST=ios/App/App/Info.plist
           /usr/libexec/PlistBuddy -c "Add :NSFaceIDUsageDescription string 'DealBus utilise Face ID pour protéger votre compte.'" "$PLIST" || true
+          # L'appli est claire : l'heure et la batterie restent en noir, même en mode sombre
+          /usr/libexec/PlistBuddy -c "Add :UIUserInterfaceStyle string Light" "$PLIST" || true
           /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" "$PLIST" || true
           sed -i '' "s/CURRENT_PROJECT_VERSION = [0-9]*;/CURRENT_PROJECT_VERSION = $PROJECT_BUILD_NUMBER;/" ios/App/App.xcodeproj/project.pbxproj
           grep "CURRENT_PROJECT_VERSION" ios/App/App.xcodeproj/project.pbxproj

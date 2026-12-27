@@ -18,7 +18,9 @@ const config: CapacitorConfig = {
     // Le paiement Stripe s'ouvre dans la coque puis revient sur dealbus.fr
     allowNavigation: ["dealbus.fr", "*.dealbus.fr", new URL(adresse).hostname, "checkout.stripe.com", "billing.stripe.com"],
   },
-  ios: { contentInset: "automatic" },
+  // Plein écran : aucune marge ajoutée par la coque, les écrans gèrent l'encoche et la barre d'accueil.
+  backgroundColor: "#EEF0F2",
+  ios: { contentInset: "never" },
 };
 
 export default config;
