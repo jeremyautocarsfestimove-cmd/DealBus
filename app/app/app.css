@@ -740,3 +740,4 @@ html.app-ouvre:not(:has(.appli .ouv))::after{animation:ouv-relais .1s linear 8s 
 .appli .groupe button.rang.nb{border-bottom:1px solid var(--trait)} .appli .groupe button.rang.nb:last-child{border-bottom:0}
 .mode-app:not(.app-sous) .appli .profil{padding-top:calc(26px + env(safe-area-inset-top,0px))}
 .appli .choix.quatre.trois{grid-template-columns:repeat(3,1fr)}
+.appli .profil .badge-v{width:17px;height:17px;display:inline-block;vertical-align:-3px;margin-right:5px}

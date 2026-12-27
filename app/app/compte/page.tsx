@@ -82,7 +82,7 @@ export default async function AppCompte() {
 
   return (
     <>
-      <div className="profil"><span className="av">{initiales(nom)}</span><span><b>{nom}</b><span>{sous}</span></span></div>
+      <div className="profil"><span className="av">{initiales(nom)}</span><span><b>{nom}</b><span>{pro && t!.statut === "valide" && <svg className="badge-v" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.4 1.9 3-.3 1 2.9 2.6 1.6-.9 2.9.9 2.9-2.6 1.6-1 2.9-3-.3-2.4 1.9-2.4-1.9-3 .3-1-2.9L3 14.4l.9-2.9L3 8.6l2.6-1.6 1-2.9 3 .3z" fill="#1D9BF0" /><path d="M8.3 12.2l2.5 2.5 4.9-5.1" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>}{sous}</span></span></div>
       <main className="corps">
         {groupes.map((g, i) => (
           <nav key={i} className="groupe" aria-label="Mon compte">
