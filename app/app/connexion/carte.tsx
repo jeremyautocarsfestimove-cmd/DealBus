@@ -9,11 +9,13 @@ const r1 = (n: number) => Math.round(n * 10) / 10;
 export function CarteFrance({ couverts, sieges }: { couverts: Set<string>; sieges: Record<string, number> }) {
   const pts: Point[] = DEPARTEMENTS.filter(([id]) => sieges[id]).map(([id, x, y]) => ({ x, y, n: sieges[id] })).sort((a, b) => a.y - b.y);
 
-  const rang = new Map(DEPARTEMENTS.filter(([id]) => couverts.has(id)).sort((a, b) => a[2] - b[2]).map(([id], k) => [id, k] as const));
+  // Ordre de clignotement mélangé (tirage stable, pour que le serveur et le téléphone dessinent la même carte)
+  const hasard = (id: string) => { let h = 2166136261; for (const c of id + "dealbus") h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h ^ (h >>> 13)) >>> 0; };
+  const rang = new Map(DEPARTEMENTS.filter(([id]) => couverts.has(id)).sort((a, b) => hasard(a[0]) - hasard(b[0])).map(([id], k) => [id, k] as const));
 
   return (
     <svg className="france" style={{ "--n": rang.size } as React.CSSProperties} viewBox={VUE_FRANCE} role="img" aria-label={`Carte de France : ${couverts.size} départements couverts, ${pts.length} départements où un transporteur est installé`}>
-      {/* Les départements desservis s'allument et s'éteignent en orange clair, l'un après l'autre du nord au sud */}
+      {/* Les départements desservis s'allument et s'éteignent en orange clair, l'un après l'autre, dans un ordre mélangé */}
       <g>{DEPARTEMENTS.map(([id, , , d]) => <path key={id} className={couverts.has(id) ? "d on" : "d"} style={couverts.has(id) ? ({ "--j": rang.get(id) ?? 0 } as React.CSSProperties) : undefined} d={d} />)}</g>
       <g>
         {pts.map((p, k) => {
