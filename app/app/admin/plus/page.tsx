@@ -33,6 +33,7 @@ export default async function AppAdminPlus() {
         </div>
         <div className="groupe">
           <Link href="/app/admin/facturation" className="rang"><Rang icone="doc" titre="Facturation" detail={retard ? `${retard} en retard` : ""} /></Link>
+          <Link href="/app/admin/prospection" className="rang"><Rang icone="bus" titre="Prospection" /></Link>
         </div>
         <div className="groupe">
           <SiteOuvert ouvert={!maintenance.actif} message={maintenance.message} retour={maintenance.retour} />
