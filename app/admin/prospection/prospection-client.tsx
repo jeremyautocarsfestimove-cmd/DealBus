@@ -274,12 +274,12 @@ export function ProspectionClient() {
             <label className="label">Importer un fichier CSV</label>
             <input type="file" accept=".csv,text/csv" disabled={occupied !== null}
               onChange={(e) => e.target.files?.[0] && importer(e.target.files[0])}
-              className="block text-sm text-blanc-dim file:mr-4 file:btn-ghost file:cursor-pointer" />
+              className="block w-full max-w-full text-sm text-blanc-dim file:mr-4 file:btn-ghost file:cursor-pointer" />
             <p className="font-mono text-[10.5px] text-blanc-faint mt-1.5">
               Colonnes détectées automatiquement : email (obligatoire), société, département.
             </p>
           </div>
-          <div className="ml-auto flex items-end gap-3 flex-wrap">
+          <div className="lg:ml-auto min-w-0 flex items-end gap-3 flex-wrap">
             <a href="/api/admin/prospection?preview=1" target="_blank" className="btn-ghost">
               Prévisualiser l&apos;email
             </a>
@@ -288,10 +288,10 @@ export function ProspectionClient() {
             </a>
             <div>
               <label className="label">Taille de vague</label>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <input
                   type="number" min={1} max={1000} step={1}
-                  className="input w-28"
+                  className="input !w-28 shrink-0"
                   value={limite}
                   onChange={(e) => setLimite(Math.min(Math.max(Number(e.target.value) || 1, 1), 1000))}
                 />

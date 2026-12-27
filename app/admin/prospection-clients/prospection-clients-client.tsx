@@ -265,18 +265,18 @@ export function ProspectionClientsClient() {
             <label className="label">Importer un fichier CSV</label>
             <input type="file" accept=".csv,text/csv" disabled={occupied !== null}
               onChange={(e) => e.target.files?.[0] && importer(e.target.files[0])}
-              className="block text-sm text-blanc-dim file:mr-4 file:btn-ghost file:cursor-pointer" />
+              className="block w-full max-w-full text-sm text-blanc-dim file:mr-4 file:btn-ghost file:cursor-pointer" />
             <p className="font-mono text-[10.5px] text-blanc-faint mt-1.5">
               Colonnes détectées automatiquement : email (obligatoire), nom/société/association, département.
             </p>
           </div>
-          <div className="ml-auto flex flex-wrap items-end gap-3">
+          <div className="w-full lg:w-auto lg:ml-auto flex flex-wrap items-end gap-3">
             <div>
               <label className="label">Taille de vague</label>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <input
                   type="number" min={1} max={1000} step={1}
-                  className="input w-28"
+                  className="input !w-28 shrink-0"
                   value={limite}
                   onChange={(e) => setLimite(Math.min(Math.max(Number(e.target.value) || 1, 1), 1000))}
                 />
@@ -292,7 +292,7 @@ export function ProspectionClientsClient() {
                 </div>
               </div>
             </div>
-            <button className="btn-primary disabled:opacity-50"
+            <button className="btn-primary w-full lg:w-auto disabled:opacity-50"
               disabled={occupied !== null || !stats.a_contacter}
               onClick={demanderVague}>
               {occupied === "envoi" ? "Envoi en cours…" : cible === "ecole" ? "Envoyer aux écoles →" : cible === "mairie" ? "Envoyer aux mairies →" : "Envoyer une vague →"}
@@ -300,11 +300,12 @@ export function ProspectionClientsClient() {
           </div>
         </div>
         <div className="flex flex-wrap items-end gap-3 border-t border-ligne mt-5 pt-5">
-          <div className="flex-1 min-w-[240px]">
+          <div className="w-full lg:w-auto lg:flex-1 lg:min-w-[240px]">
             <label className="label">Envoyer un email de test à une adresse</label>
             <input className="input w-full" type="email" placeholder="votre@adresse.fr"
               value={emailTest} onChange={(e) => setEmailTest(e.target.value)} />
           </div>
+          <div className="grid grid-cols-2 gap-2 w-full lg:flex lg:w-auto">
           <button className="btn-ghost disabled:opacity-50"
             disabled={occupied !== null || !emailTest.trim()}
             onClick={() => envoyerTest("ecole")}>
@@ -317,6 +318,7 @@ export function ProspectionClientsClient() {
           </button>
           <a href="/api/admin/prospection-clients?preview=1&cible=ecole" target="_blank" className="btn-ghost">Aperçu école</a>
           <a href="/api/admin/prospection-clients?preview=1&cible=mairie" target="_blank" className="btn-ghost">Aperçu mairie</a>
+          </div>
         </div>
         {message && (
           <p className="font-mono text-xs text-blanc-dim border-t border-ligne mt-5 pt-4">{message}</p>
@@ -336,7 +338,45 @@ export function ProspectionClientsClient() {
           <button className="btn-ghost" onClick={() => setFiltre("tous")}>Tout afficher</button>
         )}
       </div>
-      <div className="card p-0 overflow-x-auto">
+      {/* Téléphone : une fiche par prospect, sans défilement horizontal */}
+      <div className="lg:hidden space-y-3">
+        {visibles.map((p) => (
+          <div key={p.id} className="card">
+            <div className="flex items-start justify-between gap-3">
+              <p className="text-[15px] font-semibold min-w-0 break-words">{p.nom ?? "Sans nom"}</p>
+              <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[12px] font-semibold ${ETIQUETTES[p.cible ?? "groupe"]?.classe ?? ""}`}>
+                {ETIQUETTES[p.cible ?? "groupe"]?.label ?? "Autre"}
+              </span>
+            </div>
+            <p className="text-[14px] text-blanc-dim break-all mt-1">{p.email}</p>
+            <div className="flex flex-wrap items-center gap-2 mt-3 text-[13px] text-blanc-dim">
+              <span className={`rounded-full px-2.5 py-0.5 text-[12px] font-semibold ${STATUTS[p.statut]?.classe ?? ""}`}>
+                {STATUTS[p.statut]?.label ?? p.statut}
+              </span>
+              {p.departement && <span>Dépt {p.departement}</span>}
+              {p.envoye_le && <span>Envoyé le {new Date(p.envoye_le).toLocaleDateString("fr-FR")}</span>}
+              {p.nb_relances ? <span>{p.nb_relances} relance{p.nb_relances > 1 ? "s" : ""}</span> : null}
+            </div>
+            {p.erreur && <p className="text-[13px] text-blanc-dim break-words mt-2">{p.erreur}</p>}
+            <div className="flex gap-2 mt-3">
+              {p.statut === "envoye" && (
+                <button className="btn-ghost flex-1 disabled:opacity-50" disabled={occupied !== null} onClick={() => demanderRelance(p)}>
+                  {occupied === p.id ? "…" : "Relancer"}
+                </button>
+              )}
+              <button className="btn-ghost flex-1" onClick={() => basculerStop(p)}>
+                {p.statut === "stop" ? "Réarmer" : "STOP"}
+              </button>
+            </div>
+          </div>
+        ))}
+        {!visibles.length && (
+          <p className="card text-center text-blanc-faint">
+            Aucun prospect{filtre !== "tous" || cible !== "toutes" ? " pour ce filtre" : ""}.
+          </p>
+        )}
+      </div>
+      <div className="card p-0 overflow-x-auto hidden lg:block">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-ligne font-mono text-[10.5px] uppercase tracking-wider text-blanc-faint">
