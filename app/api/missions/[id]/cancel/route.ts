@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { envoyerPushAdmins, trajetCourt } from "@/lib/push";
 import { envoyer, echap, url } from "@/lib/annulations";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -48,6 +49,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const demande: any = Array.isArray(mission.demande) ? mission.demande[0] : mission.demande;
   const trajet = demande ? `${demande.depart_adresse} → ${demande.arrivee_adresse}` : "votre trajet";
   const date = demande?.date_aller ? ` prévu le ${new Date(demande.date_aller).toLocaleDateString("fr-FR")}` : "";
+  await envoyerPushAdmins({ titre: `Annulation demandée par le ${role === "client" ? "client" : "transporteur"}`, corps: `${demande ? trajetCourt(demande.depart_adresse, demande.arrivee_adresse) : "Mission"}${date} : « ${String(motifNettoye).slice(0, 100)} »`, lien: "/app/admin/litiges" });
   const [{ data: admins }, { data: tFiche }, { data: clientUser }, { data: tUser }] = await Promise.all([
     admin.from("profiles").select("email").eq("role", "admin").not("email", "is", null),
     admin.from("transporteurs").select("raison_sociale").eq("id", mission.transporteur_id).single(),

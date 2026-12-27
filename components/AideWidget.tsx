@@ -97,7 +97,8 @@ export function AideWidget({ ouvertParDefaut = false, pleinePage = false }: { ou
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [role]);
 
-  if (!pleinePage && chemin?.startsWith("/admin")) return null;
+  // Pas de bulle d'aide dans l'administration ni dans l'appli (aide retirée de l'appli le 22/12/2026)
+  if (!pleinePage && (chemin?.startsWith("/admin") || chemin === "/app" || chemin?.startsWith("/app/"))) return null;
 
   function poser(q: string) {
     const texteQ = q.trim();
@@ -215,7 +216,7 @@ export function AideWidget({ ouvertParDefaut = false, pleinePage = false }: { ou
   if (pleinePage) return panneau;
 
   return (
-    <div className="fixed bottom-5 right-5 z-[90] flex flex-col items-end gap-3">
+    <div className="aide-widget fixed bottom-5 right-5 z-[90] flex flex-col items-end gap-3">
       {ouvert && panneau}
       {!ouvert && (
         <button onClick={() => setOuvert(true)}

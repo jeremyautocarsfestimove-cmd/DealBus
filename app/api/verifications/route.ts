@@ -1,6 +1,7 @@
 import { createHmac } from "crypto";
 import { Resend } from "resend";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { envoyerPushAdmins } from "@/lib/push";
 import { emailHtml } from "@/lib/email";
 import { NOTIF_FROM, REPLY_TO } from "@/lib/expediteur";
 
@@ -39,6 +40,8 @@ export async function GET(req: Request) {
     client_confirmation: reponse,
     ...(reponse === "a_eu_lieu" && { statut: "litige" }),
   }).eq("id", missionId);
+
+  if (reponse === "a_eu_lieu") await envoyerPushAdmins({ titre: "Litige : trajet annulé mais réalisé", corps: "Un client confirme que le trajet a eu lieu malgré l'annulation.", lien: "/app/admin/litiges" });
 
   // ⚠ Contournement suspecté : alerte immédiate de l'administration
   if (reponse === "a_eu_lieu" && process.env.RESEND_API_KEY) {

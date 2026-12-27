@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { envoyerPushAdmins } from "@/lib/push";
 import { emailHtml } from "@/lib/email";
 import { NOTIF_FROM, REPLY_TO } from "@/lib/expediteur";
 
@@ -83,6 +84,7 @@ export async function POST(req: Request) {
       .insert({ conversation_id: convId, auteur: "user", contenu }).select("id").single();
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
     await admin.from("support_conversations").update({ updated_at: maintenant, statut: "ouverte" }).eq("id", convId);
+    await envoyerPushAdmins({ titre: `Support : ${profil?.nom ?? user.email ?? "nouveau message"}`, corps: contenu.slice(0, 140), lien: `/app/admin/messages/${convId}` }, user.id);
 
     // Email aux admins
     if (process.env.RESEND_API_KEY) {

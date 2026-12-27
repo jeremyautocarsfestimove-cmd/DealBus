@@ -1,0 +1,62 @@
+# Compilation de la coque DealBus par Codemagic.
+# dealbus-ios-test : version de test envoyée sur TestFlight. Elle charge la branche appli-dealbus
+# (https://dealbus-test.vercel.app/app), pas le site en production.
+# Jamais exécuté avant le 27/12/2026 : le premier passage peut demander des réglages.
+#
+# À faire une fois dans Codemagic :
+# 1. Clé API Apple : celle déjà enregistrée dans Codemagic sous le nom « Codemagic CI ».
+# 2. Certificat de distribution : celui déjà présent dans Codemagic (Code signing identities),
+#    avec le profil App Store de fr.dealbus.app à y récupérer (Fetch profiles).
+workflows:
+  dealbus-ios-test:
+    name: DealBus iOS, TestFlight (version de test)
+    working_directory: mobile
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    integrations:
+      app_store_connect: Codemagic CI
+    environment:
+      node: 24
+      xcode: latest
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: fr.dealbus.app
+      vars:
+        DEALBUS_URL: https://dealbus-test.vercel.app/app
+    scripts:
+      - name: Dépendances
+        script: npm install
+      - name: Projet iOS
+        script: |
+          npx cap add ios
+          npm run ressources
+          npx cap sync ios
+      - name: Notifications
+        script: |
+          # Branche Firebase Cloud Messaging si mobile/GoogleService-Info.plist est présent, sinon ne fait rien
+          python3 scripts/ios-notifications.py
+      - name: Réglages du projet
+        script: |
+          PLIST=ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :NSFaceIDUsageDescription string 'DealBus utilise Face ID pour protéger votre compte.'" "$PLIST" || true
+          # L'appli est claire : l'heure et la batterie restent en noir, même en mode sombre
+          /usr/libexec/PlistBuddy -c "Add :UIUserInterfaceStyle string Light" "$PLIST" || true
+          /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" "$PLIST" || true
+          sed -i '' "s/CURRENT_PROJECT_VERSION = [0-9]*;/CURRENT_PROJECT_VERSION = $PROJECT_BUILD_NUMBER;/" ios/App/App.xcodeproj/project.pbxproj
+          grep "CURRENT_PROJECT_VERSION" ios/App/App.xcodeproj/project.pbxproj
+      - name: Signature
+        script: xcode-project use-profiles
+      - name: Compilation
+        script: |
+          if [ -d ios/App/App.xcworkspace ]; then
+            xcode-project build-ipa --workspace ios/App/App.xcworkspace --scheme App
+          else
+            xcode-project build-ipa --project ios/App/App.xcodeproj --scheme App
+          fi
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: false

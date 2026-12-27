@@ -1,0 +1,26 @@
+{
+  "name": "dealbus-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Coque iOS et Android de DealBus (Capacitor). Elle affiche https://dealbus.fr en mode appli.",
+  "scripts": {
+    "ios": "cap add ios && cap sync ios",
+    "android": "cap add android && cap sync android",
+    "sync": "cap sync",
+    "ressources": "capacitor-assets generate --iconBackgroundColor '#FF8A00' --splashBackgroundColor '#EEF0F2' --splashBackgroundColorDark '#EEF0F2'"
+  },
+  "dependencies": {
+    "@capacitor-firebase/messaging": "^9.0.0",
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/ios": "^9.2.0",
+    "@capgo/capacitor-native-biometric": "^9.0.2",
+    "firebase": "^13.4.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.2.0",
+    "typescript": "^5.7.3"
+  }
+}

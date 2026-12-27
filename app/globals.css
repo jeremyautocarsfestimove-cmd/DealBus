@@ -111,3 +111,75 @@ select option { color: #12151B; background-color: #FFFFFF; }
 .nav-capsule .pro-tabs-liste a { display: flex; justify-content: space-between; border-radius: 16px; padding: 13px 16px; font-size: 16px; }
 .nav-capsule .pro-tabs-liste .pro-sous { display: grid; position: static; padding: 0 0 4px 14px; min-width: 0; }
 .nav-capsule .pro-tabs-liste .pro-sous a { box-shadow: none; background: transparent; border-radius: 14px; padding: 9px 16px; font-size: 15px; color: #4a5060; }
+
+/* ---------- Mode appli : barre de menu flottante du bas ---------- */
+/* Deux tailles, comme les applis mobiles récentes : normale à l'arrêt, petite quand on descend. */
+.app-nav { position: fixed; z-index: 95; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); width: min(calc(100% - 36px), 480px); display: flex; align-items: center; padding: 5px; border-radius: 999px; background: rgba(255, 255, 255, .74); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); border: 1px solid rgba(255, 255, 255, .6); box-shadow: 0 16px 40px -12px rgba(18, 21, 27, .5), inset 0 0 0 1px rgba(18, 21, 27, .05); transition: width .32s cubic-bezier(.3, .7, .2, 1), padding .32s; }
+.app-nav a { flex: 1; display: grid; place-items: center; padding: 11px 0; border-radius: 999px; color: #2A2F38; transition: padding .32s, background-color .2s; }
+.app-nav a[aria-current="page"] { background: #ECE8E1; color: #12151B; }
+.app-nav svg { width: 26px; height: 26px; stroke-width: 1.8; transition: width .32s, height .32s; }
+.app-nav a[aria-current="page"] svg { stroke-width: 2.5; }
+.app-nav-av { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: #F2B544; color: #12151B; font-size: 12px; font-weight: 800; transition: width .32s, height .32s; }
+.app-nav-petit { width: min(calc(100% - 100px), 400px); padding: 4px; }
+.app-nav-petit a { padding: 8px 0; }
+.app-nav-petit svg { width: 22px; height: 22px; }
+.app-nav-petit .app-nav-av { width: 24px; height: 24px; font-size: 10.5px; }
+/* ---------- Mode appli : habillage validé sur maquettes ----------
+   Fond gris clair uni, cartes blanches sans ombre, boutons orange, une seule police.
+   Le menu du site et le pied de page laissent la place au menu flottant (écrans principaux)
+   ou à une barre du haut avec « retour » (écrans secondaires). */
+.mode-app { --nav-h: 0px; }
+.mode-app body { background: #EEF0F2; padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px)); }
+.mode-app.app-sous body { padding-top: calc(53px + env(safe-area-inset-top, 0px)); padding-bottom: 0; }
+.mode-app.app-plein body { padding-top: 0; padding-bottom: 0; }
+.mode-app.app-sous:not(.app-plein) .appli { min-height: calc(100vh - 53px - env(safe-area-inset-top, 0px)); min-height: calc(100dvh - 53px - env(safe-area-inset-top, 0px)); }
+.mode-app.app-plein .aide-widget { display: none; }
+.mode-app .nav-capsule, .mode-app footer.sombre { display: none; }
+.mode-app .aide-widget { display: none; } /* pas d'aide flottante dans l'appli */
+.mode-app.app-sous .aide-widget { display: none; }
+
+/* Plein écran : le site garde ses marges de côté sur un téléphone tenu couché */
+html:not(.mode-app) body { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+html.mode-app { background: #EEF0F2; }
+/* Écrans principaux : un fond sous l'heure et la batterie, pour que le contenu qui défile ne s'y mélange pas */
+.mode-app:not(.app-sous) body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top, 0px); background: #EEF0F2; z-index: 93; }
+
+.app-barre { position: fixed; top: 0; left: 0; right: 0; z-index: 94; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; padding: calc(6px + env(safe-area-inset-top, 0px)) 10px 6px; background: #EEF0F2; border-bottom: 1px solid #E0E3E7; color: #111; text-align: center; font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+.app-barre { padding-left: max(10px, env(safe-area-inset-left, 0px)); padding-right: max(10px, env(safe-area-inset-right, 0px)); }
+.app-barre b { font-size: 15.5px; font-weight: 600; }
+.app-barre button { width: 40px; height: 40px; display: grid; place-items: center; color: #111; }
+.app-barre svg { width: 20px; height: 20px; }
+
+/* Menu flottant (maquette validée le 27/12/2026) : orange translucide pour le détacher du fond, icônes noires, onglet actif en pastille blanche */
+.app-nav { background: rgba(255, 138, 0, .86); border: 0; box-shadow: none; }
+.app-nav a { color: #0B0B0B; }
+.app-nav a[aria-current="page"] { background: #fff; color: #0B0B0B; }
+
+/* Pages du site ouvertes dans l'appli (formulaire de devis, connexion, fiche d'offre…) : mêmes codes */
+.mode-app main { max-width: 520px; margin-left: auto; margin-right: auto; padding: 20px 22px 28px !important; }
+.mode-app .appli main { max-width: none; padding: 20px 22px 24px !important; }
+.mode-app .pro { background: #EEF0F2; }
+.mode-app .pro main { max-width: 560px; padding: 16px 14px 28px !important; }
+.mode-app main .font-mono, .mode-app main .font-condensed { font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important; font-variant-numeric: tabular-nums; }
+.mode-app main .uppercase { text-transform: none !important; }
+.mode-app main [class*="tracking-"] { letter-spacing: normal !important; }
+.mode-app .h-display { font-family: var(--font-inter), -apple-system, sans-serif; font-weight: 800; letter-spacing: -.03em !important; line-height: 1.15; text-transform: none !important; }
+.mode-app main h1.h-display { font-size: 26px !important; }
+.mode-app main h2.h-display { font-size: 20px !important; }
+.mode-app .eyebrow { font-family: var(--font-inter), -apple-system, sans-serif; font-size: 12px; font-weight: 700; text-transform: none; letter-spacing: 0; border-radius: 999px; background: #E8750A; color: #fff; padding: 4px 9px; }
+.mode-app .card { background: #fff; border: 1px solid #E0E3E7; border-radius: 18px; padding: 16px; box-shadow: none; }
+.mode-app .btn { border-radius: 14px; font-size: 16px; font-weight: 700; padding: 15px 16px; box-shadow: none; }
+.mode-app .btn-primary { background: #E8750A; color: #fff; }
+.mode-app .btn-ghost { background: #fff; color: #111; border: 1.5px solid #111; }
+.mode-app .input { border-radius: 12px; border-color: #D8DCE1; background: #fff; font-size: 16px; }
+.mode-app .label { font-family: var(--font-inter), -apple-system, sans-serif; font-size: 12.5px; font-weight: 600; text-transform: none; letter-spacing: 0; }
+.mode-app .tag { font-family: var(--font-inter), -apple-system, sans-serif; text-transform: none; letter-spacing: 0; border-radius: 999px; font-size: 12px; padding: 4px 9px; }
+.app-nav-av { background: #0B0B0B; color: #fff; }
+
+/* Écran de verrouillage de l'appli (Face ID ou empreinte) */
+.app-verrou { position: fixed; inset: 0; z-index: 300; background: #EEF0F2; color: #111; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+.app-verrou svg { width: 72px; height: 72px; }
+.app-verrou b { font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
+.app-verrou p { font-size: 14px; color: #717171; }
+.app-verrou button { background: #E8750A; color: #fff; font-weight: 700; font-size: 16px; padding: 15px 28px; border-radius: 14px; }
+.app-verrou button.lien { background: none; color: #717171; font-weight: 600; font-size: 14px; text-decoration: underline; padding: 6px; }

@@ -1,0 +1,57 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import type { RetourVide } from "@/lib/types";
+import { FEATURES } from "@/lib/features";
+import { calculFrais, euros } from "@/lib/frais";
+import { ville } from "@/lib/pro";
+import { ReserverRetour } from "./reserver";
+import { Ic, Trajet, heure, jour } from "../ui";
+
+export const metadata = { title: "Prix réduits", robots: { index: false, follow: false } };
+export const dynamic = "force-dynamic";
+
+// Écran « Prix réduits » (maquette validée, écran 5) : les autocars qui rentrent à vide, et l'alerte.
+export default async function AppRetours() {
+  if (!FEATURES.retours) redirect("/app");
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  const aujourdhui = new Date().toISOString().slice(0, 10);
+
+  const [{ data: retours }, { data: resas }, { count: alertes }] = await Promise.all([
+    supabase.from("retours_vide").select("*").in("statut", ["publie", "demande_recue"]).gte("date_dispo", aujourdhui).order("date_dispo", { ascending: true }),
+    user ? supabase.from("reservations_retour").select("id, retour_id, statut").eq("client_id", user.id) : Promise.resolve({ data: [] as { id: string; retour_id: string; statut: string }[] }),
+    user ? supabase.from("alertes_retour").select("id", { count: "exact", head: true }).eq("client_id", user.id).eq("active", true).gte("date_fin", aujourdhui) : Promise.resolve({ count: 0 }),
+  ]);
+  const resa = new Map((resas ?? []).map((r) => [r.retour_id, r]));
+  const liste = (retours ?? []) as RetourVide[];
+  const prix = (p: number) => (FEATURES.fraisService ? euros(calculFrais(Number(p)).total) : euros(Number(p)));
+
+  return (
+    <>
+      <div className="titre-page"><h1>Prix réduits</h1><Link href="/app/alerte" className="plus" aria-label="Créer une alerte"><Ic n="cloche" /></Link></div>
+      <main className="corps">
+        <p className="intro">Un autocar rentre à vide : vous le réservez en entier, à prix fixe{FEATURES.fraisService ? ", frais de service inclus" : ""}.</p>
+
+        {liste.map((r) => {
+          const x = resa.get(r.id);
+          return (
+            <section key={r.id} className="bloc">
+              <div className="tete-t"><span className="g"><Trajet de={r.depart_adresse} vers={r.arrivee_adresse} /><span className="s">{jour(r.date_dispo)}</span></span><span className="px">{prix(r.prix_fixe)}</span></div>
+              <div className="inclus"><span className="v">Vérifié</span><span>{r.places} places</span>{r.heure_apres ? <span>Après {heure(r.heure_apres)}</span> : null}</div>
+              <ReserverRetour retourId={r.id} reservationId={x?.id ?? null} prixTransport={Number(r.prix_fixe)} titre={`${ville(r.depart_adresse)} → ${ville(r.arrivee_adresse)}`}
+                initial={(x?.statut as "en_attente" | "a_payer" | "validee" | "refusee" | undefined) ?? "idle"} />
+            </section>
+          );
+        })}
+        {!liste.length && <p className="s c">Aucun trajet publié pour le moment.</p>}
+
+        <Link href="/app/alerte" className="alerte">
+          <Ic n="cloche" />
+          <span><b>{alertes ? `${alertes} alerte${alertes > 1 ? "s" : ""} en cours` : "Pas le bon trajet ?"}</b><br />{alertes ? "Voir ou modifier mes alertes." : "Créez une alerte, vous êtes prévenu dès qu'un autocar correspond."}</span>
+          <Ic n="droite" />
+        </Link>
+      </main>
+    </>
+  );
+}

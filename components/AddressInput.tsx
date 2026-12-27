@@ -162,7 +162,7 @@ export function AddressInput({
   }
 
   return (
-    <div ref={wrapper} className="relative">
+    <div ref={wrapper} className="adr relative">
       <input
         className={inputClassName ?? "input"}
         placeholder={placeholder ?? "Adresse, ville ou lieu"}
@@ -171,26 +171,32 @@ export function AddressInput({
         onFocus={() => suggestions.length > 0 && setOpen(true)}
       />
       {open && (
-        <ul className="absolute z-50 left-0 top-full mt-1 min-w-full w-max max-w-[min(92vw,520px)] bg-asphalte-2 border border-ligne-strong rounded-sm overflow-hidden shadow-xl">
+        <ul className="adr-liste absolute z-50 left-0 top-full mt-1 min-w-full w-max max-w-[min(92vw,520px)] bg-asphalte-2 border border-ligne-strong rounded-sm overflow-hidden shadow-xl">
           {suggestions.map((s, i) => (
             <li key={i}>
               <button
                 type="button"
-                className="w-full text-left px-3.5 py-2.5 text-sm hover:bg-asphalte-3 flex items-baseline gap-2"
+                className="adr-item w-full text-left px-3.5 py-2.5 text-sm hover:bg-asphalte-3 flex items-baseline gap-2"
                 onClick={() => {
                   onChange(s.label);
                   onSelect?.(s);
                   setOpen(false);
                 }}
               >
-                <span className="text-blanc flex-1 whitespace-nowrap">{s.label}</span>
-                <span className="text-blanc-faint text-[11px] font-mono shrink-0">
+                {/* Repère affiché seulement dans l'appli (app.css) */}
+                <span className="adr-pin hidden" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 0113 0C18.5 15.4 12 21 12 21z" /><circle cx="12" cy="10.5" r="2.3" /></svg></span>
+                {/* Sur le site, une seule ligne ; dans l'appli, le nom puis le reste en dessous (app.css) */}
+                <span className="adr-nom text-blanc flex-1 whitespace-nowrap">
+                  <span className="adr-t">{s.label.split(", ")[0]}</span>
+                  {s.label.includes(", ") && <span className="adr-r"><span className="adr-v">, </span>{s.label.split(", ").slice(1).join(", ")}</span>}
+                </span>
+                <span className="adr-info text-blanc-faint text-[11px] font-mono shrink-0">
                   {s.genre === "lieu" ? "Lieu" : s.genre === "commune" ? "Commune" : s.country === "France" ? s.postcode : s.country}
                 </span>
               </button>
             </li>
           ))}
-          <li className="px-3.5 py-1.5 text-right font-mono text-[9.5px] text-blanc-faint border-t border-ligne">
+          <li className="adr-source px-3.5 py-1.5 text-right font-mono text-[9.5px] text-blanc-faint border-t border-ligne">
             Base Adresse Nationale · OpenStreetMap
           </li>
         </ul>

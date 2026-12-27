@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { envoyerPush, envoyerPushAdmins, eurosPush, trajetCourt } from "@/lib/push";
 import { Resend } from "resend";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -20,6 +21,7 @@ async function notifierTransporteur(
   trajet: string,
   prix: number
 ) {
+  await envoyerPush([transporteurId], { titre: "Votre offre est retenue", corps: `${trajet} : le client vous a choisi.`, lien: "/app/pro/offres" });
   if (!process.env.RESEND_API_KEY) return;
   try {
     const [{ data: tUser }, { data: clientProfile }] = await Promise.all([
@@ -98,6 +100,7 @@ export async function POST(req: Request) {
 
     await notifierTransporteur(admin, offre.transporteur_id, user.id,
       `${d.depart_adresse} → ${d.arrivee_adresse}`, prix);
+    await envoyerPushAdmins({ titre: "Réservation confirmée", corps: `${trajetCourt(d.depart_adresse, d.arrivee_adresse)} : ${eurosPush(prix)}, commission ${eurosPush(Math.round(prix * taux) / 100)}.`, lien: `/app/admin/demandes/${d.id}` });
     return NextResponse.json({ ok: true });
   }
 

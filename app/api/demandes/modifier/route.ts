@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { departementDepuisAdresse } from "@/lib/departement";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { envoyerPushAdmins, trajetCourt } from "@/lib/push";
 import { calcItineraire } from "@/lib/itineraire";
 import { envoyer, echap, url } from "@/lib/annulations";
 
@@ -40,6 +41,7 @@ export async function POST(req: Request) {
     await admin.from("demandes").update({
       annulation_motif: motif, annulation_demandee_at: new Date().toISOString(), annulation_decision: null, annulation_decidee_at: null,
     }).eq("id", d.id);
+    await envoyerPushAdmins({ titre: "Annulation demandée", corps: `Demande n° ${d.numero}, ${trajetCourt(d.depart_adresse, d.arrivee_adresse)} : « ${motif.slice(0, 100)} »`, lien: "/app/admin/litiges" });
     const { data: admins } = await admin.from("profiles").select("email").eq("role", "admin").not("email", "is", null);
     await envoyer((admins ?? []).map((a: { email: string }) => a.email).filter(Boolean),
       `⚠️ Demande d'annulation (client) — #${d.numero}`, "Demande d'annulation à traiter",

@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import { AideWidget } from "@/components/AideWidget";
-import type { Metadata } from "next";
+import { AppNav } from "@/components/AppNav";
+import { AppNatif } from "@/components/AppNatif";
+import type { Metadata, Viewport } from "next";
 import { Barlow_Condensed, IBM_Plex_Mono, Inter } from "next/font/google";
 import "./globals.css";
 
@@ -44,9 +46,13 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
+// Plein écran sur téléphone : la page passe sous l'heure et la barre d'accueil,
+// les écrans s'en écartent eux-mêmes avec env(safe-area-inset-*).
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" className={`${barlow.variable} ${plexMono.variable} ${inter.variable}`}>
+    <html lang="fr" suppressHydrationWarning className={`${barlow.variable} ${plexMono.variable} ${inter.variable}`}>
       <body>
         <script
           type="application/ld+json"
@@ -83,6 +89,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
         {children}
         <Suspense><AideWidget /></Suspense>
+        <AppNav />
+        <AppNatif />
       </body>
     </html>
   );
