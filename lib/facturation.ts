@@ -92,6 +92,8 @@ export async function missionsAFacturer(): Promise<MissionAFacturer[]> {
       erreur: m.facturation_erreur ?? null,
     } as MissionAFacturer))
     .concat(await missionsConfreres(admin))
+    // Commission nulle (comptes de démonstration) : rien à facturer
+    .filter((m) => m.commissionTtc > 0)
     .filter((m) => m.dateTransport && (m.avantDepart ? m.echeance <= today : m.dateTransport < today))
     .sort((a, b) => (a.echeance < b.echeance ? -1 : 1));
 }
