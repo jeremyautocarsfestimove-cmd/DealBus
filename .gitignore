@@ -5,3 +5,6 @@ node_modules
 *.tsbuildinfo
 next-env.d.ts
 .env*
+
+# Listes de prospects produites par scripts/campagne : jamais dans le dépôt
+prospects-*.csv
