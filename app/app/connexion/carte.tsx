@@ -13,7 +13,7 @@ export function CarteFrance({ couverts, sieges }: { couverts: Set<string>; siege
 
   return (
     <svg className="france" viewBox={VUE_FRANCE} role="img" aria-label={`Carte de France : ${couverts.size} départements couverts, ${pts.length} départements où un transporteur est installé`}>
-      {/* Les départements desservis s'allument et s'éteignent en orange clair, en vague du nord au sud */}
+      {/* Les départements desservis s'allument et s'éteignent en orange clair, tous ensemble */}
       <g>{DEPARTEMENTS.map(([id, , , d]) => <path key={id} className={couverts.has(id) ? "d on" : "d"} style={couverts.has(id) ? ({ "--j": rang.get(id) ?? 0 } as React.CSSProperties) : undefined} d={d} />)}</g>
       <g>
         {pts.map((p, k) => {

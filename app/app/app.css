@@ -814,10 +814,14 @@ html.app-ouvre:not(:has(.appli .ouv))::after{animation:ouv-relais .1s linear 8s 
 .appli .mission-p .t i{font-style:normal;color:var(--orange)}
 
 /* Écran 1 : les départements desservis respirent en orange clair */
-@keyframes o-dep{0%,100%{fill:#fff}45%,60%{fill:#FFDDB5}}
-.appli .accueil1 .france .d.on{animation:o-dep 4.2s ease-in-out infinite;animation-delay:calc(.6s + var(--j,0)*55ms)}
-.appli .anime .france .d.on{animation-delay:calc(4.2s + var(--j,0)*55ms)}
-@media (prefers-reduced-motion:reduce){.appli .accueil1 .france .d.on{animation:none;fill:#FFE9D0}}
+@keyframes o-dep{0%,100%{fill:#fff}50%{fill:#FFDDB5}}
+.appli .accueil1 .france .d.on{animation:o-dep 2.4s ease-in-out .6s infinite}
+.appli .anime .france .d.on{animation-delay:4.2s}
+/* Points orange : un léger halo qui s'élargit et s'efface */
+@keyframes o-halo{0%{transform:scale(.55);opacity:.38}70%,100%{transform:scale(1.7);opacity:0}}
+.appli .accueil1 .france .p .h{display:block;fill:#FF8A00;opacity:0;transform-box:fill-box;transform-origin:center;animation:o-halo 2.4s ease-out infinite;animation-delay:calc(.9s + var(--i)*120ms)}
+.appli .anime .france .p .h{animation-delay:calc(4.4s + var(--i)*120ms)}
+@media (prefers-reduced-motion:reduce){.appli .accueil1 .france .d.on{animation:none;fill:#FFE9D0}.appli .accueil1 .france .p .h{animation:none}}
 /* Animation d'ouverture : le bandeau gris de la barre d'état ne doit pas passer par-dessus l'orange */
 html.app-ouvre body::before,html.app-fond body::before,html:has(.appli .ouv) body::before{display:none!important}
 /* Les lettres tombent et rebondissent au-dessus du cadre du logo : ne pas les rogner */
