@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "747540276449",
+    "project_id": "dealbus-96d3f",
+    "storage_bucket": "dealbus-96d3f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:747540276449:android:ec5fc275c2c45c845dc3a0",
+        "android_client_info": {
+          "package_name": "fr.dealbus.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAx240WY1jUdurm3emMZmbiZi_bqcksJh8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

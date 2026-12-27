@@ -21,6 +21,11 @@ const config: CapacitorConfig = {
   // Plein écran : aucune marge ajoutée par la coque, les écrans gèrent l'encoche et la barre d'accueil.
   backgroundColor: "#EEF0F2",
   ios: { contentInset: "never" },
+  // Android : l'appli occupe tout l'écran (comme sur iPhone), heure et batterie en noir sur le fond clair.
+  // Réglage posé seulement pour le build Android, pour ne rien changer au build iOS déjà validé.
+  ...(process.env.DEALBUS_PLATEFORME === "android"
+    ? { plugins: { SystemBars: { insetsHandling: "native", initialViewportFitValueHint: "cover", style: "LIGHT" } } }
+    : {}),
 };
 
 export default config;

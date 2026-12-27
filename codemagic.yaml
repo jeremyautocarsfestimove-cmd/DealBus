@@ -1,7 +1,7 @@
 # Compilation de la coque DealBus par Codemagic.
 # dealbus-ios-test : version envoyée sur TestFlight puis à l'App Store. Elle charge le site en production
 # (https://dealbus.fr/app) depuis le 27/12/2026.
-# Jamais exécuté avant le 27/12/2026 : le premier passage peut demander des réglages.
+# dealbus-android : fichier .aab à déposer dans Google Play Console (compte WayPilot Enterprise). Jamais exécuté avant le 27/12/2026.
 #
 # À faire une fois dans Codemagic :
 # 1. Clé API Apple : celle déjà enregistrée dans Codemagic sous le nom « Codemagic CI ».
@@ -60,3 +60,43 @@ workflows:
       app_store_connect:
         auth: integration
         submit_to_testflight: false
+
+  # À faire une fois dans Codemagic pour Android :
+  # 1. Code signing identities > Android keystores : déposer le keystore sous le nom de référence « dealbus_android ».
+  #    Ce keystore est la clé d'envoi vers Google Play : le garder, avec ses mots de passe, hors du dépôt.
+  # 2. Poser mobile/google-services.json (Firebase, appli Android fr.dealbus.app) dans le dépôt pour les notifications.
+  dealbus-android:
+    name: DealBus Android, Google Play
+    working_directory: mobile
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    environment:
+      node: 24
+      java: 21
+      android_signing:
+        - dealbus_android
+      vars:
+        DEALBUS_URL: https://dealbus.fr/app
+        DEALBUS_PLATEFORME: android
+    scripts:
+      - name: Dépendances
+        script: npm install
+      - name: Projet Android
+        script: |
+          npx cap add android
+          npm run ressources
+          npx cap sync android
+      - name: Réglages du projet
+        script: python3 scripts/android-reglages.py
+      - name: Compilation
+        script: |
+          cd android
+          chmod +x gradlew
+          ./gradlew bundleRelease \
+            -Pandroid.injected.signing.store.file="$CM_KEYSTORE_PATH" \
+            -Pandroid.injected.signing.store.password="$CM_KEYSTORE_PASSWORD" \
+            -Pandroid.injected.signing.key.alias="$CM_KEY_ALIAS" \
+            -Pandroid.injected.signing.key.password="$CM_KEY_PASSWORD"
+    artifacts:
+      - mobile/android/app/build/outputs/bundle/release/*.aab
+      - android/app/build/outputs/bundle/release/*.aab
