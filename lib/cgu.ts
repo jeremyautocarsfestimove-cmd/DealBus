@@ -5,4 +5,4 @@ export const CGU_DATE = "27 décembre 2026";
 
 // Texte d'engagement enregistré avec chaque offre (preuve mission par mission)
 export const ENGAGEMENT_OFFRE = (taux: number, commission: number) =>
-  `En envoyant cette offre, j'accepte de régler à DealBus, si le client me choisit, une commission de ${taux} % du prix TTC de la mission, soit ${commission.toLocaleString("fr-FR")} € TTC, prélevée 30 jours avant le départ (ou à la réservation si le départ est plus proche) et acquise à cette date, conformément aux articles 12 et 14 des CGU (version ${CGU_VERSION}).`;
+  `En envoyant cette offre, j'accepte de régler à DealBus, si le client me choisit, une commission de ${taux} % du prix TTC de la mission, soit ${commission.toLocaleString("fr-FR")} € TTC, facturée 30 jours avant le départ (ou dès la réservation si le départ est plus proche) et acquise à cette date, conformément aux articles 12 et 14 des CGU (version ${CGU_VERSION}).`;

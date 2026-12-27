@@ -237,7 +237,7 @@ export function ContenuCgu() {
           </p>
         </Article>
 
-        <Article n={12} titre="Commission et prélèvement">
+        <Article n={12} titre="Commission et facturation">
           <p>
             L&apos;usage de la Plateforme est gratuit pour les Clients, qui ne règlent aucune somme
             à DealBus. Les Transporteurs sont redevables d&apos;une commission uniquement lorsqu&apos;une
@@ -256,34 +256,31 @@ export function ContenuCgu() {
             taux de 20 % étant récupérable par le Transporteur assujetti.
           </p>
           <p>
-            La commission est réglée par prélèvement SEPA. Avant d&apos;envoyer sa première Offre ou
-            de publier son premier Retour à vide, le Transporteur signe sur la Plateforme un
-            mandat de prélèvement au profit de DealBus et le maintient en vigueur tant qu&apos;une
-            Offre, un Retour à vide ou une Mission est en cours.
+            La commission est facturée trente (30) jours avant la date de départ. Lorsque la
+            Sélection intervient moins de trente jours avant le départ, elle est facturée dès
+            la Sélection. La facture est émise et adressée au Transporteur sous forme
+            électronique ; elle est payable à réception et au plus tard quinze (15) jours après
+            son émission.
           </p>
           <p>
-            La commission est prélevée trente (30) jours avant la date de départ. Lorsque la
-            Sélection intervient moins de trente jours avant le départ, elle est prélevée dès
-            la Sélection. DealBus informe le Transporteur du montant et de la date de chaque
-            prélèvement au moins deux (2) jours ouvrés à l&apos;avance, délai que le Transporteur
-            accepte expressément. La facture de commission est émise sous forme électronique à
-            la date du prélèvement.
+            Tant que la date de facturation n&apos;est pas atteinte, l&apos;annulation de la
+            Mission ne donne lieu à aucune commission. À compter de cette date, la commission
+            est définitivement acquise à DealBus : elle reste due en totalité, que le transport
+            soit ensuite réalisé ou non, et quelle que soit la partie à l&apos;origine de
+            l&apos;annulation. Elle ne donne lieu à aucun remboursement ni avoir.
           </p>
           <p>
-            Tant que cette date n&apos;est pas atteinte, l&apos;annulation de la Mission ne donne lieu à
-            aucune commission. À compter de cette date, la commission est définitivement
-            acquise à DealBus : elle reste due en totalité, que le transport soit ensuite
-            réalisé ou non, et quelle que soit la partie à l&apos;origine de l&apos;annulation. Elle ne
-            donne lieu à aucun remboursement ni avoir.
+            L&apos;envoi d&apos;une Offre vaut acceptation expresse, par le Transporteur, de la
+            commission qui en résulterait et de sa facturation aux conditions du présent
+            article ; cette acceptation est enregistrée avec l&apos;Offre. Le défaut de paiement
+            des commissions dues entraîne, après relance restée sans effet, la suspension de
+            l&apos;accès aux Demandes puis la clôture du compte, sans préjudice du recouvrement
+            des sommes dues.
           </p>
           <p>
-            L&apos;envoi d&apos;une Offre vaut acceptation expresse, par le Transporteur, de la commission
-            qui en résulterait et de son prélèvement aux conditions du présent article ; cette
-            acceptation est enregistrée avec l&apos;Offre. Un prélèvement rejeté, ou contesté auprès
-            de la banque alors que la commission est due, laisse celle-ci exigible ; il est
-            présenté à nouveau après information du Transporteur. Le défaut de paiement entraîne,
-            après relance restée sans effet, la suspension de l&apos;accès aux Demandes puis la
-            clôture du compte, sans préjudice du recouvrement des sommes dues.
+            Les Offres envoyées avant l&apos;entrée en vigueur de la présente version restent
+            soumises aux conditions de commission de la version qu&apos;elles mentionnent
+            (version 1.1 : facturation le lendemain de la fin du transport).
           </p>
         </Article>
 
@@ -309,7 +306,7 @@ export function ContenuCgu() {
           <p>
             Lorsque le Transporteur annule la Mission, il restitue au Client l&apos;intégralité des
             sommes versées. DealBus peut alors relancer la Demande auprès des autres
-            Transporteurs. La commission déjà prélevée reste acquise à DealBus dans les
+            Transporteurs. La commission déjà facturée reste acquise à DealBus dans les
             conditions de l&apos;article 12.
           </p>
           <p>
@@ -372,8 +369,7 @@ export function ContenuCgu() {
             — honorer chaque Offre, prix d&apos;enchère et Retour à vide publiés, au prix et aux
             conditions annoncés ;<br />
             — ne pas sous-traiter une Mission sans l&apos;accord exprès du Client ;<br />
-            — maintenir un mandat de prélèvement SEPA valide et un compte approvisionné aux
-            dates de prélèvement des commissions ;<br />
+            — régler les commissions dues à réception de facture ;<br />
             — indiquer dans chaque Offre l&apos;acompte demandé au Client et restituer les sommes
             dues en cas d&apos;annulation, dans les conditions de l&apos;article 13.
           </p>

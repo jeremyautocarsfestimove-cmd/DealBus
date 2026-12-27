@@ -1,6 +1,9 @@
 // Facturation des commissions — pourcentages DealBus inchangés :
-// • la commission est due quand l'offre est acceptée ET que le transport est effectué ;
-// • une facture par mission, émise le lendemain de la fin du transport (automatique, cron quotidien) ;
+// • offres envoyées sous CGU 1.2 et suivantes : la commission est facturée 30 jours avant le départ
+//   (ou dès la réservation si le départ est plus proche) et acquise à cette date ;
+// • offres antérieures (CGU 1.1) : la commission est due une fois le transport effectué,
+//   facture émise le lendemain de la fin du transport ;
+// • une facture par mission, émise automatiquement (cron quotidien) ;
 // • la commission est un montant TTC (taux × prix TTC de la mission), TVA 20 % récupérable.
 // SERVEUR UNIQUEMENT.
 
@@ -18,7 +21,34 @@ export type MissionAFacturer = {
   taux: number;
   commissionTtc: number;
   erreur: string | null;     // dernière erreur d'émission
+  avantDepart: boolean;      // règle CGU 1.2 : facturée 30 jours avant le départ, et non après le transport
+  echeance: string;          // date à partir de laquelle la facture est due (YYYY-MM-DD)
 };
+
+// Les offres envoyées sous cette version des CGU, ou une suivante, sont facturées 30 jours avant le départ.
+const VERSION_AVANT_DEPART = 1.2;
+const JOURS_AVANT_DEPART = 30;
+// Retours à vide : pas d'offre, donc pas de version enregistrée. La règle vaut pour les réservations faites à partir de cette date.
+const RETOURS_AVANT_DEPART_DEPUIS = "2026-12-28";
+const moinsJours = (date: string, n: number) => new Date(new Date(`${date}T12:00:00Z`).getTime() - n * 86400000).toISOString().slice(0, 10);
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+// Indique, mission par mission, si la règle « 30 jours avant le départ » s'applique (version des CGU de l'offre retenue).
+async function reglesDesMissions(admin: ReturnType<typeof createAdminClient>, missions: any[]): Promise<Map<string, boolean>> {
+  const demandes = [...new Set(missions.map((m) => m.demande_id).filter(Boolean))];
+  const { data: offres } = demandes.length
+    ? await admin.from("offres").select("demande_id, transporteur_id, engagement_cgu_version").in("demande_id", demandes)
+    : { data: [] as any[] };
+  const version = new Map<string, number>();
+  for (const o of (offres ?? []) as any[]) version.set(`${o.demande_id}:${o.transporteur_id}`, parseFloat(o.engagement_cgu_version ?? "") || 0);
+  const regles = new Map<string, boolean>();
+  for (const m of missions) {
+    regles.set(m.id, m.demande_id
+      ? (version.get(`${m.demande_id}:${m.transporteur_id}`) ?? 0) >= VERSION_AVANT_DEPART
+      : String(m.created_at ?? "").slice(0, 10) >= RETOURS_AVANT_DEPART_DEPUIS);
+  }
+  return regles;
+}
 
 export const TVA = 0.2;
 export const arrondi2 = (n: number) => Math.round(n * 100) / 100;
@@ -26,24 +56,35 @@ export const ht = (ttc: number) => arrondi2(ttc / (1 + TVA));
 
 const aujourdhui = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" }); // YYYY-MM-DD, heure de Paris
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-// Missions dont le transport est terminé (au plus tard hier) et pas encore facturées
+// Missions à facturer aujourd'hui et pas encore facturées :
+// règle 1.2, départ dans 30 jours ou moins ; règle 1.1, transport terminé (au plus tard hier).
 export async function missionsAFacturer(): Promise<MissionAFacturer[]> {
   const admin = createAdminClient();
   const { data } = await admin.from("missions")
-    .select("id, transporteur_id, prix_final, commission_taux, commission_montant, statut, facture_id, facturation_erreur, demande:demandes(numero, depart_adresse, arrivee_adresse, date_aller, date_retour), retour:retours_vide(depart_adresse, arrivee_adresse, date_dispo), transporteur:transporteurs(raison_sociale)")
+    .select("id, demande_id, transporteur_id, created_at, prix_final, commission_taux, commission_montant, statut, facture_id, facturation_erreur, annulation_demandee_at, annulation_decision, demande:demandes(numero, depart_adresse, arrivee_adresse, date_aller, date_retour), retour:retours_vide(depart_adresse, arrivee_adresse, date_dispo), transporteur:transporteurs(raison_sociale)")
     .is("facture_id", null)
     .in("statut", ["a_venir", "terminee_declaree"]);
 
   const today = aujourdhui();
+  const regles = await reglesDesMissions(admin, (data ?? []) as any[]);
   return ((data ?? []) as any[])
+    .map((m) => {
+      const avantDepart = regles.get(m.id) ?? false;
+      const depart = m.demande ? m.demande.date_aller : m.retour?.date_dispo;
+      const fin = m.demande ? (m.demande.date_retour || m.demande.date_aller) : m.retour?.date_dispo;
+      return { ...m, avantDepart, fin, echeance: avantDepart && depart ? moinsJours(String(depart).slice(0, 10), JOURS_AVANT_DEPART) : fin };
+    })
+    // Règle 1.2 : annulation demandée et pas encore tranchée, on attend la décision (la date retenue est celle de la demande)
+    .filter((m) => !(m.avantDepart && m.annulation_demandee_at && !m.annulation_decision))
     .map((m) => ({
       id: m.id,
       transporteurId: m.transporteur_id,
       transporteur: m.transporteur?.raison_sociale ?? "Transporteur",
       numero: m.demande?.numero ?? null,
       trajet: `${m.demande?.depart_adresse ?? m.retour?.depart_adresse ?? "?"} → ${m.demande?.arrivee_adresse ?? m.retour?.arrivee_adresse ?? "?"}`,
-      dateTransport: m.demande ? (m.demande.date_retour || m.demande.date_aller) : m.retour?.date_dispo,
+      dateTransport: m.fin,
+      avantDepart: m.avantDepart,
+      echeance: m.echeance,
       prixTtc: Number(m.prix_final),
       taux: Number(m.commission_taux),
       commissionTtc: Number(m.commission_montant),
@@ -51,22 +92,29 @@ export async function missionsAFacturer(): Promise<MissionAFacturer[]> {
     } as MissionAFacturer))
     // Mission dont les frais ont été payés par le client : commission nulle, rien à facturer au transporteur
     .filter((m) => m.commissionTtc > 0)
-    .filter((m) => m.dateTransport && m.dateTransport < today)
-    .sort((a, b) => (a.dateTransport < b.dateTransport ? -1 : 1));
+    .filter((m) => m.dateTransport && (m.avantDepart ? m.echeance <= today : m.dateTransport < today))
+    .sort((a, b) => (a.echeance < b.echeance ? -1 : 1));
 }
 
-// Prochaines factures : transport en cours ou à venir (pour information)
-export async function prochainesFactures(jours = 14): Promise<{ id: string; transporteur: string; numero: number | null; dateTransport: string; commissionTtc: number }[]> {
+// Prochaines factures : celles qui partiront dans les jours qui viennent (pour information).
+// « dateTransport » est la fin du transport, « echeance » le jour où la facture sera due.
+export async function prochainesFactures(jours = 14): Promise<{ id: string; transporteur: string; numero: number | null; dateTransport: string; echeance: string; avantDepart: boolean; commissionTtc: number }[]> {
   const admin = createAdminClient();
   const { data } = await admin.from("missions")
-    .select("id, commission_montant, demande:demandes(numero, date_aller, date_retour), transporteur:transporteurs(raison_sociale)")
+    .select("id, demande_id, transporteur_id, created_at, commission_montant, demande:demandes(numero, date_aller, date_retour), retour:retours_vide(date_dispo), transporteur:transporteurs(raison_sociale)")
     .is("facture_id", null).gt("commission_montant", 0).in("statut", ["a_venir", "terminee_declaree"]);
   const today = aujourdhui();
   const limite = new Date(Date.now() + jours * 86400000).toISOString().slice(0, 10);
+  const regles = await reglesDesMissions(admin, (data ?? []) as any[]);
   return ((data ?? []) as any[])
-    .map((m) => ({ id: m.id, transporteur: m.transporteur?.raison_sociale ?? "", numero: m.demande?.numero ?? null, dateTransport: m.demande ? (m.demande.date_retour || m.demande.date_aller) : "", commissionTtc: Number(m.commission_montant) }))
-    .filter((m) => m.dateTransport >= today && m.dateTransport <= limite)
-    .sort((a, b) => (a.dateTransport < b.dateTransport ? -1 : 1));
+    .map((m) => {
+      const avantDepart = regles.get(m.id) ?? false;
+      const depart = m.demande ? m.demande.date_aller : m.retour?.date_dispo;
+      const fin = m.demande ? (m.demande.date_retour || m.demande.date_aller) : (m.retour?.date_dispo ?? "");
+      return { id: m.id, transporteur: m.transporteur?.raison_sociale ?? "", numero: m.demande?.numero ?? null, dateTransport: fin, avantDepart, echeance: avantDepart && depart ? moinsJours(String(depart).slice(0, 10), JOURS_AVANT_DEPART) : fin, commissionTtc: Number(m.commission_montant) };
+    })
+    .filter((m) => m.echeance && (m.avantDepart ? m.echeance > today : m.echeance >= today) && m.echeance <= limite)
+    .sort((a, b) => (a.echeance < b.echeance ? -1 : 1));
 }
 
 // Émet la facture d'une mission dans Qonto et l'envoie au transporteur.
@@ -94,7 +142,7 @@ export async function emettreFacture(m: MissionAFacturer): Promise<{ numero: str
       intitule: m.numero ? `mission #${m.numero} du ${dateFr}` : `retour à vide du ${dateFr}`,
       lignes: [{
         title: m.numero ? `Commission mission #${m.numero}` : "Commission retour à vide",
-        description: `${m.trajet}\nTransport réalisé le ${dateFr}\nPrix de la mission ${m.prixTtc.toLocaleString("fr-FR")} € TTC, commission ${m.taux} % = ${m.commissionTtc.toLocaleString("fr-FR")} € TTC`,
+        description: `${m.trajet}\nTransport ${m.avantDepart ? "prévu" : "réalisé"} le ${dateFr}\nPrix de la mission ${m.prixTtc.toLocaleString("fr-FR")} € TTC, commission ${m.taux} % = ${m.commissionTtc.toLocaleString("fr-FR")} € TTC`,
         ht: montantHt,
       }],
     });
@@ -107,7 +155,9 @@ export async function emettreFacture(m: MissionAFacturer): Promise<{ numero: str
     await admin.from("missions").update({ facture_id: f.id, facturation: "facturee", facturation_erreur: null }).eq("id", m.id);
 
     await envoyerFacture(fq.id, email, `Facture de commission DealBus${fq.number ? ` ${fq.number}` : ""}`,
-      `Bonjour,\n\nVotre transport du ${dateFr}${m.numero ? ` (mission #${m.numero})` : ""} est terminé : veuillez trouver ci-jointe la facture de commission DealBus correspondante.\n\nElle est payable à réception. Merci pour votre confiance.\n\nL'équipe DealBus\ncontact@dealbus.fr`);
+      m.avantDepart
+        ? `Bonjour,\n\nVotre transport du ${dateFr}${m.numero ? ` (mission #${m.numero})` : ""} a lieu dans 30 jours ou moins : veuillez trouver ci-jointe la facture de commission DealBus correspondante, émise à cette échéance comme le prévoient les CGU (article 12).\n\nElle est payable à réception, au plus tard sous 15 jours. Merci pour votre confiance.\n\nL'équipe DealBus\ncontact@dealbus.fr`
+        : `Bonjour,\n\nVotre transport du ${dateFr}${m.numero ? ` (mission #${m.numero})` : ""} est terminé : veuillez trouver ci-jointe la facture de commission DealBus correspondante.\n\nElle est payable à réception. Merci pour votre confiance.\n\nL'équipe DealBus\ncontact@dealbus.fr`);
     await admin.from("factures").update({ envoyee_le: new Date().toISOString() }).eq("id", f.id);
     return { numero: fq.number };
   } catch (e) {

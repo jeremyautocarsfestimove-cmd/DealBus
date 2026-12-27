@@ -31,7 +31,7 @@ export function AccepterCgu({ premiereFois, raisonSociale }: { premiereFois: boo
           <p className="font-semibold">Ce qui vous engage, en résumé</p>
           <ul className="list-disc pl-5 space-y-1 text-[#3A3936]">
             <li><strong>Commission uniquement en cas de succès :</strong> 9 % du prix TTC jusqu&apos;à 2 000 €, 7 % de 2 001 à 5 000 €, 5 % au-delà. Rien n&apos;est dû si le client ne vous choisit pas.</li>
-            <li><strong>Prélevée 30 jours avant le départ :</strong> par prélèvement SEPA, ou à la réservation si le départ est plus proche. Avant cette date, une annulation ne vous coûte rien. Après, la commission reste due en totalité. La TVA de 20 % est récupérable.</li>
+            <li><strong>Facturée 30 jours avant le départ,</strong> ou dès la réservation si le départ est plus proche, payable à réception. Avant cette date, une annulation ne vous coûte rien. Après, la commission reste due en totalité. La TVA de 20 % est récupérable.</li>
             <li><strong>Acompte :</strong> vous indiquez sur chaque offre l&apos;acompte demandé au client (aucun, 30 % ou 50 %). S&apos;il annule plus de 30 jours avant le départ, vous le lui rendez.</li>
             <li><strong>Contre-offre :</strong> le client peut proposer un prix une fois par offre, jamais plus de 10 % sous le vôtre. Vous fixez votre limite dans vos réglages.</li>
             <li><strong>Le client vous règle en direct</strong> le prix du transport ; DealBus ne facture que sa commission.</li>
