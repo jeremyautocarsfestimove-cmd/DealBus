@@ -12,7 +12,8 @@ import { createClient } from "@/lib/supabase/client";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const cap = () => (typeof window === "undefined" ? null : (window as any).Capacitor);
 const natif = () => !!cap()?.isNativePlatform?.();
-const verrouActif = () => { try { return localStorage.getItem("dealbus_verrou") === "1"; } catch { return false; } };
+// Le réglage de verrouillage a été retiré du menu (doublon avec la connexion par Face ID) : on efface le choix resté sur les téléphones
+const verrouActif = () => { try { localStorage.removeItem("dealbus_verrou"); } catch { /* stockage indisponible */ } return false; };
 
 export function AppNatif() {
   const chemin = usePathname();

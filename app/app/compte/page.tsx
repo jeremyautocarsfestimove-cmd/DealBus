@@ -6,7 +6,6 @@ import { abonnementBourse } from "@/lib/abonnement";
 import { initiales } from "@/lib/pro";
 import { ORGANISMES } from "@/lib/assistant-demande";
 import { Deconnexion } from "./deconnexion";
-import { VerrouBiometrique } from "./verrou";
 import { Notifs } from "../notifs";
 import { Rang } from "../ui";
 
@@ -91,7 +90,6 @@ export default async function AppCompte() {
           </nav>
         ))}
         <Notifs />
-        <VerrouBiometrique />
         <Deconnexion />
         <Link href="/app/compte/supprimer" className="petit">Supprimer mon compte</Link>
       </main>
