@@ -31,6 +31,10 @@ workflows:
           npx cap add ios
           npm run ressources
           npx cap sync ios
+      - name: Notifications
+        script: |
+          # Branche Firebase Cloud Messaging si mobile/GoogleService-Info.plist est présent, sinon ne fait rien
+          python3 scripts/ios-notifications.py
       - name: Réglages du projet
         script: |
           PLIST=ios/App/App/Info.plist
