@@ -53,7 +53,7 @@ export default async function AppAdmin() {
         <div className="groupe">
           <Ligne href="/app/admin/transporteurs" titre="Transporteurs à valider" valeur={aValider} alerte={aValider > 0} />
           <Ligne href="/app/admin/litiges" titre="Litiges et annulations" valeur={litiges} alerte={litiges > 0} />
-          <Ligne href="/admin/support" titre="Messages au support" valeur={support ?? 0} alerte={(support ?? 0) > 0} />
+          <Ligne href="/app/admin/messages" titre="Messages au support" valeur={support ?? 0} alerte={(support ?? 0) > 0} />
           <Ligne href="/app/admin/demandes" titre="Demandes sans offre depuis 48 h" valeur={sansOffre} alerte={sansOffre > 0} />
         </div>
         <h2>Cette semaine</h2>

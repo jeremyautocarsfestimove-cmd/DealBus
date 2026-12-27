@@ -14,7 +14,7 @@ import { FEATURES } from "@/lib/features";
 export const CLE_MODE_APP = "dealbus_app";
 const CLE_NAV = "dealbus_nav"; // cache tenu par components/Nav.tsx : { n: nom, r: rôle }
 
-type Onglet = { href: string; label: string; icone: "maison" | "liste" | "prix" | "envoi" | "retour" | "missions" | "confreres" | "compte" | "bus" | "alerte" | "plus"; exact?: boolean };
+type Onglet = { href: string; label: string; icone: "maison" | "liste" | "prix" | "envoi" | "retour" | "missions" | "confreres" | "compte" | "bus" | "alerte" | "plus"; exact?: boolean; aussi?: string };
 
 const CLIENT: Onglet[] = [
   { href: "/app", label: "Accueil", icone: "maison", exact: true },
@@ -34,8 +34,8 @@ const PRO: Onglet[] = [
 // Administration : seulement sur les écrans /app/admin, l'administration du site reste telle quelle
 const ADMIN: Onglet[] = [
   { href: "/app/admin", label: "Tableau de bord", icone: "maison", exact: true },
-  { href: "/app/admin/transporteurs", label: "Transporteurs", icone: "bus" },
-  { href: "/app/admin/demandes", label: "Demandes", icone: "liste" },
+  { href: "/app/admin/transporteurs", label: "Comptes", icone: "bus", aussi: "/app/admin/clients" },
+  { href: "/app/admin/demandes", label: "Demandes", icone: "liste", aussi: "/app/admin/missions" },
   { href: "/app/admin/litiges", label: "Litiges", icone: "alerte" },
   { href: "/app/admin/plus", label: "Plus", icone: "plus" },
 ];
@@ -69,7 +69,7 @@ const ECRANS: Record<string, string> = {
 const PLEIN = ["/app/connexion", "/app/devis", "/app/pro/inscription"];
 // Titre affiché à droite de la barre du haut
 const TITRES: [string, string][] = [
-  ["/app/admin/transporteurs/", "Dossier transporteur"], ["/app/admin/demandes/", "Demande"], ["/app/admin/litiges/", "Annulation demandée"], ["/app/admin/facturation", "Facturation"],
+  ["/app/admin/transporteurs/", "Dossier transporteur"], ["/app/admin/clients/", "Fiche client"], ["/app/admin/messages/", "Conversation"], ["/app/admin/retours", "Retours à vide"], ["/app/admin/avis", "Avis"], ["/app/admin/prospection", "Prospection"], ["/app/admin/demandes/", "Demande"], ["/app/admin/litiges/", "Annulation demandée"], ["/app/admin/facturation", "Facturation"],
   ["/app/demandes/", "Ma demande"], ["/app/pro/offre/", "Votre offre"], ["/app/pro/missions/", "Mission"], ["/app/pro/missions", "Missions"], ["/app/pro/entreprise", "Mon entreprise"],
   ["/app/pro/entreprise/zones", "Mes zones"], ["/app/pro/entreprise/vehicules", "Mes véhicules"], ["/app/pro/entreprise/depot", "Dépôt et tarifs"], ["/app/pro/entreprise/cgv", "Mes CGV"], ["/app/pro/entreprise/suppression", "Mon compte"],
   ["/app/cgu", "CGU"], ["/app/transporteurs", "Transporteurs"], ["/app/pro/factures", "Factures"], ["/app/pro/avis", "Avis clients"], ["/app/compte/informations", "Mes informations"],
@@ -128,7 +128,7 @@ export function AppNav() {
   const visible = actif && !chemin.startsWith("/admin") && (compte.role !== "admin" || adminApp);
   const proMode = compte.role === "transporteur";
   // Écran principal (un onglet du menu) ou écran secondaire (barre du haut avec « retour », pas de menu)
-  const principal = (adminApp ? ADMIN : proMode ? PRO : CLIENT).some((o) => o.href === chemin);
+  const principal = (adminApp ? ADMIN : proMode ? PRO : CLIENT).some((o) => o.href === chemin || o.aussi === chemin);
   const plein = PLEIN.includes(chemin);
   useLayoutEffect(() => {
     const h = document.documentElement;
@@ -158,7 +158,7 @@ export function AppNav() {
 
   const pro = compte.role === "transporteur" || chemin === "/pro" || chemin.startsWith("/pro/") || chemin.startsWith("/app/pro");
   const onglets = adminApp ? ADMIN : pro && compte.role === "transporteur" ? PRO : CLIENT;
-  const courant = (o: Onglet) => (o.exact ? chemin === o.href : chemin === o.href || chemin.startsWith(o.href + "/"));
+  const courant = (o: Onglet) => (o.exact ? chemin === o.href : chemin === o.href || chemin.startsWith(o.href + "/") || (!!o.aussi && (chemin === o.aussi || chemin.startsWith(o.aussi + "/"))));
   const initiale = (compte.nom ?? "").trim().charAt(0).toUpperCase();
 
   const titre = chemin.endsWith("/messages") ? "Messages" : chemin.endsWith("/annuler") ? "Annulation" : chemin.endsWith("/gerer") ? "Ma demande" : chemin.endsWith("/detail") ? "La demande" : TITRES.find(([c]) => chemin.startsWith(c))?.[1] ?? "";

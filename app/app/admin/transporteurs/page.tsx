@@ -2,6 +2,7 @@ import Link from "next/link";
 import { initiales } from "@/lib/pro";
 import { Ic, Vide } from "../../ui";
 import { exigerAdmin, ilYA } from "../garde";
+import { Bascule } from "../commun";
 
 export const metadata = { title: "Transporteurs", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -19,8 +20,9 @@ export default async function AppAdminTransporteurs({ searchParams }: { searchPa
 
   return (
     <>
-      <div className="titre-page"><h1>Transporteurs</h1></div>
+      <div className="titre-page"><h1>Comptes</h1></div>
       <main className="corps">
+        <Bascule choix={[["/app/admin/transporteurs", "Transporteurs"], ["/app/admin/clients", "Clients"]]} actif="/app/admin/transporteurs" />
         <div className="onglets">
           <Link href="/app/admin/transporteurs" className={vue === "attente" ? "on" : ""}>À valider · {attente.length}</Link>
           <Link href="/app/admin/transporteurs?vue=valides" className={vue === "valides" ? "on" : ""}>Validés · {valides.length}</Link>

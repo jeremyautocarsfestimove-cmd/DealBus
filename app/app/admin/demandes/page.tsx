@@ -3,6 +3,7 @@ import { ORGANISMES } from "@/lib/assistant-demande";
 import { Trajet, Vide, jour, pluriel } from "../../ui";
 import { exigerAdmin } from "../garde";
 import { Action } from "../actions";
+import { Bascule } from "../commun";
 
 export const metadata = { title: "Demandes", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -31,6 +32,7 @@ export default async function AppAdminDemandes({ searchParams }: { searchParams:
     <>
       <div className="titre-page"><h1>Demandes</h1></div>
       <main className="corps">
+        <Bascule choix={[["/app/admin/demandes", "Demandes"], ["/app/admin/missions", "Missions"]]} actif="/app/admin/demandes" />
         <div className="onglets">
           <Link href="/app/admin/demandes" className={vue === "ouvertes" ? "on" : ""}>Ouvertes · {ouvertes.length}</Link>
           <Link href="/app/admin/demandes?vue=reservees" className={vue === "reservees" ? "on" : ""}>Réservées · {reservees.length}</Link>
