@@ -20,7 +20,9 @@ export default async function AppAdminMissions({ searchParams }: { searchParams:
     .order("created_at", { ascending: false }).limit(200);
   const M = (data ?? []) as any[];
   const souci = (m: any) => m.statut === "annulee" || m.statut === "litige";
-  const avenir = M.filter((m) => m.statut === "a_venir"), terminees = M.filter((m) => !souci(m) && m.statut !== "a_venir"), soucis = M.filter(souci);
+  // À venir : de la date de départ la plus proche à la plus éloignée (sans date, à la fin)
+  const dateDe = (m: any) => String(m.demande?.date_aller ?? m.retour?.date_dispo ?? "9999");
+  const avenir = M.filter((m) => m.statut === "a_venir").sort((a, b) => dateDe(a).localeCompare(dateDe(b))), terminees = M.filter((m) => !souci(m) && m.statut !== "a_venir"), soucis = M.filter(souci);
   const liste = vue === "terminees" ? terminees : vue === "soucis" ? soucis : avenir;
   // Une mission annulée ne compte pas dans les commissions
   const somme = (f: string) => M.filter((m) => m.statut !== "annulee" && m.facturation === f).reduce((s, m) => s + Number(m.commission_montant), 0);
