@@ -111,7 +111,7 @@ export function FormOffre({ demandeId, fraisClient, fourchette, nuits, flotte, r
         <div className="rangee"><span className="lab">Offre valable</span>
           <div className="choix quatre">{VALIDITES.map((n) => <button key={n} type="button" aria-pressed={validite === n} className={validite === n ? "on" : ""} onClick={() => setValidite(n)}>{n} j</button>)}</div>
         </div>
-        <div className="rangee"><span className="lab">Acompte à la réservation</span>
+        <div className="rangee"><span className="lab">Acompte</span>
           <div className="choix quatre trois">{ACOMPTES.map((n) => <button key={n} type="button" aria-pressed={acompte === n} className={acompte === n ? "on" : ""} onClick={() => setAcompte(n)}>{n ? `${n} %` : "Aucun"}</button>)}</div>
         </div>
         {acompte !== null && <span className="s">{acompte === 0 ? "Le client vous règle tout selon votre contrat, sans acompte." : prix > 0 ? `Le client vous verse ${euros(Math.round(prix * acompte) / 100)} à la réservation, le solde selon votre contrat.` : `Le client vous verse ${acompte} % du prix à la réservation.`}</span>}
