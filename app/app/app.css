@@ -826,3 +826,10 @@ html.app-ouvre:not(:has(.appli .ouv))::after{animation:ouv-relais .1s linear 8s 
 html.app-ouvre body::before,html.app-fond body::before,html:has(.appli .ouv) body::before{display:none!important}
 /* Les lettres tombent et rebondissent au-dessus du cadre du logo : ne pas les rogner */
 .appli .ouv .grand{overflow:visible}
+/* Connexion : case « Se connecter avec Face ID » */
+.appli .bio-case{display:flex;align-items:center;gap:12px;width:100%;margin-top:18px;padding:14px;background:#fff;border:0;border-radius:14px;box-shadow:inset 0 0 0 1px #E2E5E9;font-family:inherit;color:var(--encre);text-align:left;cursor:pointer}
+.appli .bio-case .coche{flex:none;width:24px;height:24px;border-radius:7px;box-shadow:inset 0 0 0 1.5px #B9BFC7;display:grid;place-items:center}
+.appli .bio-case .coche svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.appli .bio-case .coche.on{background:var(--orange);box-shadow:none} .appli .bio-case .coche.on svg{opacity:1}
+.appli .bio-case b{display:block;font-size:15px;font-weight:700} .appli .bio-case small{display:block;font-size:13px;color:#717171;margin-top:2px}
+.appli .bas .btn.clair + .btn{margin-top:10px}

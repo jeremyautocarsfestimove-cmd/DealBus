@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { CLE_MODE_APP } from "@/components/AppNav";
 import { LogoDealbus } from "../logo";
@@ -38,6 +38,65 @@ export function EcranConnexion({ next, vueInitiale, couverture, suite, carte }: 
     window.dispatchEvent(new Event("dealbus-mode-app"));
   }, []);
 
+  // ----- Connexion par Face ID (appli installée uniquement) -----
+  // Les identifiants restent dans le trousseau du téléphone, protégés par Face ID : rien n'est gardé sur nos serveurs.
+  /* eslint-disable @typescript-eslint/no-explicit-any */
+  const COFFRE = "fr.dealbus.app";
+  const bio = () => (typeof window !== "undefined" && (window as any).Capacitor?.isNativePlatform?.() ? (window as any).Capacitor?.Plugins?.NativeBiometric : null);
+  const [bioNom, setBioNom] = useState("");        // « Face ID », « Touch ID »… vide si indisponible
+  const [bioCoche, setBioCoche] = useState(false); // case cochée sur l'écran de connexion
+  const [bioPret, setBioPret] = useState(false);   // des identifiants sont déjà enregistrés
+  const bioTente = useRef(false);
+  useEffect(() => {
+    const b = bio(); if (!b) return;
+    b.isAvailable({ useFallback: false }).then((r: any) => {
+      if (!r?.isAvailable) return;
+      setBioNom(r.biometryType === 2 ? "Face ID" : r.biometryType === 1 ? "Touch ID" : "la biométrie");
+      let deja = false; try { deja = localStorage.getItem("dealbus_bio") === "1"; } catch { /* stockage indisponible */ }
+      setBioCoche(deja); setBioPret(deja);
+    }).catch(() => {});
+  }, []);
+  async function oublierBio() {
+    try { localStorage.removeItem("dealbus_bio"); } catch { /* stockage indisponible */ }
+    try { await bio()?.deleteCredentials({ server: COFFRE }); } catch { /* rien à effacer */ }
+    setBioPret(false);
+  }
+  async function connecterBio() {
+    const b = bio(); if (!b || busy) return;
+    setErreur(null);
+    let id: any;
+    try { id = await b.getSecureCredentials({ server: COFFRE, reason: "Se connecter à DealBus", title: "DealBus" }); }
+    catch (e: any) {
+      const code = String(e?.code ?? "");
+      if (code === "16" || code === "15" || code === "11") return; // annulé : la personne peut saisir son mot de passe
+      await oublierBio(); setBioCoche(false);
+      setErreur(`${bioNom} n'a pas pu retrouver vos identifiants. Connectez-vous avec votre mot de passe, puis recochez la case.`);
+      return;
+    }
+    setBusy(true);
+    try {
+      try { await supabase.auth.signOut(); } catch { /* sans importance */ }
+      const { data, error } = await supabase.auth.signInWithPassword({ email: id.username, password: id.password });
+      if (error) {
+        if (error.message.includes("Invalid")) { await oublierBio(); setEmail(id.username); setErreur("Votre mot de passe a changé. Saisissez le nouveau pour réactiver " + bioNom + "."); }
+        else setErreur(error.message);
+        return;
+      }
+      await entrer(data.user.id, data.user.email);
+    } catch (e) {
+      setErreur(`Connexion impossible : ${(e as Error).message || "erreur réseau"}. Réessayez.`);
+    } finally { setBusy(false); }
+  }
+  // Dès l'arrivée sur l'écran de connexion, Face ID se lance tout seul si la personne l'a activé
+  useEffect(() => {
+    if (vue !== "connexion" || !bioPret || bioTente.current) return;
+    bioTente.current = true;
+    const t = setTimeout(connecterBio, 450);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [vue, bioPret]);
+  /* eslint-enable @typescript-eslint/no-explicit-any */
+
   const aller = (v: Vue) => { setErreur(null); setOuverture(0); setVue(v); window.scrollTo(0, 0); };
 
   // Après connexion : on mémorise le nom et le rôle pour le menu, puis on part vers le bon espace
@@ -58,6 +117,15 @@ export function EcranConnexion({ next, vueInitiale, couverture, suite, carte }: 
       try { await supabase.auth.signOut(); } catch { /* sans importance */ }
       const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password: mdp });
       if (error) { setErreur(error.message.includes("Invalid") ? "E-mail ou mot de passe incorrect." : error.message); return; }
+      if (bioNom) {
+        if (bioCoche) {
+          try {
+            try { await bio()?.deleteCredentials({ server: COFFRE }); } catch { /* rien à remplacer */ }
+            await bio()?.setCredentials({ username: email.trim(), password: mdp, server: COFFRE, accessControl: 2 });
+            try { localStorage.setItem("dealbus_bio", "1"); } catch { /* stockage indisponible */ }
+          } catch { /* enregistrement refusé : la connexion se poursuit normalement */ }
+        } else await oublierBio();
+      }
       await entrer(data.user.id, data.user.email);
     } catch (e) {
       setErreur(`Connexion impossible : ${(e as Error).message || "erreur réseau"}. Réessayez.`);
@@ -156,9 +224,16 @@ export function EcranConnexion({ next, vueInitiale, couverture, suite, carte }: 
           {champEmail}
           {champMdp("current-password", connecter)}
           <button type="button" className="oubli" onClick={() => aller("oubli")}>Mot de passe oublié ?</button>
+          {bioNom && (
+            <button type="button" className="bio-case" role="checkbox" aria-checked={bioCoche} onClick={() => setBioCoche(!bioCoche)}>
+              <span className={bioCoche ? "coche on" : "coche"} aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
+              <span><b>Se connecter avec {bioNom}</b><small>Les prochaines fois, plus besoin du mot de passe.</small></span>
+            </button>
+          )}
           {erreur && <p className="erreur" role="alert">{erreur}</p>}
         </main>
         <div className="bas">
+          {bioPret && <button type="button" className="btn clair" disabled={busy} onClick={connecterBio}>Se connecter avec {bioNom}</button>}
           <button type="button" className="btn" disabled={busy} onClick={connecter}>{busy ? "Connexion…" : "Se connecter"}</button>
           <p className="lienbas">Pas encore de compte ? <button type="button" onClick={() => aller("inscription")}><b>Créer un compte</b></button></p>
         </div>

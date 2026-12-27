@@ -16,7 +16,10 @@ export function SupprimerCompte() {
     const d = await r.json().catch(() => ({}));
     if (!r.ok) { setBusy(false); setErreur({ texte: d.error ?? "La suppression n'a pas abouti.", lien: d.lien }); return; }
     try { await createClient().auth.signOut(); } catch { /* le compte n'existe plus */ }
-    try { localStorage.removeItem("dealbus_nav"); localStorage.removeItem("dealbus_verrou"); } catch { /* stockage indisponible */ }
+    try { localStorage.removeItem("dealbus_nav"); localStorage.removeItem("dealbus_verrou"); localStorage.removeItem("dealbus_bio"); } catch { /* stockage indisponible */ }
+    // Le compte n'existe plus : on efface aussi les identifiants gardés pour Face ID
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    try { await (window as any).Capacitor?.Plugins?.NativeBiometric?.deleteCredentials({ server: "fr.dealbus.app" }); } catch { /* rien à effacer */ }
     window.location.replace("/app");
   }
 
