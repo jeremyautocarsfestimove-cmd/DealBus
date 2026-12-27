@@ -814,9 +814,10 @@ html.app-ouvre:not(:has(.appli .ouv))::after{animation:ouv-relais .1s linear 8s 
 .appli .mission-p .t i{font-style:normal;color:var(--orange)}
 
 /* Écran 1 : les départements desservis respirent en orange clair */
-@keyframes o-dep{0%,100%{fill:#fff}50%{fill:#FFDDB5}}
-.appli .accueil1 .france .d.on{animation:o-dep 2.4s ease-in-out .6s infinite}
-.appli .anime .france .d.on{animation-delay:4.2s}
+/* Un tour complet dure 150 ms par département : chacun s'allume brièvement à son tour */
+@keyframes o-dep{0%{fill:#fff}2.5%{fill:#FFC98A}7%,100%{fill:#fff}}
+.appli .accueil1 .france .d.on{animation:o-dep max(4s,calc(var(--n,1)*150ms)) ease-out infinite backwards;animation-delay:calc(.6s + var(--j,0)*150ms)}
+.appli .anime .france .d.on{animation-delay:calc(4.2s + var(--j,0)*150ms)}
 /* Points orange : un léger halo qui s'élargit et s'efface */
 @keyframes o-halo{0%{transform:scale(.55);opacity:.38}70%,100%{transform:scale(1.7);opacity:0}}
 .appli .accueil1 .france .p .h{display:block;fill:#FF8A00;opacity:0;transform-box:fill-box;transform-origin:center;animation:o-halo 2.4s ease-out infinite;animation-delay:calc(.9s + var(--i)*120ms)}

@@ -44,7 +44,7 @@ export default async function Connexion({ searchParams }: { searchParams: Promis
       next={sur(next)}
       vueInitiale={vue === "connexion" || vue === "inscription" ? vue : "bienvenue"}
       couverture={liste.length ? pluriel(liste.length, "transporteur") : ""}
-      suite={nb >= connus.size ? "dans toute la France" : `dans ${pluriel(nb, "département")}`}
+      suite={nb >= connus.size ? `dans toute la France, ${(nb > 1 ? `${nb} départements desservis` : `${nb} département desservi`)}` : `dans ${(nb > 1 ? `${nb} départements desservis` : `${nb} département desservi`)}`}
       carte={<CarteFrance couverts={couverts} sieges={sieges} />}
     />
   );

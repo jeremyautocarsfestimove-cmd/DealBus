@@ -12,8 +12,8 @@ export function CarteFrance({ couverts, sieges }: { couverts: Set<string>; siege
   const rang = new Map(DEPARTEMENTS.filter(([id]) => couverts.has(id)).sort((a, b) => a[2] - b[2]).map(([id], k) => [id, k] as const));
 
   return (
-    <svg className="france" viewBox={VUE_FRANCE} role="img" aria-label={`Carte de France : ${couverts.size} départements couverts, ${pts.length} départements où un transporteur est installé`}>
-      {/* Les départements desservis s'allument et s'éteignent en orange clair, tous ensemble */}
+    <svg className="france" style={{ "--n": rang.size } as React.CSSProperties} viewBox={VUE_FRANCE} role="img" aria-label={`Carte de France : ${couverts.size} départements couverts, ${pts.length} départements où un transporteur est installé`}>
+      {/* Les départements desservis s'allument et s'éteignent en orange clair, l'un après l'autre du nord au sud */}
       <g>{DEPARTEMENTS.map(([id, , , d]) => <path key={id} className={couverts.has(id) ? "d on" : "d"} style={couverts.has(id) ? ({ "--j": rang.get(id) ?? 0 } as React.CSSProperties) : undefined} d={d} />)}</g>
       <g>
         {pts.map((p, k) => {
