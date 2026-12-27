@@ -4,6 +4,8 @@ import { ORGANISMES } from "@/lib/assistant-demande";
 import { Trajet, Vide, jour, pluriel } from "../ui";
 import { exigerAdmin } from "../garde";
 import { Action } from "../actions";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { demandesARelancer } from "@/lib/reponse-client";
 
 export const metadata = { title: "Demandes", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -27,6 +29,7 @@ export default async function AppAdminDemandes({ searchParams }: { searchParams:
   const reservees = D.filter(estReservee);
   const closes = D.filter((d) => !estOuverte(d) && !estReservee(d));
   const liste = vue === "reservees" ? reservees : vue === "closes" ? closes : ouvertes;
+  const aRelancer = vue === "ouvertes" ? (await demandesARelancer(createAdminClient())).length : 0;
   const il48h = Date.now() - 48 * 3600000;
   const sous = (d: any) => [jour(String(d.date_aller)), `${d.passagers} passagers`, ORGANISMES.find((o) => o.id === d.organisme)?.label.replace(/^Une? /, "").toLowerCase()].filter(Boolean).join(" · ");
 
@@ -39,6 +42,13 @@ export default async function AppAdminDemandes({ searchParams }: { searchParams:
           <Link href="/admin/demandes?vue=reservees" className={vue === "reservees" ? "on" : ""}>Réservées · {reservees.length}</Link>
           <Link href="/admin/demandes?vue=closes" className={vue === "closes" ? "on" : ""}>Closes · {closes.length}</Link>
         </div>
+        {aRelancer > 0 && (
+          <section className="bloc">
+            <span className="t">{pluriel(aRelancer, "client")} sans décision</span>
+            <span className="s">Des offres en attente, sans relance depuis 7 jours.</span>
+            <Action url="/api/admin/relance-client" corps={{ groupe: true }} libelle="Leur demander où ils en sont" confirmer={`Envoyer le mail « Où en êtes-vous ? » à ${pluriel(aRelancer, "client")} ?`} />
+          </section>
+        )}
         {liste.map((d) => {
           const n = nb.get(d.id) ?? 0;
           const urgente = vue === "ouvertes" && !n && new Date(d.created_at).getTime() < il48h;

@@ -1,4 +1,5 @@
 import { ORIGINES } from "@/lib/prospection-clients";
+import { resumeReponse } from "@/lib/reponse-client";
 import { dateDepassee } from "@/lib/demandes";
 import { initiales, ville } from "@/lib/pro";
 import { euros } from "@/lib/euros";
@@ -21,6 +22,8 @@ export default async function AppAdminDemande({ params }: { params: Promise<{ id
   const { data } = await db.from("demandes").select("*, client:profiles(nom, telephone, email)").eq("id", id).maybeSingle();
   const d = data as any;
   if (!d) return <main className="corps"><Vide titre="Demande introuvable" texte="Elle n'existe plus." href="/admin/demandes" bouton="Revenir aux demandes" /></main>;
+  const { data: reponses } = await db.from("relance_reponses")
+    .select("id, reponse, budget, rappel_le, commentaire, transporteurs_prevenus, created_at").eq("demande_id", id).order("created_at", { ascending: false });
   const [{ data: O }, { data: mission }, { count: messages }] = await Promise.all([
     db.from("offres").select("id, transporteur_id, prix_ttc, statut, created_at").eq("demande_id", id).order("prix_ttc", { ascending: true }),
     db.from("missions").select("id, statut, prix_final, transporteur:transporteurs(raison_sociale)").eq("demande_id", id).maybeSingle() as any,
@@ -54,6 +57,7 @@ export default async function AppAdminDemande({ params }: { params: Promise<{ id
             {offres.map((o) => <div key={o.id} className="ligne"><span>{nomT(o.transporteur_id)}<small>{ETAT[o.statut] ?? o.statut} · {ilYA(o.created_at).toLowerCase()}</small></span><b>{euros(Number(o.prix_ttc))}</b></div>)}
           </div></section>
         ) : <p className="s">Aucune offre pour le moment.</p>}
+        {!!reponses?.length && <section className="bloc"><span className="lab2">Réponses aux relances</span>{(reponses as any[]).map((r) => <p key={r.id} className="motif">{jour(String(r.created_at).slice(0, 10))} · {resumeReponse(r)}</p>)}</section>}
         {d.precisions && <section className="bloc"><span className="lab2">Précisions du client</span><p className="motif">{d.precisions}</p></section>}
         <div className="groupe">
           <Link href="/admin/messagerie" className="rang"><Rang icone="liste" titre="Voir les messages" detail={String(messages ?? 0)} /></Link>
@@ -63,7 +67,7 @@ export default async function AppAdminDemande({ params }: { params: Promise<{ id
         {d.statut === "ouverte" && !mission && !dateDepassee(d) && (
           <>
             {actives > 0
-              ? <Action url="/api/admin/relance-client" corps={{ demande_id: id }} libelle="Relancer le client" classe="btn clair" confirmer={`Envoyer un e-mail de rappel au client, qui a ${actives} offre${actives > 1 ? "s" : ""} en attente ?`} />
+              ? <><a href={`/api/admin/relance-client?demande_id=${id}`} target="_blank" className="btn clair">Voir le mail de relance</a><Action url="/api/admin/relance-client" corps={{ demande_id: id }} libelle="Relancer le client" classe="btn clair" confirmer={`Envoyer le mail « Où en êtes-vous ? » au client, qui a ${actives} offre${actives > 1 ? "s" : ""} en attente ?`} /></>
               : <Action url="/api/admin/relance-transporteurs" corps={{ demande_id: id }} libelle="Relancer les transporteurs" confirmer="Renvoyer cette demande aux transporteurs de la zone ?" />}
             <Action url="/admin/pilotage" corps={{ entity: "demande", id, action: "annuler" }} libelle="Clore la demande" classe="btn clair" confirmer="Clore cette demande ? Elle ne sera plus proposée aux transporteurs." apres="/admin/demandes" />
           </>

@@ -19,7 +19,7 @@ export function RelancerClient({ demandeId, nbOffres, relanceeLe, nbRelances }: 
     const j = await res.json().catch(() => ({}));
     setBusy(false);
     if (!res.ok) { setError(j.error ?? "Erreur"); return; }
-    setOk(`Relance envoyée (${j.offres} offre${j.offres > 1 ? "s" : ""} récapitulée${j.offres > 1 ? "s" : ""}).`);
+    setOk("Relance envoyée au client.");
     setOuvert(false); setMessage("");
     router.refresh();
   }
@@ -40,9 +40,10 @@ export function RelancerClient({ demandeId, nbOffres, relanceeLe, nbRelances }: 
       {ouvert && (
         <div className="card mt-3 max-w-xl">
           <p className="text-sm text-blanc-dim mb-3">
-            Le client reçoit un email avec le récapitulatif des {nbOffres} offre{nbOffres > 1 ? "s" : ""} en attente (prix, transporteur anonyme, véhicule, inclus) et un lien pour choisir. Le même message apparaît dans sa bulle Aide.
+            Le client reçoit le mail « Où en êtes-vous ? », avec quatre réponses : choisir, trop cher, attend un accord, trouvé ailleurs. Il répond sans se connecter. Un message apparaît aussi dans sa bulle Aide.{" "}
+            <a href={`/api/admin/relance-client?demande_id=${demandeId}`} target="_blank" className="underline underline-offset-2 font-semibold">Voir le mail</a>
           </p>
-          <label className="label">Texte personnalisé (facultatif, remplace l&apos;introduction standard)</label>
+          <label className="label">Texte personnalisé (facultatif, remplace le texte sous « Bonjour, »)</label>
           <textarea className="input min-h-[90px] resize-none mb-3" value={message} onChange={(e) => setMessage(e.target.value)}
             placeholder="Ex. Bonjour, la date de votre trajet approche et deux offres correspondent bien à votre besoin…" />
           {recent && <p className="font-mono text-xs text-ambre-fort mb-2">Déjà relancé il y a moins de 48 h.</p>}

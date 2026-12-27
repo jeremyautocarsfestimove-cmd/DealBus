@@ -5,6 +5,9 @@ import { PilotageAction } from "../actions";
 import { demandeActive, libelleStatut } from "@/lib/demandes";
 import { RecalculerDistances } from "../recalculer-distances";
 import { depuis, ville } from "@/lib/admin-crm";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { demandesARelancer } from "@/lib/reponse-client";
+import { RelancerGroupe } from "../relancer-groupe";
 
 export const metadata = { title: "Demandes — Administration" };
 
@@ -30,6 +33,7 @@ export default async function AdminDemandesPage({ searchParams }: { searchParams
     parDemande.set(o.demande_id, l);
   }
 
+  const aRelancer = (await demandesARelancer(createAdminClient())).length;
   const actives = D.filter(demandeActive);
   const archives = D.filter((d) => !demandeActive(d));
   const sansOffre = actives.filter((d) => d.statut === "ouverte" && !(parDemande.get(d.id)?.length));
@@ -54,6 +58,8 @@ export default async function AdminDemandesPage({ searchParams }: { searchParams
         </div>
         <RecalculerDistances />
       </div>
+
+      <RelancerGroupe n={aRelancer} />
 
       <div className="flex gap-2 flex-wrap mb-4">
         {onglets.map((o) => (

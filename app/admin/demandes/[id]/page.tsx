@@ -1,6 +1,7 @@
 import { ORIGINES } from "@/lib/prospection-clients";
 import { EcrireMessage } from "../../ecrire-message";
 import { RelancerClient } from "../../relancer-client";
+import { resumeReponse } from "@/lib/reponse-client";
 import { RelancerTransporteurs } from "../../relancer-transporteurs";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -57,6 +58,8 @@ export default async function DetailDemandePage({ params }: { params: Promise<{ 
   const prix = offres.map((o) => Number(o.prix_ttc));
   const min = prix.length ? Math.min(...prix) : null;
   const max = prix.length ? Math.max(...prix) : null;
+  const { data: reponses } = await supabase.from("relance_reponses")
+    .select("id, reponse, budget, rappel_le, commentaire, transporteurs_prevenus, created_at").eq("demande_id", id).order("created_at", { ascending: false });
   const med = mediane(prix);
   const moy = prix.length ? prix.reduce((s, p) => s + p, 0) / prix.length : null;
   const km = demande.distance_km ? Number(demande.distance_km) : null;
@@ -102,6 +105,15 @@ export default async function DetailDemandePage({ params }: { params: Promise<{ 
                 relanceeLe={demande.relancee_le ?? null} nbRelances={demande.nb_relances ?? 0} />
         )}
       </div>
+
+      {(reponses ?? []).length > 0 && (
+        <div className="card mb-8">
+          <p className="label">Réponses du client aux relances</p>
+          <ul className="text-sm space-y-1.5">
+            {(reponses ?? []).map((r) => <li key={r.id}><span className="text-blanc-faint">{jour(r.created_at)}</span> · {resumeReponse(r)}</li>)}
+          </ul>
+        </div>
+      )}
 
       {/* ---------- Le trajet ---------- */}
       <div className="card mb-8">

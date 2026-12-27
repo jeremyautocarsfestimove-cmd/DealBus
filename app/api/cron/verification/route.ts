@@ -4,6 +4,9 @@ import { Resend } from "resend";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { emailHtml } from "@/lib/email";
 import { NOTIF_FROM, REPLY_TO } from "@/lib/expediteur";
+import { aujourdhuiParis, envoyerRelanceClient } from "@/lib/reponse-client";
+
+export const maxDuration = 60;
 
 // Cron quotidien (vercel.json) : pour chaque mission ANNULÉE dont la date de
 // trajet est passée, on demande au client si le trajet a réellement eu lieu.
@@ -37,6 +40,22 @@ export async function GET(req: Request) {
     const ids = perimees.map((d) => d.id);
     await admin.from("demandes").update({ statut: "expiree" }).in("id", ids);
     await admin.from("offres").update({ statut: "non_retenue" }).in("demande_id", ids).in("statut", ["envoyee", "consultee"]);
+  }
+
+  // Clients qui attendaient un accord : on revient vers eux à la date qu'ils ont choisie,
+  // sauf s'ils ont donné une autre réponse depuis.
+  let rappels = 0;
+  const { data: dus } = await admin.from("relance_reponses").select("id, demande_id, created_at")
+    .eq("reponse", "attend_accord").is("rappel_envoye_le", null).lte("rappel_le", aujourdhuiParis()).limit(40);
+  for (const r of dus ?? []) {
+    const { count: depuis } = await admin.from("relance_reponses").select("id", { count: "exact", head: true })
+      .eq("demande_id", r.demande_id).gt("created_at", r.created_at);
+    if (!depuis) {
+      const envoi = await envoyerRelanceClient(admin, r.demande_id);
+      if ("erreur" in envoi && envoi.code >= 500) continue; // panne d'envoi : nouvel essai demain
+      if (!("erreur" in envoi)) rappels++;
+    }
+    await admin.from("relance_reponses").update({ rappel_envoye_le: new Date().toISOString() }).eq("id", r.id);
   }
 
   const { data: missions } = await admin
@@ -99,5 +118,5 @@ export async function GET(req: Request) {
     .lt("date_dispo", hier)
     .select("id");
 
-  return NextResponse.json({ ok: true, sent });
+  return NextResponse.json({ ok: true, sent, rappels });
 }
