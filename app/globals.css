@@ -148,11 +148,10 @@ html.mode-app { background: #EEF0F2; }
 .app-barre button { width: 40px; height: 40px; display: grid; place-items: center; color: #111; }
 .app-barre svg { width: 20px; height: 20px; }
 
-/* Menu flottant : blanc, filet gris, onglet actif en orange plein */
-.app-nav { background: rgba(255, 255, 255, .94); border: 1px solid #E0E3E7; box-shadow: none; }
-.app-nav a { color: #B0B0B0; }
-.app-nav a[aria-current="page"] { background: #E8750A; color: #fff; }
-.app-nav a[aria-current="page"] .app-nav-av { background: #fff; color: #111; border-color: #fff; }
+/* Menu flottant (maquette validée le 27/12/2026) : orange translucide pour le détacher du fond, icônes noires, onglet actif en pastille blanche */
+.app-nav { background: rgba(255, 138, 0, .86); border: 0; box-shadow: none; }
+.app-nav a { color: #0B0B0B; }
+.app-nav a[aria-current="page"] { background: #fff; color: #0B0B0B; }
 
 /* Pages du site ouvertes dans l'appli (formulaire de devis, connexion, fiche d'offre…) : mêmes codes */
 .mode-app main { max-width: 520px; margin-left: auto; margin-right: auto; padding: 20px 22px 28px !important; }
@@ -173,7 +172,7 @@ html.mode-app { background: #EEF0F2; }
 .mode-app .input { border-radius: 12px; border-color: #D8DCE1; background: #fff; font-size: 16px; }
 .mode-app .label { font-family: var(--font-inter), -apple-system, sans-serif; font-size: 12.5px; font-weight: 600; text-transform: none; letter-spacing: 0; }
 .mode-app .tag { font-family: var(--font-inter), -apple-system, sans-serif; text-transform: none; letter-spacing: 0; border-radius: 999px; font-size: 12px; padding: 4px 9px; }
-.app-nav-av { background: #EEF0F2; color: #111; }
+.app-nav-av { background: #0B0B0B; color: #fff; }
 
 /* Écran de verrouillage de l'appli (Face ID ou empreinte) */
 .app-verrou { position: fixed; inset: 0; z-index: 300; background: #EEF0F2; color: #111; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }

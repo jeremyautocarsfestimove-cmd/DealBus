@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { FEATURES } from "@/lib/features";
 import { calculFrais, euros, fraisPayesParClient } from "@/lib/frais";
 import { ville } from "@/lib/pro";
-import { Logo } from "@/components/Logo";
+import { LogoDealbus } from "./logo";
 import { ActiverModeApp } from "./activer";
 import { Ic, Suivi, Trajet, heure, jour, jourCourt, pluriel } from "./ui";
 
@@ -54,7 +54,7 @@ export default async function AppAccueil({ searchParams }: { searchParams: Promi
       <ActiverModeApp role={profil?.role ?? null} connecte={!!user} />
       <header className="hero">
         <div className="ligne">
-          <div className="marque"><Logo size={25} /></div>
+          <div className="marque"><LogoDealbus className="o-lg" /></div>
           {!user && <Link href="/app/connexion?vue=connexion&next=/app" className="voir">Se connecter</Link>}
         </div>
         <h1>{prenom ? <>Bonjour {prenom},<br />où part votre groupe ?</> : "Où part votre groupe ?"}</h1>

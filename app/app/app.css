@@ -711,3 +711,6 @@ html.app-ouvre:not(:has(.appli .ouv))::after{animation:ouv-relais .1s linear 8s 
 .appli .faq details[open] summary::after{transform:rotate(-135deg);margin-top:4px}
 .appli .faq details p{padding:0 16px 16px;font-size:14.5px;line-height:1.5;color:var(--gris)}
 .appli .faq a{text-decoration:underline;color:var(--encre);font-weight:600}
+
+/* Nouveau logo en tête des accueils (client, transporteur, admin) */
+.appli .marque svg.o-lg{width:126px;height:28px}

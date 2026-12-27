@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Logo } from "@/components/Logo";
+import { LogoDealbus } from "../logo";
 import { euros } from "@/lib/frais";
 import { ville } from "@/lib/pro";
 import { Ic, pluriel } from "../ui";
@@ -44,7 +44,7 @@ export default async function AppAdmin() {
   return (
     <>
       <header className="hero">
-        <div className="ligne"><div className="marque"><Logo size={25} /><span className="pro">Admin</span></div></div>
+        <div className="ligne"><div className="marque"><LogoDealbus className="o-lg" /><span className="pro">Admin</span></div></div>
         <h1>Bonjour{nom ? ` ${nom.split(" ")[0]}` : ""}</h1>
         <p className="point">{total ? <><b>{pluriel(total, "point")}</b> à traiter aujourd&apos;hui.</> : "Rien à traiter pour le moment."}</p>
       </header>
