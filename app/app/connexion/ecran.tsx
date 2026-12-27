@@ -153,7 +153,6 @@ export function EcranConnexion({ next, vueInitiale, couverture, suite, carte }: 
         <Barre titre="Connexion" retour="bienvenue" />
         <main className="corps">
           <h1 className="q">Content de vous revoir.</h1>
-          <Role />
           {champEmail}
           {champMdp("current-password", connecter)}
           <button type="button" className="oubli" onClick={() => aller("oubli")}>Mot de passe oublié ?</button>
