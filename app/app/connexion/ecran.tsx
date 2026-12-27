@@ -26,6 +26,8 @@ export function EcranConnexion({ next, vueInitiale, couverture, suite, carte }: 
   const [ouverture, setOuverture] = useState(0);
   useEffect(() => {
     const suivre = () => setOuverture((x) => x + 1);
+    // L'animation a pu démarrer avant que cet écran écoute : on se cale sur elle, sinon la carte s'anime cachée derrière
+    if (document.documentElement.classList.contains("app-ouvre")) suivre();
     window.addEventListener(EVT_OUVERTURE, suivre);
     return () => window.removeEventListener(EVT_OUVERTURE, suivre);
   }, []);
