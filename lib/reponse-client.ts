@@ -71,7 +71,7 @@ Jeremy, de DealBus`;
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;">Répondez en un clic, sans vous connecter.</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F1F1F4;"><tr><td align="center" style="padding:20px 10px;">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#FFFFFF;border-radius:18px;overflow:hidden;">
-<tr><td style="padding:20px 26px;"><a href="${SITE}" target="_blank"><img src="${SITE}/img/mail/logo.png" alt="DealBus" width="127" height="28" style="display:block;border:0;font-family:Arial,sans-serif;font-size:20px;font-weight:700;color:#12151B;"></a></td></tr>
+<tr><td style="padding:20px 26px;"><a href="${SITE}" target="_blank"><img src="${SITE}/img/mail/logo.png" alt="DealBus" width="139" height="28" style="display:block;border:0;font-family:Arial,sans-serif;font-size:20px;font-weight:700;color:#12151B;"></a></td></tr>
 <tr><td style="background:#12151B;padding:26px;font-family:Arial,Helvetica,sans-serif;">
   <h1 style="margin:0 0 14px;font-size:26px;line-height:1.25;font-weight:700;color:#FFFFFF;">Où en êtes-vous ?</h1>
   <div style="font-size:16px;line-height:1.45;font-weight:700;color:#E8A63D;">${echap(d.depart_adresse)} &rarr; ${echap(d.arrivee_adresse)}</div>

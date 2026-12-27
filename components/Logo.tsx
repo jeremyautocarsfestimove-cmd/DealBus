@@ -11,7 +11,7 @@ export function Logo({ size = 26 }: { size?: number }) {
         <circle cx="20.5" cy="39" r="3.6" fill="currentColor" />
         <circle cx="37.5" cy="39" r="3.6" fill="currentColor" />
       </svg>
-      DealBus
+      <span>DealBus<sup className="text-[0.42em] font-bold align-super ml-0.5 tracking-normal">TM</sup></span>
     </span>
   );
 }
@@ -20,6 +20,6 @@ export function Logo({ size = 26 }: { size?: number }) {
 export function LogoCouleur({ className = "" }: { className?: string }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src="/img/logo-dealbus.webp" alt="DealBus" width={651} height={144} className={`w-auto max-w-none ${className}`} />
+    <img src="/img/logo-dealbus.webp" alt="DealBus" width={712} height={144} className={`w-auto max-w-none ${className}`} />
   );
 }

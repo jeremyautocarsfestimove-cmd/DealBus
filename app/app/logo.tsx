@@ -18,6 +18,9 @@ export function LogoDealbus({ className, surOrange = false, anime = false }: { c
         <path key={k} className={anime ? "lt" : undefined} style={anime ? ({ "--k": k } as React.CSSProperties) : undefined}
           fill={k < 4 ? "#0B0B0B" : surOrange ? "#fff" : "#FF8A00"} fillRule="evenodd" d={d} />
       ))}
+      {/* Marque déposée à l'INPI : le signe TM suit le logo, en haut à droite (il dépasse du cadre, voir app.css) */}
+      <path className={anime ? "lt" : undefined} style={anime ? ({ "--k": LETTRES.length } as React.CSSProperties) : undefined} fill="#0B0B0B"
+        d="M660 6h22v5.5h-8.25V36h-5.5V11.5H660zM688 36V6h5.5l6 18 6-18h5.5v30h-5.2V16l-4.3 13h-4l-4.3-13v20z" />
     </svg>
   );
 }

@@ -658,7 +658,7 @@
 .appli .o-gt{font-size:clamp(36px,10.8vw,48px);font-weight:800;letter-spacing:-.05em;line-height:.98;text-wrap:balance} .appli .o-gt em{font-style:normal;color:#FF8A00}
 .appli .o-st{font-size:17px;line-height:1.4;margin-top:14px;max-width:19em;color:#5F656D}
 .appli .o-b1,.appli .o-b2{display:grid;place-items:center;height:60px;border-radius:999px;border:0;font:inherit;font-size:17.5px;font-weight:700;letter-spacing:-.01em;cursor:pointer}
-.appli .o-b1{margin-top:24px;background:#0B0B0B;color:#fff} .appli .o-b2{margin-top:10px;background:#fff;color:#0B0B0B}
+.appli .o-b1{margin-top:24px;background:#fff;color:#0B0B0B} .appli .o-b2{margin-top:10px;background:#FF8A00;color:#fff}
 .appli .o-b1:active,.appli .o-b2:active{transform:scale(.98)}
 .appli .o-pro{font-size:14.5px;text-align:center;margin-top:16px;color:#5F656D} .appli .o-pro b{font-weight:700;color:#0B0B0B;text-decoration:underline}
 .appli .o-pro button{background:none;border:0;padding:0;font:inherit;cursor:pointer}
@@ -834,3 +834,5 @@ html.app-ouvre body::before,html.app-fond body::before,html:has(.appli .ouv) bod
 .appli .bio-case .coche.on{background:var(--orange);box-shadow:none} .appli .bio-case .coche.on svg{opacity:1}
 .appli .bio-case b{display:block;font-size:15px;font-weight:700} .appli .bio-case small{display:block;font-size:13px;color:#717171;margin-top:2px}
 .appli .bas .btn.clair + .btn{margin-top:10px}
+/* Signe TM du logo : il dépasse à droite du cadre, on lui laisse la place */
+.appli .o-lg{overflow:visible;margin-right:13px}

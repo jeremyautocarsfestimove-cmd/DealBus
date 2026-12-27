@@ -100,7 +100,7 @@ function gabarit(p: ProspectClient, o: { apercu: string; titre: string; image?: 
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F1F1F4;"><tr><td align="center" style="padding:20px 10px;">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#FFFFFF;border-radius:18px;overflow:hidden;">
 <tr><td style="padding:20px 26px;">
-  <a href="${SITE}" target="_blank"><img src="${SITE}/img/mail/logo.png" alt="DealBus" width="127" height="28" style="display:block;border:0;font-family:Arial,sans-serif;font-size:20px;font-weight:700;color:#12151B;"></a>
+  <a href="${SITE}" target="_blank"><img src="${SITE}/img/mail/logo.png" alt="DealBus" width="139" height="28" style="display:block;border:0;font-family:Arial,sans-serif;font-size:20px;font-weight:700;color:#12151B;"></a>
 </td></tr>
 ${o.image ? `<tr><td><img src="${SITE}/img/mail/${o.image}" alt="${o.alt ?? ""}" width="600" style="display:block;width:100%;height:auto;border:0;"></td></tr>` : ""}
 <tr><td style="background:#12151B;padding:28px 26px;">
