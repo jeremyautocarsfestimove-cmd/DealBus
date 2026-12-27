@@ -50,6 +50,9 @@ function DemandeWizard() {
   const params = useSearchParams();
   const supabase = createClient();
   const modifierId = params.get("modifier");
+  // Lien du mail par lequel le client est arrivé (?src=…), enregistré avec sa demande
+  const src = params.get("src") ?? "";
+  const origine = /^[a-z-]{1,40}$/.test(src) ? src : null;
   const [chargement, setChargement] = useState(!!modifierId);
   const [step, setStep] = useState(1);
   const [saving, setSaving] = useState(false);
@@ -256,6 +259,7 @@ function DemandeWizard() {
       budget: form.budget || null,
       precisions: form.precisions || null,
       completude: score,
+      ...(origine && { origine }),
       ...(km && { distance_km: km }),
       ...(form.mode === "enchere" && { enchere_fin: new Date(enchereFin).toISOString() }),
     }).select("id").single();

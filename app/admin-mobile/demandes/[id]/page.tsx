@@ -1,3 +1,4 @@
+import { ORIGINES } from "@/lib/prospection-clients";
 import { dateDepassee } from "@/lib/demandes";
 import { initiales, ville } from "@/lib/pro";
 import { euros } from "@/lib/euros";
@@ -38,7 +39,7 @@ export default async function AppAdminDemande({ params }: { params: Promise<{ id
       <div className="resume"><Trajet de={d.depart_adresse} vers={d.arrivee_adresse} /><span className="s">n° {d.numero} · {jour(String(d.date_aller))}{d.heure_aller ? ` à ${heure(d.heure_aller)}` : ""}{d.date_retour ? ` · retour ${jour(String(d.date_retour))}` : ""} · {d.passagers} passagers · {type}{d.distance_km ? ` · ${Number(d.distance_km)} km` : ""}</span></div>
       <main className="corps">
         <section className="bloc">
-          <div className="offre-t"><span className="av">{initiales(d.client?.nom ?? "Client")}</span><span className="g"><b><Link href={`/admin/clients/${d.client_id}`}>{d.client?.nom ?? "Client"}</Link></b><span className="s">{[organisme, d.client?.email].filter(Boolean).join(" · ")}</span></span></div>
+          <div className="offre-t"><span className="av">{initiales(d.client?.nom ?? "Client")}</span><span className="g"><b><Link href={`/admin/clients/${d.client_id}`}>{d.client?.nom ?? "Client"}</Link></b><span className="s">{[organisme, d.client?.email, d.origine ? ORIGINES[d.origine] ?? d.origine : null].filter(Boolean).join(" · ")}</span></span></div>
           <div className="duo">
             {tel ? <a href={`tel:${tel}`} className="btn clair">Appeler</a> : <span />}
             {d.client?.email ? <a href={`mailto:${d.client.email}`} className="btn clair">Écrire</a> : <span />}

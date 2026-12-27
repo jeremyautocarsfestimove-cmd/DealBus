@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { EnvoiAuto } from "@/components/admin/EnvoiAuto";
+import { ORIGINES } from "@/lib/prospection-clients";
 
 type Prospect = {
   id: string; email: string; nom: string | null; departement: string | null;
@@ -38,6 +39,7 @@ export function ProspectionClientsClient() {
   const [limite, setLimite] = useState(40);
   const [occupied, setOccupied] = useState<string | null>(null);
   const [dialogue, setDialogue] = useState<{ titre: string; lignes: string[]; action: () => void } | null>(null);
+  const [origines, setOrigines] = useState<{ origine: string; statut: string }[]>([]);
   const [emailTest, setEmailTest] = useState("");
   const [message, setMessage] = useState<string | null>(null);
 
@@ -79,6 +81,12 @@ export function ProspectionClientsClient() {
     const t = setTimeout(chargerListe, 300);
     return () => clearTimeout(t);
   }, [chargerListe]);
+
+  // Demandes arrivées par un lien des mails de prospection
+  useEffect(() => {
+    supabase.from("demandes").select("origine, statut").not("origine", "is", null)
+      .then(({ data }) => setOrigines((data ?? []) as { origine: string; statut: string }[]));
+  }, [supabase]);
 
   const visibles = prospects;
 
@@ -246,6 +254,27 @@ export function ProspectionClientsClient() {
       </div>
 
       <EnvoiAuto liste="clients" />
+
+      {/* ---------- Résultat des mails ---------- */}
+      <div className="card mb-8">
+        <p className="label">Demandes venues des mails</p>
+        {origines.length ? (
+          <ul className="text-sm divide-y divide-ligne">
+            {Object.entries(ORIGINES).filter(([k]) => origines.some((o) => o.origine === k)).map(([k, label]) => {
+              const l = origines.filter((o) => o.origine === k);
+              const c = l.filter((o) => o.statut === "confirmee").length;
+              return (
+                <li key={k} className="flex justify-between gap-4 py-2">
+                  <span>{label}</span>
+                  <span className="text-right"><strong>{l.length}</strong> demande{l.length > 1 ? "s" : ""}, {c} confirmée{c > 1 ? "s" : ""}</span>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p className="text-sm text-blanc-dim">Aucune pour l&apos;instant. Le suivi compte les demandes faites depuis les liens des mails envoyés à partir du 28 décembre 2026.</p>
+        )}
+      </div>
 
       {/* ---------- Cible : compteurs, liste et vague manuelle ---------- */}
       <div className="flex flex-wrap items-center gap-2 mb-4" role="group" aria-label="Cible">

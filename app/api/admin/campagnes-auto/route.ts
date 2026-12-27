@@ -23,7 +23,7 @@ export async function GET(req: Request) {
 
   const admin = createAdminClient();
   const { data, error } = await admin
-    .from("campagnes_auto").select("actif, par_jour, dernier_envoi, dernier_resultat, cible")
+    .from("campagnes_auto").select("actif, par_jour, dernier_envoi, dernier_resultat, cible, cible_prevue, cible_prevue_le")
     .eq("liste", liste).maybeSingle();
   if (error) return NextResponse.json({ ok: true, installe: false });
 
@@ -42,6 +42,8 @@ export async function GET(req: Request) {
     dernier_envoi: data?.dernier_envoi ?? null,
     dernier_resultat: data?.dernier_resultat ?? null,
     cible: data?.cible ?? "toutes",
+    cible_prevue: data?.cible_prevue ?? null,
+    cible_prevue_le: data?.cible_prevue_le ?? null,
     restants: { toutes, ecole, mairie },
   });
 }
@@ -55,10 +57,13 @@ export async function POST(req: Request) {
   const cible: CibleEnvoi = body.liste === "clients" && estCibleEnvoi(body.cible) ? body.cible : "toutes";
 
   const admin = createAdminClient();
+  // Choisir une autre cible à la main annule le changement programmé.
+  const { data: avant } = await admin.from("campagnes_auto").select("cible").eq("liste", body.liste).maybeSingle();
+  const annule = avant && avant.cible !== cible ? { cible_prevue: null, cible_prevue_le: null } : {};
   const { error } = await admin.from("campagnes_auto").upsert(
-    { liste: body.liste, actif: body.actif === true, par_jour, cible, updated_at: new Date().toISOString() },
+    { liste: body.liste, actif: body.actif === true, par_jour, cible, ...annule, updated_at: new Date().toISOString() },
     { onConflict: "liste" },
   );
-  if (error) return NextResponse.json({ error: "réglage impossible : les migrations 0031 et 0032 sont-elles appliquées ?" }, { status: 500 });
+  if (error) return NextResponse.json({ error: "réglage impossible : les migrations 0031 à 0033 sont-elles appliquées ?" }, { status: 500 });
   return NextResponse.json({ ok: true, actif: body.actif === true, par_jour, cible });
 }

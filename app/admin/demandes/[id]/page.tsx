@@ -1,3 +1,4 @@
+import { ORIGINES } from "@/lib/prospection-clients";
 import { EcrireMessage } from "../../ecrire-message";
 import { RelancerClient } from "../../relancer-client";
 import { RelancerTransporteurs } from "../../relancer-transporteurs";
@@ -89,6 +90,7 @@ export default async function DetailDemandePage({ params }: { params: Promise<{ 
         <span className="font-mono text-xs text-blanc-faint">
           <Link href={`/admin/clients/${demande.client_id}`} className="font-semibold hover:underline">{demande.client?.nom ?? "Client sans nom"}</Link>
           {demande.client?.telephone ? ` · ${demande.client.telephone}` : ""}
+          {demande.origine ? ` · Origine : ${ORIGINES[demande.origine] ?? demande.origine}` : ""}
         </span>
         <EcrireMessage userId={demande.client_id} demandeId={id} label="Écrire au client"
           suggestion={`Bonjour,\n\nNous avons relu votre demande #${demande.numero} (${demande.depart_adresse} → ${demande.arrivee_adresse}) et un point nous semble à vérifier : \n\nPouvez-vous nous confirmer ? Les transporteurs chiffreront plus juste.\n\nL'équipe DealBus`} />

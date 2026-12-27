@@ -34,19 +34,19 @@ const CONTENU: Record<Cible, { sujet: string; intro: string; image: string; alt:
     sujet: "Un car pour votre prochaine sortie ?",
     intro: "Le voyage des aînés, la sortie du centre de loisirs… Dès qu'il faut un car, il faut aussi courir après les devis. Avec DealBus, vous faites une seule demande et ce sont les autocaristes qui vous répondent.",
     image: "mairie.jpg", alt: "Un groupe prêt à partir sur la place du village",
-    lien: `${SITE}/demande?organisme=collectivite`,
+    lien: `${SITE}/demande?organisme=collectivite&src=mail-mairie`,
   },
   ecole: {
     sujet: "Sortie scolaire : combien coûte le car ?",
     intro: "La destination est trouvée, la classe est partante. Reste le car, et les devis à demander un par un. Avec DealBus, vous faites une seule demande et ce sont les autocaristes qui vous répondent.",
     image: "ecole.jpg", alt: "Une classe en gilets jaunes prête à partir en sortie",
-    lien: `${SITE}/demande?organisme=ecole`,
+    lien: `${SITE}/demande?organisme=ecole&src=mail-ecole`,
   },
   groupe: {
     sujet: "Votre prochaine sortie : combien coûte le car ?",
     intro: "Vous avez la destination et le groupe. Reste le car, et les devis à demander un par un. Avec DealBus, vous faites une seule demande et ce sont les autocaristes qui vous répondent.",
     image: "mairie.jpg", alt: "Un groupe prêt à partir en sortie",
-    lien: `${SITE}/demande`,
+    lien: `${SITE}/demande?src=mail-groupe`,
   },
 };
 
@@ -60,13 +60,30 @@ const RASSURE = "Pas de démarchage : vos coordonnées restent masquées tant qu
 const BOUTON = "Voir le prix de mon trajet";
 const QUESTION = "Un trajet compliqué, une question ? Répondez à ce mail, c'est moi qui vous lis.";
 
+// Les mairies et les CCAS connaissent les associations du coin : on leur propose de faire suivre.
+const ASSO_TITRE = "Vous connaissez une association qui prépare une sortie ?";
+const ASSO_TEXTE = "Transférez-lui ce mail. Elle fera sa demande elle-même, avec le bouton ci-dessous.";
+const ASSO_BOUTON = "Je suis une association";
+const ASSO_LIEN = `${SITE}/demande?organisme=association&src=mail-asso`;
+const relaieAssociations = (p: ProspectClient) => cible(p) === "mairie" || /ccas|action sociale/i.test(p.nom ?? "");
+
+// Même page que le premier mail, mais comptée à part.
+const lienRelance = (p: ProspectClient) => CONTENU[cible(p)].lien.replace("src=mail-", "src=relance-");
+
+// Libellés de la colonne « origine » des demandes, pour l'admin.
+export const ORIGINES: Record<string, string> = {
+  "mail-mairie": "Mail mairies", "mail-asso": "Mail transféré à une association",
+  "mail-ecole": "Mail écoles", "mail-groupe": "Mail groupes",
+  "relance-mairie": "Relance mairies", "relance-ecole": "Relance écoles", "relance-groupe": "Relance groupes",
+};
+
 // ---------- Mise en page commune ----------
 
 const par = (t: string) => `<p style="margin:0 0 18px;font-size:16px;line-height:1.6;color:#3A4150;">${t}</p>`;
 
 const bouton = (lien: string) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 24px;"><tr>
     <td align="center" style="border-radius:12px;background:#E8A63D;">
-      <a href="${lien}" target="_blank" style="display:block;padding:17px 20px;font-size:17px;font-weight:700;color:#12151B;text-decoration:none;font-family:Arial,Helvetica,sans-serif;">${BOUTON} &rarr;</a>
+      <a href="${lien.replace("&", "&amp;")}" target="_blank" style="display:block;padding:17px 20px;font-size:17px;font-weight:700;color:#12151B;text-decoration:none;font-family:Arial,Helvetica,sans-serif;">${BOUTON} &rarr;</a>
     </td></tr></table>`;
 
 function piedTexte(p: ProspectClient) {
@@ -120,7 +137,7 @@ ${ETAPES.map(([t, d], i) => `${i + 1}. ${t}\n${d}`).join("\n\n")}
 ${BOUTON} : ${c.lien}
 
 ${RASSURE}
-
+${relaieAssociations(p) ? `\n${ASSO_TITRE}\n${ASSO_TEXTE}\n${ASSO_BOUTON} : ${ASSO_LIEN}\n` : ""}
 ${QUESTION}
 
 ${piedTexte(p)}`;
@@ -141,6 +158,14 @@ ${par(c.intro)}
 ${bouton(c.lien)}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${etapes}</table>
 ${par(RASSURE)}
+${relaieAssociations(p) ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 24px;"><tr>
+  <td style="background:#FDF4E3;border-radius:14px;padding:20px;">
+    <div style="font-size:17px;line-height:1.35;font-weight:700;color:#12151B;margin:0 0 6px;">${ASSO_TITRE}</div>
+    <div style="font-size:15px;line-height:1.55;color:#3A4150;margin:0 0 16px;">${ASSO_TEXTE}</div>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="border-radius:12px;background:#12151B;">
+      <a href="${ASSO_LIEN.replace("&", "&amp;")}" target="_blank" style="display:block;padding:14px 16px;font-size:16px;font-weight:700;color:#FFFFFF;text-decoration:none;font-family:Arial,Helvetica,sans-serif;">${ASSO_BOUTON} &rarr;</a>
+    </td></tr></table>
+  </td></tr></table>` : ""}
 ${par(QUESTION)}
 ${par("<strong>Jeremy, de DealBus</strong>")}`,
   });
@@ -161,7 +186,7 @@ export function texteRelanceClient(p: ProspectClient): string {
 
 ${RELANCE}
 
-${BOUTON} : ${CONTENU[cible(p)].lien}
+${BOUTON} : ${lienRelance(p)}
 
 ${RELANCE_SUITE}
 
@@ -176,7 +201,7 @@ export function htmlRelanceClient(p: ProspectClient): string {
     titre: `Une sortie en vue ? <span style="color:#E8A63D;">Votre prix en une demande.</span>`,
     corps: `${par("Bonjour,")}
 ${par(RELANCE)}
-${bouton(CONTENU[cible(p)].lien)}
+${bouton(lienRelance(p))}
 ${par(RELANCE_SUITE)}
 ${par(QUESTION)}
 ${par("<strong>Jeremy, de DealBus</strong>")}`,

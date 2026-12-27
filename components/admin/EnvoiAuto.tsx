@@ -12,6 +12,7 @@ const CIBLES: { id: Cible; label: string; phrase: string }[] = [
 type Etat = {
   installe: boolean; actif: boolean; par_jour: number;
   dernier_envoi: string | null; dernier_resultat: string | null; cible: Cible;
+  cible_prevue: Cible | null; cible_prevue_le: string | null;
   restants: Record<Cible, number>;
 };
 
@@ -78,6 +79,11 @@ export function EnvoiAuto({ liste }: { liste: "clients" | "transporteurs" }) {
               ? `Activé. Chaque matin vers 9 h, ${etat.par_jour} e-mails partent aux prochaines fiches « à contacter » (${enregistre}).`
               : "Coupé. Aucun e-mail ne part tout seul."}
           </p>
+          {etat.cible_prevue && etat.cible_prevue_le && (
+            <p className="text-sm mt-1.5">
+              À partir du {new Date(`${etat.cible_prevue_le}T12:00:00`).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}, la cible passe à « {CIBLES.find((c) => c.id === etat.cible_prevue)?.label} ». Choisir une autre cible annule ce changement.
+            </p>
+          )}
         </div>
         {liste === "clients" && (
           <div>
