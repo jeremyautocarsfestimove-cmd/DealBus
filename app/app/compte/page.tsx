@@ -92,7 +92,6 @@ export default async function AppCompte() {
         <VerrouBiometrique />
         <Deconnexion />
         <Link href="/app/compte/supprimer" className="petit">Supprimer mon compte</Link>
-        <Link href="/app?quitter=1" className="petit">Revenir au site classique</Link>
       </main>
     </>
   );
