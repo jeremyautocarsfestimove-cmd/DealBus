@@ -163,11 +163,19 @@ export function AppNav() {
 
   const titre = chemin.endsWith("/messages") ? "Messages" : chemin.endsWith("/annuler") ? "Annulation" : chemin.endsWith("/gerer") ? "Ma demande" : chemin.endsWith("/detail") ? "La demande" : TITRES.find(([c]) => chemin.startsWith(c))?.[1] ?? "";
 
+  // Dans l'administration, la flèche remonte d'un niveau (fiche → liste, module → menu « Plus »)
+  // au lieu de rejouer un à un les onglets parcourus dans le module.
+  const retour = () => {
+    if (!adminApp) { router.back(); return; }
+    const p = chemin.split("/");
+    router.push(p.length > 4 ? (chemin === "/app/admin/messages/echange" ? "/app/admin/messages?vue=echanges" : p.slice(0, 4).join("/")) : "/app/admin/plus");
+  };
+
   // Écran secondaire : barre du haut avec le retour et le titre, sans menu
   if (!principal) {
     return (
       <header className="app-barre">
-        <button type="button" onClick={() => router.back()} aria-label="Retour">
+        <button type="button" onClick={retour} aria-label="Retour">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
         </button>
         <b>{titre}</b>
