@@ -4,9 +4,9 @@
 # Jamais exécuté avant le 27/12/2026 : le premier passage peut demander des réglages.
 #
 # À faire une fois dans Codemagic :
-# 1. Team settings > Integrations > App Store Connect : ajouter la clé API sous le nom « DealBus ».
-# 2. Team settings > Code signing identities : générer un certificat de distribution iOS,
-#    puis récupérer le profil App Store de fr.dealbus.app.
+# 1. Clé API Apple : celle déjà enregistrée dans Codemagic sous le nom « Codemagic CI ».
+# 2. Certificat de distribution : celui déjà présent dans Codemagic (Code signing identities),
+#    avec le profil App Store de fr.dealbus.app à y récupérer (Fetch profiles).
 workflows:
   dealbus-ios-test:
     name: DealBus iOS, TestFlight (version de test)
@@ -14,9 +14,9 @@ workflows:
     instance_type: mac_mini_m2
     max_build_duration: 45
     integrations:
-      app_store_connect: DealBus
+      app_store_connect: Codemagic CI
     environment:
-      node: 22
+      node: 24
       xcode: latest
       ios_signing:
         distribution_type: app_store
@@ -34,9 +34,10 @@ workflows:
       - name: Réglages du projet
         script: |
           PLIST=ios/App/App/Info.plist
-          /usr/libexec/PlistBuddy -c "Add :NSFaceIDUsageDescription string 'DealBus utilise Face ID pour déverrouiller l appli.'" "$PLIST" || true
+          /usr/libexec/PlistBuddy -c "Add :NSFaceIDUsageDescription string 'DealBus utilise Face ID pour protéger votre compte.'" "$PLIST" || true
           /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" "$PLIST" || true
-          cd ios/App && agvtool new-version -all "$PROJECT_BUILD_NUMBER"
+          sed -i '' "s/CURRENT_PROJECT_VERSION = [0-9]*;/CURRENT_PROJECT_VERSION = $PROJECT_BUILD_NUMBER;/" ios/App/App.xcodeproj/project.pbxproj
+          grep "CURRENT_PROJECT_VERSION" ios/App/App.xcodeproj/project.pbxproj
       - name: Signature
         script: xcode-project use-profiles
       - name: Compilation
