@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Recherche } from "./recherche";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { FEATURES } from "@/lib/features";
@@ -63,12 +64,7 @@ export default async function AppAccueil({ searchParams }: { searchParams: Promi
         <h1>{prenom ? <>Bonjour {prenom},<br />où part votre groupe ?</> : "Où part votre groupe ?"}</h1>
       </header>
       <main className="corps">
-        <Link href="/app/devis" className="recherche" aria-label="Demander un devis">
-          <span className="pt a" /><span><small>Départ</small><em>Ville de départ</em></span>
-          <span className="sep" />
-          <span className="pt b" /><span><small>Destination</small><em>Ville, lieu, adresse</em></span>
-          <span className="aller"><Ic n="fleche" /></span>
-        </Link>
+        <Recherche />
 
         {demande ? (
           <>

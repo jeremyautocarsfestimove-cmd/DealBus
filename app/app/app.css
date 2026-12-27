@@ -741,3 +741,4 @@ html.app-ouvre:not(:has(.appli .ouv))::after{animation:ouv-relais .1s linear 8s 
 .mode-app:not(.app-sous) .appli .profil{padding-top:calc(26px + env(safe-area-inset-top,0px))}
 .appli .choix.quatre.trois{grid-template-columns:repeat(3,1fr)}
 .appli .profil .badge-v{width:17px;height:17px;display:inline-block;vertical-align:-3px;margin-right:5px}
+.appli .trajet.accueil-t .inv.aller{background:var(--orange);border:0;color:#fff;width:46px;height:46px;margin-top:-23px;right:12px;cursor:pointer;box-shadow:none} .appli .trajet.accueil-t .inv.aller svg{width:19px;height:19px;stroke-width:2} .appli .trajet.accueil-t .erreur{padding:0 16px 12px}
