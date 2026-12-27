@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { FEATURES } from "@/lib/features";
 import { calculFrais, euros, fraisPayesParClient } from "@/lib/frais";
@@ -14,9 +15,11 @@ export const metadata = { title: "DealBus, l'appli", robots: { index: false, fol
 export const dynamic = "force-dynamic";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-export default async function AppAccueil() {
+export default async function AppAccueil({ searchParams }: { searchParams: Promise<{ quitter?: string }> }) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
+  // Sans compte connecté, l'appli s'ouvre toujours sur l'écran de bienvenue (écran 1)
+  if (!user && (await searchParams).quitter === undefined) redirect("/app/connexion");
   const aujourdhui = new Date().toISOString().slice(0, 10);
 
   const [{ data: profil }, { data: retours }, { data: demandes }] = await Promise.all([

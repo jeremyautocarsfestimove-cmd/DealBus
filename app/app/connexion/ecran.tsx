@@ -139,7 +139,7 @@ export function EcranConnexion({ next, vueInitiale, couverture, suite, carte }: 
           <p className="o-st">Une demande, plusieurs offres de transporteurs vérifiés.</p>
           <button type="button" className="o-b1" onClick={() => aller("inscription")}>Créer un compte</button>
           <button type="button" className="o-b2" onClick={() => aller("connexion")}>Se connecter</button>
-          <p className="o-pro">Vous êtes transporteur ? <button type="button" onClick={() => { setPro(true); aller("connexion"); }}><b>Espace pro</b></button></p>
+          <p className="o-pro">Vous êtes transporteur ? <Link href="/app/transporteurs"><b>Espace pro</b></Link></p>
         </div>
       </div>
     );
