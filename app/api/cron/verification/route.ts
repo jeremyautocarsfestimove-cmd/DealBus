@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createHmac } from "crypto";
 import { Resend } from "resend";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { envoyerPushAdmins } from "@/lib/push";
 import { emailHtml } from "@/lib/email";
 import { NOTIF_FROM, REPLY_TO } from "@/lib/expediteur";
 
@@ -14,12 +15,27 @@ function sign(missionId: string): string {
     .update(missionId).digest("hex").slice(0, 32);
 }
 
+// Alertes quotidiennes de l'appli, côté administration : demandes restées 48 h sans offre
+// et factures impayées depuis 15 jours. Chacune n'est signalée qu'une fois, le jour où elle franchit le seuil.
+async function alertesAdmin() {
+  try {
+    const admin = createAdminClient();
+    const il = (h: number) => new Date(Date.now() - h * 3600000).toISOString();
+    const { data: D } = await admin.from("demandes").select("id, numero, offres(id)").eq("statut", "ouverte").eq("notification_envoyee", true).gte("created_at", il(72)).lt("created_at", il(48)).gte("date_aller", new Date().toISOString().slice(0, 10));
+    const sans = ((D ?? []) as unknown as { id: string; numero: number; offres: unknown[] | null }[]).filter((d) => !d.offres?.length);
+    if (sans.length) await envoyerPushAdmins({ titre: sans.length > 1 ? `${sans.length} demandes sans offre depuis 48 h` : "Demande sans offre depuis 48 h", corps: `${sans.map((d) => `n° ${d.numero}`).join(", ")} : pensez à relancer les transporteurs.`, lien: sans.length === 1 ? `/app/admin/demandes/${sans[0].id}` : "/app/admin/demandes" });
+    const { data: F } = await admin.from("factures").select("id").eq("statut", "emise").gte("emise_le", il(16 * 24)).lt("emise_le", il(15 * 24));
+    if (F?.length) await envoyerPushAdmins({ titre: F.length > 1 ? `${F.length} factures en retard` : "Facture en retard", corps: "Émise depuis 15 jours et toujours impayée.", lien: "/app/admin/facturation" });
+  } catch { /* jamais bloquant */ }
+}
+
 export async function GET(req: Request) {
   // Protection : Vercel Cron envoie Authorization: Bearer CRON_SECRET
   const auth = req.headers.get("authorization");
   if (process.env.CRON_SECRET && auth !== `Bearer ${process.env.CRON_SECRET}`) {
     return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
   }
+  await alertesAdmin();
   if (!process.env.RESEND_API_KEY) {
     return NextResponse.json({ ok: true, sent: 0, note: "RESEND_API_KEY absent" });
   }

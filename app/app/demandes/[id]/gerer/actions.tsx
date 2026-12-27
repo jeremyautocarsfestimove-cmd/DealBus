@@ -41,8 +41,9 @@ export function Avis({ missionId, clientId, transporteurId, retour }: { missionI
   async function envoyer() {
     if (!note) { setErreur("Choisissez une note."); return; }
     setBusy(true); setErreur(null);
-    const { error } = await supabase.from("avis").insert({ mission_id: missionId, client_id: clientId, transporteur_id: transporteurId, note, commentaire: commentaire.trim() || null });
+    const { data: cree, error } = await supabase.from("avis").insert({ mission_id: missionId, client_id: clientId, transporteur_id: transporteurId, note, commentaire: commentaire.trim() || null }).select("id").maybeSingle();
     if (error) { setBusy(false); setErreur(error.message); return; }
+    if (cree?.id) fetch("/api/notify-event", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: "avis", id: cree.id }) }).catch(() => {});
     router.push(retour); router.refresh();
   }
   return (

@@ -79,3 +79,18 @@ export async function envoyerPush(userIds: (string | null | undefined)[], push: 
     return envoyes;
   } catch { return 0; }
 }
+
+// Notification aux comptes administrateurs (appli, côté admin). Jamais bloquant.
+// `sauf` : compte à ne pas prévenir (l'administrateur à l'origine de l'action).
+export async function envoyerPushAdmins(push: Push, sauf?: string | null): Promise<number> {
+  try {
+    if (!compteService()) return 0;
+    const { data } = await createAdminClient().from("profiles").select("id").eq("role", "admin");
+    return await envoyerPush((data ?? []).map((a: { id: string }) => a.id).filter((id) => id !== sauf), push);
+  } catch { return 0; }
+}
+
+// Trajet court pour une notification : « Mantes-la-Jolie → Poitiers »
+const commune = (a?: string | null) => { const m = String(a ?? "").match(/\b\d{5}\s+([^,]+)/); return (m ? m[1] : String(a ?? "").split(",")[0]).trim(); };
+export const trajetCourt = (de?: string | null, vers?: string | null) => `${commune(de)} → ${commune(vers)}`;
+export const eurosPush = (n: number) => `${Number(n).toLocaleString("fr-FR", { maximumFractionDigits: 2 })} €`;

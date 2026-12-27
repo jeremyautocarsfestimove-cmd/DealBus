@@ -3,7 +3,7 @@ import { Resend } from "resend";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { emailHtml } from "@/lib/email";
 import { NOTIF_FROM, REPLY_TO } from "@/lib/expediteur";
-import { envoyerPush } from "@/lib/push";
+import { envoyerPush, envoyerPushAdmins } from "@/lib/push";
 
 // Emails transactionnels du cycle de vie :
 // - "offre"            → au CLIENT : nouvelle offre de devis reçue (anonyme)
@@ -13,7 +13,7 @@ import { envoyerPush } from "@/lib/push";
 export async function POST(req: Request) {
   const { type, id } = (await req.json().catch(() => ({}))) as { type?: string; id?: string };
   if (!type || !id) return NextResponse.json({ error: "type et id requis" }, { status: 400 });
-  if (!process.env.RESEND_API_KEY) return NextResponse.json({ ok: true, sent: 0 });
+  if (!process.env.RESEND_API_KEY && type !== "avis") return NextResponse.json({ ok: true, sent: 0 });
 
   const admin = createAdminClient();
   const resend = new Resend(process.env.RESEND_API_KEY);
@@ -115,6 +115,7 @@ export async function POST(req: Request) {
         .eq("id", id).single();
       if (!t) return NextResponse.json({ error: "transporteur introuvable" }, { status: 404 });
       const p = (t as any).profile;
+      await envoyerPushAdmins({ titre: "Transporteur à valider", corps: `${t.raison_sociale} (dépt. ${t.departement_siege}) vient de s'inscrire.`, lien: `/app/admin/transporteurs/${id}` });
 
       // Marque le prospect correspondant comme inscrit (conversion de la campagne)
       if (p?.email) {
@@ -142,6 +143,15 @@ export async function POST(req: Request) {
         }),
       });
       return NextResponse.json({ ok: true, sent: destinataires.length });
+    }
+
+    // Nouvel avis client : notification aux administrateurs, dans les minutes qui suivent le dépôt
+    if (type === "avis") {
+      const { data: a } = await admin.from("avis").select("note, commentaire, created_at, transporteur:transporteurs(raison_sociale)").eq("id", id).maybeSingle();
+      if (!a || Date.now() - new Date(a.created_at).getTime() > 10 * 60000) return NextResponse.json({ ok: true, sent: 0 });
+      const tr: any = Array.isArray(a.transporteur) ? a.transporteur[0] : a.transporteur;
+      const n = await envoyerPushAdmins({ titre: `Nouvel avis : ${a.note}/5`, corps: `${tr?.raison_sociale ?? "Transporteur"}${a.commentaire ? ` : « ${String(a.commentaire).slice(0, 120)} »` : ", sans commentaire."}`, lien: "/app/admin/avis" });
+      return NextResponse.json({ ok: true, sent: n });
     }
 
     if (type === "suppression_transporteur") {

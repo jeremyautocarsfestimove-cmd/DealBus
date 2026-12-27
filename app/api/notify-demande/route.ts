@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { envoyerPushAdmins, trajetCourt } from "@/lib/push";
 import { calcItineraire, dureeA80 } from "@/lib/itineraire";
 import { emailHtml } from "@/lib/email";
 import { NOTIF_FROM, REPLY_TO } from "@/lib/expediteur";
@@ -33,6 +34,7 @@ export async function POST(req: Request) {
     .select("*")
     .maybeSingle();
   if (!demande) return NextResponse.json({ ok: true, sent: 0, note: "déjà notifiée ou close" });
+  await envoyerPushAdmins({ titre: `Nouvelle demande n° ${demande.numero}`, corps: `${trajetCourt(demande.depart_adresse, demande.arrivee_adresse)}, ${demande.passagers} passagers, le ${new Date(demande.date_aller).toLocaleDateString("fr-FR")}.`, lien: `/app/admin/demandes/${demande.id}` });
 
   // Départ saisi sans cliquer une suggestion : le département manque, on le retrouve
   // à partir de l'adresse avant de chercher les transporteurs.

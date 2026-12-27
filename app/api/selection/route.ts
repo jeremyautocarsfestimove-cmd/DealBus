@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { envoyerPushAdmins, eurosPush } from "@/lib/push";
 import { commissionTaux, confirmerOffre, notifierTransporteur } from "@/lib/selection";
 import { fraisPayesParClient } from "@/lib/frais";
 
@@ -68,6 +69,7 @@ export async function POST(req: Request) {
     commission_montant: Math.round(prix * taux) / 100,
   });
   if (mErr) return NextResponse.json({ error: mErr.message }, { status: 500 });
+  await envoyerPushAdmins({ titre: "Réservation confirmée", corps: `${eurosPush(prix)}, commission ${eurosPush(Math.round(prix * taux) / 100)}.`, lien: `/app/admin/demandes/${demande.id}` });
 
   await admin.from("demandes").update({ statut: "confirmee" }).eq("id", demande.id);
   await notifierTransporteur(admin, best.transporteur_id, user.id,

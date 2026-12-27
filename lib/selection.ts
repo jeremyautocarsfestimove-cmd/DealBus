@@ -1,6 +1,6 @@
 // Confirmation d'une offre ou d'un retour à vide : création de la mission, clôture, e-mails.
 // SERVEUR UNIQUEMENT. Partagé entre la sélection directe et le retour de paiement Stripe.
-import { envoyerPush } from "@/lib/push";
+import { envoyerPush, envoyerPushAdmins, eurosPush, trajetCourt } from "@/lib/push";
 import { Resend } from "resend";
 import type { createAdminClient } from "./supabase/admin";
 import { emailHtml } from "./email";
@@ -90,6 +90,7 @@ export async function confirmerOffre(admin: Admin, offreId: string, clientId: st
     admin.from("demandes").update({ statut: "confirmee" }).eq("id", d.id),
   ]);
 
+  await envoyerPushAdmins({ titre: "Réservation confirmée", corps: `${trajetCourt(d.depart_adresse, d.arrivee_adresse)} : ${eurosPush(prix)}, commission ${eurosPush(Math.round(prix * taux) / 100)}.`, lien: `/app/admin/demandes/${d.id}` });
   await notifierTransporteur(admin, offre.transporteur_id, clientId, `${d.depart_adresse} → ${d.arrivee_adresse}`, prix, !!frais);
   return { ok: true, demandeId: d.id };
 }
@@ -122,6 +123,7 @@ export async function confirmerRetour(admin: Admin, reservationId: string, frais
     admin.from("reservations_retour").update({ statut: "refusee" }).eq("retour_id", retour.id).neq("id", resa.id).in("statut", ["en_attente", "a_payer"]),
     admin.from("retours_vide").update({ statut: "confirme" }).eq("id", retour.id),
   ]);
+  await envoyerPushAdmins({ titre: "Retour à vide réservé", corps: `${trajetCourt(retour.depart_adresse, retour.arrivee_adresse)} : ${eurosPush(prix)}, commission ${eurosPush(Math.round(prix * taux) / 100)}.`, lien: "/app/admin/missions" });
 
   // E-mail au client : réservation confirmée et contact du transporteur
   if (process.env.RESEND_API_KEY) {

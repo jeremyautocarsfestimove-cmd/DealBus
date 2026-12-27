@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { envoyerPushAdmins } from "@/lib/push";
 import { emailHtml } from "@/lib/email";
 import { detecterContacts, detecterPrix, LIBELLES_INFRACTION } from "@/lib/messagerie";
 import { NOTIF_FROM, REPLY_TO } from "@/lib/expediteur";
@@ -82,7 +83,11 @@ export async function POST(req: Request) {
       }
     }
   }
-  if (motifs.length) return NextResponse.json({ error: "Message non envoyé", motifs }, { status: 422 });
+  if (motifs.length) {
+    // L'administration est prévenue de la tentative (coordonnées ou prix avant la réservation)
+    await envoyerPushAdmins({ titre: `Message bloqué (${role === "client" ? "client" : "transporteur"})`, corps: `Demande n° ${demande.numero} : « ${contenu.slice(0, 120)} »`, lien: `/app/admin/demandes/${demande.id}` });
+    return NextResponse.json({ error: "Message non envoyé", motifs }, { status: 422 });
+  }
 
   const { data: msg, error } = await admin.from("messages").insert({
     demande_id: demande.id,
