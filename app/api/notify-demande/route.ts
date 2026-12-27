@@ -10,11 +10,21 @@ import { departementDepuisAdresse } from "@/lib/departement";
 // Notifie par email tous les transporteurs VALIDÉS dont une zone couvre
 // le département de départ. Contenu 100 % anonyme (aucune info client).
 
+const CLIENT_DEMO = "de000000-0000-4000-8000-000000000001";
+
 export async function POST(req: Request) {
   const { demande_id } = (await req.json().catch(() => ({}))) as { demande_id?: string };
   if (!demande_id) return NextResponse.json({ error: "demande_id requis" }, { status: 400 });
 
   const admin = createAdminClient();
+
+  // Compte client de démonstration (vérification des stores) : sa demande part dans le département fictif « 99 »,
+  // vu du seul transporteur de démonstration. Aucun vrai transporteur n'est prévenu.
+  const { data: proprio } = await admin.from("demandes").select("client_id").eq("id", demande_id).maybeSingle();
+  if (proprio?.client_id === CLIENT_DEMO) {
+    await admin.from("demandes").update({ depart_departement: "99", notification_envoyee: true }).eq("id", demande_id);
+    return NextResponse.json({ ok: true, sent: 0, note: "compte de démonstration" });
+  }
 
   // Pas de diffusion tant que le client n'a pas validé sa demande avec le code reçu par e-mail.
   // Si la table n'existe pas encore (migration non appliquée), on laisse passer.
