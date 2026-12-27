@@ -16,7 +16,7 @@ export function ContenuCgu() {
         <p className="eyebrow mb-4">Cadre d&apos;utilisation</p>
         <h1 className="h-display text-4xl mb-3">Conditions Générales d&apos;Utilisation</h1>
         <p className="font-mono text-xs text-blanc-faint mb-12">
-          Dernière mise à jour : 7 novembre 2026 · Version 1.1 (version 1.0 du 17 août 2026 : facturation mensuelle après réalisation)
+          Dernière mise à jour : 27 décembre 2026 · Version 1.2 (version 1.1 du 7 novembre 2026 : commission facturée le lendemain du transport)
         </p>
 
         <Article n={1} titre="Éditeur et hébergement">
@@ -127,7 +127,7 @@ export function ContenuCgu() {
           <p>
             En mode devis, chaque Transporteur ne peut émettre qu&apos;une seule Offre par
             Demande. Cette Offre est ferme et définitive : elle ne peut être ni modifiée ni
-            surenchérie, et engage le Transporteur à réaliser la prestation au prix TTC indiqué,
+            surenchérie, sous réserve de la proposition de prix prévue au présent article, et engage le Transporteur à réaliser la prestation au prix TTC indiqué,
             toutes sujétions comprises (péages, parkings, frais de conducteur), sauf mention
             contraire explicite portée dans l&apos;Offre ou dans les conditions du Transporteur.
           </p>
@@ -136,6 +136,18 @@ export function ContenuCgu() {
             (prix, véhicule proposé, note et volume d&apos;avis, ancienneté d&apos;activité sur
             la Plateforme, conditions) et retient librement celle de son choix, selon ses
             propres critères.
+          </p>
+          <p>
+            Le Client peut, une seule fois par Offre, proposer au Transporteur un prix inférieur,
+            sans pouvoir descendre de plus de dix pour cent (10 %) sous le prix de l&apos;Offre. Le
+            Transporteur fixe dans ses réglages la baisse qu&apos;il accepte d&apos;office et le sort des
+            propositions qui la dépassent : refus d&apos;office, ou décision au cas par cas rendue
+            sous quarante-huit (48) heures. Cette limite n&apos;est jamais communiquée au Client.
+          </p>
+          <p>
+            Une proposition acceptée remplace le prix de l&apos;Offre et engage le Transporteur à ce
+            nouveau prix. Une proposition refusée, ou restée sans réponse dans le délai, laisse
+            l&apos;Offre valable à son prix d&apos;origine et ne peut pas être renouvelée.
           </p>
         </Article>
 
@@ -225,56 +237,99 @@ export function ContenuCgu() {
           </p>
         </Article>
 
-        <Article n={12} titre="Commission">
+        <Article n={12} titre="Commission et prélèvement">
           <p>
-            L&apos;usage de la Plateforme est intégralement gratuit pour les Clients. Les
-            Transporteurs sont redevables d&apos;une commission uniquement en cas de succès,
-            c&apos;est-à-dire lorsqu&apos;une Sélection aboutit à une Mission réalisée.
-            Aucun abonnement, aucun frais d&apos;inscription, aucun coût d&apos;accès aux
-            Demandes ne sont facturés.
+            L&apos;usage de la Plateforme est gratuit pour les Clients, qui ne règlent aucune somme
+            à DealBus. Les Transporteurs sont redevables d&apos;une commission uniquement lorsqu&apos;une
+            Sélection a lieu. Aucun frais d&apos;inscription ni aucun coût d&apos;accès aux Demandes ne
+            sont facturés.
           </p>
           <p>
-            La commission est calculée sur le prix TTC de la Mission selon le barème dégressif
-            suivant : neuf pour cent (9 %) jusqu&apos;à 2 000 € ; sept pour cent (7 %) de
-            2 001 € à 5 000 € ; cinq pour cent (5 %) au-delà de 5 000 €. Ce taux est réduit
-            d&apos;un point pour les Missions issues du mode enchère et de deux points pour les
-            Missions issues d&apos;un Retour à vide, sans pouvoir être inférieur à trois pour
-            cent (3 %). Le taux applicable est affiché au Transporteur avant tout engagement.
+            La commission est calculée sur le prix TTC de la Mission, tel qu&apos;il résulte de
+            l&apos;Offre ou de la proposition de prix acceptée, selon le barème dégressif suivant :
+            neuf pour cent (9 %) jusqu&apos;à 2 000 € ; sept pour cent (7 %) de 2 001 € à 5 000 € ;
+            cinq pour cent (5 %) au-delà de 5 000 €. Ce taux est réduit d&apos;un point pour les
+            Missions issues du mode enchère et de deux points pour les Missions issues d&apos;un
+            Retour à vide, sans pouvoir être inférieur à trois pour cent (3 %). Le taux
+            applicable et le montant de la commission sont affichés au Transporteur avant tout
+            engagement. Le montant de la commission s&apos;entend toutes taxes comprises, la TVA au
+            taux de 20 % étant récupérable par le Transporteur assujetti.
           </p>
           <p>
-            La commission est due lorsque le Client a accepté l&apos;Offre du Transporteur sur la
-            Plateforme et que le transport a été effectué. Son montant s&apos;entend toutes taxes
-            comprises, la TVA au taux de 20 % étant récupérable par le Transporteur assujetti. La
-            facture de commission est émise et adressée au Transporteur le lendemain de la fin du
-            transport, sous forme électronique ; elle est payable à réception et au plus tard quinze (15) jours après
-            son émission. L&apos;envoi d&apos;une Offre vaut acceptation expresse, par le Transporteur, de la commission
-            qui en résulterait ; cette acceptation est enregistrée avec l&apos;Offre. Lorsqu&apos;un Client annule son transport, le Transporteur en
-            informe DealBus sans délai par la Plateforme, avec un justificatif d&apos;annulation. Le défaut de paiement des commissions dues entraîne, après relance
-            restée sans effet, la suspension de l&apos;accès aux Demandes puis la clôture du
-            compte, sans préjudice du recouvrement des sommes dues.
+            La commission est réglée par prélèvement SEPA. Avant d&apos;envoyer sa première Offre ou
+            de publier son premier Retour à vide, le Transporteur signe sur la Plateforme un
+            mandat de prélèvement au profit de DealBus et le maintient en vigueur tant qu&apos;une
+            Offre, un Retour à vide ou une Mission est en cours.
+          </p>
+          <p>
+            La commission est prélevée trente (30) jours avant la date de départ. Lorsque la
+            Sélection intervient moins de trente jours avant le départ, elle est prélevée dès
+            la Sélection. DealBus informe le Transporteur du montant et de la date de chaque
+            prélèvement au moins deux (2) jours ouvrés à l&apos;avance, délai que le Transporteur
+            accepte expressément. La facture de commission est émise sous forme électronique à
+            la date du prélèvement.
+          </p>
+          <p>
+            Tant que cette date n&apos;est pas atteinte, l&apos;annulation de la Mission ne donne lieu à
+            aucune commission. À compter de cette date, la commission est définitivement
+            acquise à DealBus : elle reste due en totalité, que le transport soit ensuite
+            réalisé ou non, et quelle que soit la partie à l&apos;origine de l&apos;annulation. Elle ne
+            donne lieu à aucun remboursement ni avoir.
+          </p>
+          <p>
+            L&apos;envoi d&apos;une Offre vaut acceptation expresse, par le Transporteur, de la commission
+            qui en résulterait et de son prélèvement aux conditions du présent article ; cette
+            acceptation est enregistrée avec l&apos;Offre. Un prélèvement rejeté, ou contesté auprès
+            de la banque alors que la commission est due, laisse celle-ci exigible ; il est
+            présenté à nouveau après information du Transporteur. Le défaut de paiement entraîne,
+            après relance restée sans effet, la suspension de l&apos;accès aux Demandes puis la
+            clôture du compte, sans préjudice du recouvrement des sommes dues.
           </p>
         </Article>
 
-        <Article n={13} titre="Annulations et vérifications">
+        <Article n={13} titre="Acompte, annulations et vérifications">
           <p>
-            Toute annulation d&apos;une Mission, qu&apos;elle émane du Client ou du
-            Transporteur, prend la forme d&apos;une demande d&apos;annulation motivée,
-            déposée sans délai sur la Plateforme. L&apos;autre partie en est informée.
-            L&apos;annulation ne devient effective qu&apos;après validation par DealBus ;
-            jusque-là, la Mission reste prévue aux conditions convenues. DealBus peut refuser
-            une annulation dont le motif est manifestement insuffisant ou contraire aux
-            présentes conditions. Il en va de même d&apos;une Demande ayant déjà reçu des
-            Offres. Les demandes d&apos;annulation et les décisions sont enregistrées et
-            horodatées. Une Mission régulièrement annulée ne donne lieu à aucune commission.
+            Le Transporteur indique dans chaque Offre l&apos;acompte qu&apos;il demande au Client à la
+            réservation : aucun acompte, trente pour cent (30 %) ou cinquante pour cent (50 %)
+            du prix. Ce montant est affiché au Client sur l&apos;Offre et avant la Sélection.
+            L&apos;acompte et le solde sont réglés directement au Transporteur, selon son contrat ;
+            DealBus n&apos;encaisse aucune somme pour le compte de l&apos;un ou de l&apos;autre.
+          </p>
+          <p>
+            Lorsque le Client annule la Mission, la part du prix du transport qu&apos;il doit au
+            Transporteur est la suivante, sauf conditions plus favorables au Client prévues par
+            le Transporteur : rien plus de trente (30) jours avant le départ ; trente pour cent
+            (30 %) de trente à quinze jours ; cinquante pour cent (50 %) de quatorze à huit
+            jours ; cent pour cent (100 %) à moins de huit jours. Lorsque l&apos;annulation
+            intervient plus de trente jours avant le départ, le Transporteur restitue au Client
+            l&apos;acompte versé, au plus tard quatorze (14) jours après l&apos;annulation. Ces sommes se
+            règlent entre le Client et le Transporteur ; DealBus n&apos;intervient pas dans leur
+            recouvrement.
+          </p>
+          <p>
+            Lorsque le Transporteur annule la Mission, il restitue au Client l&apos;intégralité des
+            sommes versées. DealBus peut alors relancer la Demande auprès des autres
+            Transporteurs. La commission déjà prélevée reste acquise à DealBus dans les
+            conditions de l&apos;article 12.
+          </p>
+          <p>
+            Toute annulation d&apos;une Mission, qu&apos;elle émane du Client ou du Transporteur, prend
+            la forme d&apos;une demande d&apos;annulation motivée, déposée sans délai sur la Plateforme.
+            L&apos;autre partie en est informée. L&apos;annulation ne devient effective qu&apos;après
+            validation par DealBus ; jusque-là, la Mission reste prévue aux conditions
+            convenues. La date retenue pour l&apos;application du présent article et de l&apos;article 12
+            est celle du dépôt de la demande d&apos;annulation. DealBus peut refuser une annulation
+            dont le motif est manifestement insuffisant ou contraire aux présentes conditions.
+            Il en va de même d&apos;une Demande ayant déjà reçu des Offres. Les demandes
+            d&apos;annulation et les décisions sont enregistrées et horodatées.
           </p>
           <p>
             Afin de garantir la sincérité des déclarations, DealBus peut interroger le Client
-            après la date prévue du trajet pour confirmer la réalité de l&apos;annulation. En
-            cas de déclarations divergentes ou d&apos;indices sérieux de contournement, la
-            Mission est placée en litige et instruite par DealBus ; les deux parties
-            s&apos;engagent à coopérer de bonne foi à cette instruction. Un taux
-            d&apos;annulation anormalement élevé peut entraîner une revue du compte du
-            Transporteur.
+            après la date prévue du trajet pour confirmer la réalité de l&apos;annulation. En cas de
+            déclarations divergentes ou d&apos;indices sérieux de contournement, la Mission est
+            placée en litige et instruite par DealBus ; les deux parties s&apos;engagent à coopérer
+            de bonne foi à cette instruction. Un taux d&apos;annulation anormalement élevé peut
+            entraîner une revue du compte du Transporteur.
           </p>
         </Article>
 
@@ -317,7 +372,10 @@ export function ContenuCgu() {
             — honorer chaque Offre, prix d&apos;enchère et Retour à vide publiés, au prix et aux
             conditions annoncés ;<br />
             — ne pas sous-traiter une Mission sans l&apos;accord exprès du Client ;<br />
-            — régler les commissions dues à réception de facture.
+            — maintenir un mandat de prélèvement SEPA valide et un compte approvisionné aux
+            dates de prélèvement des commissions ;<br />
+            — indiquer dans chaque Offre l&apos;acompte demandé au Client et restituer les sommes
+            dues en cas d&apos;annulation, dans les conditions de l&apos;article 13.
           </p>
         </Article>
 
