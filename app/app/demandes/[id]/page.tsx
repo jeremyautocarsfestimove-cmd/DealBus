@@ -99,6 +99,7 @@ export default async function AppDemande({ params }: { params: Promise<{ id: str
                 <span className="v">Transporteur vérifié</span>
                 {(o.inclus ?? []).map((x) => <span key={x}>{INCLUS.find((k) => k.id === x)?.label ?? x}</span>)}
               </div>
+              {o.acompte != null && <span className="s">{Number(o.acompte) === 0 ? "Aucun acompte demandé à la réservation." : `Acompte de ${o.acompte} % à la réservation, soit ${euros(Math.round(prix * Number(o.acompte)) / 100)}, réglé au transporteur.`}</span>}
               {conditions && <details><summary>Conditions du transporteur</summary><div>{conditions}</div></details>}
               {enLigne ? <FeuillePayer cible="offre" id={o.id} prixTransport={prix} titre={`Réserver l'offre ${LETTRES[i] ?? i + 1}`} /> : <RetenirApp offreId={o.id} />}
               <Link href={`/app/demandes/${id}/messages?t=${o.transporteur_id}`} className="lien2">Poser une question</Link>

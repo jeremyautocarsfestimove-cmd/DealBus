@@ -739,3 +739,4 @@ html.app-ouvre:not(:has(.appli .ouv))::after{animation:ouv-relais .1s linear 8s 
 .appli button.rang.nb{width:100%;background:none;border-width:0 0 1px;font:inherit;text-align:left;color:inherit;cursor:pointer} .appli button.rang.nb:last-child{border-bottom:0}
 .appli .groupe button.rang.nb{border-bottom:1px solid var(--trait)} .appli .groupe button.rang.nb:last-child{border-bottom:0}
 .mode-app:not(.app-sous) .appli .profil{padding-top:calc(26px + env(safe-area-inset-top,0px))}
+.appli .choix.quatre.trois{grid-template-columns:repeat(3,1fr)}

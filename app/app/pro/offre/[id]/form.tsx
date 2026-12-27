@@ -12,6 +12,7 @@ import { Liste, Option } from "../../../liste";
 
 const ENGAGEMENT_SANS_COMMISSION = "En envoyant cette offre, je m'engage sur ce prix et sur les conditions d'annulation communes de DealBus. Les frais de service sont payés par le client : aucune commission ne m'est facturée sur cette mission.";
 const VALIDITES = [3, 7, 14, 30];
+const ACOMPTES = [0, 30, 50];
 type Vehicule = { id: string; nom: string; places: number; annee: number | null };
 
 export function FormOffre({ demandeId, fraisClient, fourchette, nuits, flotte, recap, children }: {
@@ -25,6 +26,8 @@ export function FormOffre({ demandeId, fraisClient, fourchette, nuits, flotte, r
   const [places, setPlaces] = useState("");
   const [inclus, setInclus] = useState<string[]>(["peages", ...(nuits ? ["hebergement", "repas"] : [])]);
   const [validite, setValidite] = useState(14);
+  // Acompte demandé au client à la réservation : aucun, 30 % ou 50 % (CGU, article 13). À choisir pour chaque offre.
+  const [acompte, setAcompte] = useState<number | null>(null);
   const [conditions, setConditions] = useState("");
   const [avecConditions, setAvecConditions] = useState(false);
   const [ouverte, setOuverte] = useState<string | null>(null);
@@ -46,6 +49,7 @@ export function FormOffre({ demandeId, fraisClient, fourchette, nuits, flotte, r
     setErreur(null);
     if (!(prix > 0)) { setErreur("Indiquez votre prix."); return; }
     if (!vNom || !(vPlaces > 0)) { setErreur("Indiquez le véhicule et son nombre de places."); return; }
+    if (acompte === null) { setErreur("Indiquez l'acompte demandé à la réservation : aucun, 30 % ou 50 %."); return; }
     setBusy(true);
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) { window.location.assign(`/app/connexion?vue=connexion&next=/app/pro/offre/${demandeId}`); return; }
@@ -54,7 +58,7 @@ export function FormOffre({ demandeId, fraisClient, fourchette, nuits, flotte, r
       engagement_texte: fraisClient ? ENGAGEMENT_SANS_COMMISSION : ENGAGEMENT_OFFRE(taux, commission),
       engagement_cgu_version: CGU_VERSION, engagement_taux: taux, engagement_commission: commission,
       vehicule_type: vNom, vehicule_places: vPlaces, vehicule_annee: v?.annee ?? null,
-      conditions: conditions.trim() || null, inclus, validite_jours: validite,
+      conditions: conditions.trim() || null, inclus, validite_jours: validite, acompte,
     }).select("id").single();
     if (error) { setErreur(error.message.includes("duplicate") ? "Vous avez déjà répondu à cette demande." : error.message); setBusy(false); return; }
     if (creee?.id) fetch("/api/notify-event", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: "offre", id: creee.id }) }).catch(() => {});
@@ -107,9 +111,13 @@ export function FormOffre({ demandeId, fraisClient, fourchette, nuits, flotte, r
         <div className="rangee"><span className="lab">Offre valable</span>
           <div className="choix quatre">{VALIDITES.map((n) => <button key={n} type="button" aria-pressed={validite === n} className={validite === n ? "on" : ""} onClick={() => setValidite(n)}>{n} j</button>)}</div>
         </div>
+        <div className="rangee"><span className="lab">Acompte à la réservation</span>
+          <div className="choix quatre trois">{ACOMPTES.map((n) => <button key={n} type="button" aria-pressed={acompte === n} className={acompte === n ? "on" : ""} onClick={() => setAcompte(n)}>{n ? `${n} %` : "Aucun"}</button>)}</div>
+        </div>
+        {acompte !== null && <span className="s">{acompte === 0 ? "Le client vous règle tout selon votre contrat, sans acompte." : prix > 0 ? `Le client vous verse ${euros(Math.round(prix * acompte) / 100)} à la réservation, le solde selon votre contrat.` : `Le client vous verse ${acompte} % du prix à la réservation.`}</span>}
         {avecConditions ? (
           <label className="zone"><small>Conditions ou précisions</small>
-            <textarea rows={2} autoFocus placeholder="Acompte, horaires, point de rendez-vous…" value={conditions} onChange={(e) => setConditions(e.target.value)} />
+            <textarea rows={2} autoFocus placeholder="Horaires, point de rendez-vous, solde…" value={conditions} onChange={(e) => setConditions(e.target.value)} />
           </label>
         ) : <button type="button" className="ajout" onClick={() => setAvecConditions(true)}>+ Ajouter des conditions ou des précisions</button>}
         {erreur && <p className="erreur" role="alert">{erreur}</p>}
