@@ -14,12 +14,14 @@ export function ActiverModeApp({ role, connecte = true }: { role: string | null;
       else localStorage.setItem(CLE_MODE_APP, "1");
     } catch { /* stockage indisponible */ }
     window.dispatchEvent(new Event("dealbus-mode-app"));
+    // Un renvoi immédiat : l'animation d'ouverture attend l'écran d'arrivée (ouverture.tsx)
+    const renvoyer = (vers: string) => { document.documentElement.classList.add("app-renvoi"); window.location.replace(vers); };
     if (quitter) window.location.replace("/");
-    else if (role === "transporteur") window.location.replace("/app/pro");
-    else if (role === "admin") window.location.replace("/app/admin");
+    else if (role === "transporteur") renvoyer("/app/pro");
+    else if (role === "admin") renvoyer("/app/admin");
     else if (!connecte) {
       try {
-        if (localStorage.getItem("dealbus_bienvenue") !== "1") { localStorage.setItem("dealbus_bienvenue", "1"); window.location.replace("/app/connexion"); }
+        if (localStorage.getItem("dealbus_bienvenue") !== "1") { localStorage.setItem("dealbus_bienvenue", "1"); renvoyer("/app/connexion"); }
       } catch { /* stockage indisponible : on reste sur l'accueil */ }
     }
   }, [role, connecte]);

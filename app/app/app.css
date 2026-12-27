@@ -693,3 +693,10 @@
 /* Petits téléphones */
 @media (max-width:350px){.appli{--cote:16px} .appli .o-gt{font-size:32px} .appli .o-st{font-size:15.5px;margin-top:10px} .appli .o-b1,.appli .o-b2{height:54px;font-size:16px} .appli .o-b1{margin-top:18px}}
 @media (max-height:620px) and (max-width:500px){.appli .accueil1{min-height:540px}}
+
+/* Ouverture de l'appli : orange dès la première image, puis l'animation, au-dessus de tout (menu et verrou compris) */
+.appli .ouv{z-index:310}
+html.app-ouvre::after,html.app-fond::after{content:"";position:fixed;inset:0;z-index:309;background:#FF8A00;pointer-events:none}
+html.app-ouvre:has(.appli .ouv)::after{animation:ouv-relais .1s linear forwards}
+html.app-ouvre:not(:has(.appli .ouv))::after{animation:ouv-relais .1s linear 8s forwards} /* sécurité : jamais bloqué sur l'orange */
+@keyframes ouv-relais{to{visibility:hidden}}

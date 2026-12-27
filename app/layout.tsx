@@ -52,7 +52,7 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, view
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" className={`${barlow.variable} ${plexMono.variable} ${inter.variable}`}>
+    <html lang="fr" suppressHydrationWarning className={`${barlow.variable} ${plexMono.variable} ${inter.variable}`}>
       <body>
         <script
           type="application/ld+json"

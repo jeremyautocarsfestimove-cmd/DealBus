@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { CLE_MODE_APP } from "@/components/AppNav";
 import { LogoDealbus } from "../logo";
+import { EVT_OUVERTURE } from "../ouverture";
 import { Ic } from "../ok";
 
 type Vue = "bienvenue" | "connexion" | "inscription" | "oubli" | "oubli-ok";
@@ -21,8 +22,13 @@ export function EcranConnexion({ next, vueInitiale, couverture, suite, carte }: 
   const [voir, setVoir] = useState(false);
   const [busy, setBusy] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
-  // L'animation d'ouverture ne se joue qu'une fois, à l'arrivée sur l'écran de bienvenue
-  const [ouverture, setOuverture] = useState(vueInitiale === "bienvenue");
+  // Le contenu monte en place à la fin de l'animation d'ouverture (ouverture.tsx), à chaque fois qu'elle se joue
+  const [ouverture, setOuverture] = useState(0);
+  useEffect(() => {
+    const suivre = () => setOuverture((x) => x + 1);
+    window.addEventListener(EVT_OUVERTURE, suivre);
+    return () => window.removeEventListener(EVT_OUVERTURE, suivre);
+  }, []);
 
   // Arriver ici, c'est être dans l'appli : le mode appli est posé sur l'appareil
   useLayoutEffect(() => {
@@ -30,7 +36,7 @@ export function EcranConnexion({ next, vueInitiale, couverture, suite, carte }: 
     window.dispatchEvent(new Event("dealbus-mode-app"));
   }, []);
 
-  const aller = (v: Vue) => { setErreur(null); setOuverture(false); setVue(v); window.scrollTo(0, 0); };
+  const aller = (v: Vue) => { setErreur(null); setOuverture(0); setVue(v); window.scrollTo(0, 0); };
 
   // Après connexion : on mémorise le nom et le rôle pour le menu, puis on part vers le bon espace
   async function entrer(userId: string, mail: string | undefined) {
@@ -122,13 +128,7 @@ export function EcranConnexion({ next, vueInitiale, couverture, suite, carte }: 
 
   if (vue === "bienvenue") {
     return (
-      <div className={ouverture ? "ecran1 accueil1 anime" : "ecran1 accueil1"}>
-        {ouverture && (
-          <div className="ouv" aria-hidden="true">
-            <div className="fond3" />
-            <LogoDealbus className="grand" surOrange anime />
-          </div>
-        )}
+      <div key={ouverture} className={ouverture ? "ecran1 accueil1 anime" : "ecran1 accueil1"}>
         <div className="o-haut"><LogoDealbus className="o-lg" /></div>
         <div className="o-carte">
           {carte}
