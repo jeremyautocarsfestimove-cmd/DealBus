@@ -55,7 +55,10 @@ export default async function AppAccueil({ searchParams }: { searchParams: Promi
       <header className="hero">
         <div className="ligne">
           <div className="marque"><LogoDealbus className="o-lg" /></div>
-          {!user && <Link href="/app/connexion?vue=connexion&next=/app" className="voir">Se connecter</Link>}
+          {/* La cloche : un point orange quand des offres attendent, sinon elle mène à la création d'une alerte */}
+          <Link href={demande && nbOffres ? `/app/demandes/${demande.id}` : "/app/alerte"} className="cloche" aria-label={nbOffres ? `${pluriel(nbOffres, "offre")} à comparer` : "Créer une alerte"}>
+            <Ic n="cloche" />{nbOffres > 0 && <i />}
+          </Link>
         </div>
         <h1>{prenom ? <>Bonjour {prenom},<br />où part votre groupe ?</> : "Où part votre groupe ?"}</h1>
       </header>
@@ -99,13 +102,13 @@ export default async function AppAccueil({ searchParams }: { searchParams: Promi
             {liste.length > 0 && (
               <>
                 <div className="ligne"><h2>Autocars à prix réduit</h2><Link href="/app/retours" className="voir">Tout voir</Link></div>
+                <p className="s expl">Ces autocars font déjà ce trajet sans passagers. Vous en profitez à prix réduit.</p>
                 <div className="rail">
                   {liste.map((r) => (
                     <Link key={r.id} href="/app/retours" className="billet">
-                      <span className="bh"><span className="pu or">Retour à vide</span><span className="s">{r.places} places</span></span>
                       <span className="bv"><b>{ville(r.depart_adresse)}</b><Ic n="fleche" /><b>{ville(r.arrivee_adresse)}</b></span>
                       <span className="s">{jourCourt(r.date_dispo)}{r.heure_apres ? ` · après ${heure(r.heure_apres)}` : ""}</span>
-                      <span className="bp"><span className="s">Autocar entier</span><span className="px">{prixRetour(r.prix_fixe)}</span></span>
+                      <span className="bp"><span className="s">Autocar entier<br />{r.places} places</span><span className="px">{prixRetour(r.prix_fixe)}</span></span>
                     </Link>
                   ))}
                 </div>
@@ -113,7 +116,7 @@ export default async function AppAccueil({ searchParams }: { searchParams: Promi
             )}
             <Link href="/app/alerte" className="bandeau">
               <Ic n="cloche" />
-              <span><b>{liste.length ? "Pas le bon trajet ?" : "Des autocars à prix réduit"}</b><br />Soyez prévenu quand un autocar rentre à vide près de chez vous.</span>
+              <span><b>{liste.length ? "Pas le bon trajet ?" : "Des autocars à prix réduit"}</b><br />Soyez prévenu quand un autocar passe par chez vous.</span>
               <Ic n="droite" />
             </Link>
           </>

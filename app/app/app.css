@@ -714,3 +714,7 @@ html.app-ouvre:not(:has(.appli .ouv))::after{animation:ouv-relais .1s linear 8s 
 
 /* Nouveau logo en tête des accueils (client, transporteur, admin) */
 .appli .marque svg.o-lg{width:126px;height:28px}
+
+/* Accueil client (écran 2 validé) : phrase d'explication, cartes alignées sur le reste, cloche */
+.appli .rail{scroll-padding-left:22px} .appli .expl{margin-top:-8px} .appli .bp .s{line-height:1.35}
+.appli a.cloche{background:#fff;color:var(--encre)}
