@@ -71,6 +71,8 @@ export default async function AppProMissions({ searchParams }: { searchParams: P
 
   if (p.vue === "annulees") {
     return (
+      <>
+      <div className="titre-page"><h1>Annulées et litiges</h1></div>
       <main className="corps">
         <Link href="/app/pro/missions" className="voir">Revenir au planning</Link>
         {ecartees.map((m) => (
@@ -82,10 +84,13 @@ export default async function AppProMissions({ searchParams }: { searchParams: P
         ))}
         {!ecartees.length && <p className="s c">Aucune mission annulée.</p>}
       </main>
+      </>
     );
   }
 
   return (
+    <>
+    <div className="titre-page"><h1>Planning</h1></div>
     <main className="corps">
       <div className="plan-t">
         <Link href={`/app/pro/missions?mois=${autre(-1)}`} aria-label="Mois précédent"><Ic n="droite" className="g" /></Link>
@@ -120,5 +125,6 @@ export default async function AppProMissions({ searchParams }: { searchParams: P
         : <Vide titre="Aucune mission pour l'instant" texte="Dès qu'un client retient votre offre, la mission se pose ici sur son jour, avec ses coordonnées." />)}
       <p className="s c">{aVenir} mission{aVenir > 1 ? "s" : ""} à venir au total{ecartees.length ? <> · <Link href="/app/pro/missions?vue=annulees" className="voir">Annulées et litiges ({ecartees.length})</Link></> : null}</p>
     </main>
+    </>
   );
 }
