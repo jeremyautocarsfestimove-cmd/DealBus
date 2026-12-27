@@ -1,7 +1,7 @@
 // Version courante des CGU. À incrémenter à chaque modification de fond :
 // les transporteurs devront accepter à nouveau avant d'accéder aux demandes.
 export const CGU_VERSION = "1.3";
-export const CGU_DATE = "28 décembre 2026";
+export const CGU_DATE = "27 décembre 2026";
 
 // Texte d'engagement enregistré avec chaque offre (preuve mission par mission)
 export const ENGAGEMENT_OFFRE = (taux: number, commission: number) =>

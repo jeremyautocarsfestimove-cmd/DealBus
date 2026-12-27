@@ -16,7 +16,7 @@ export function ContenuCgu() {
         <p className="eyebrow mb-4">Cadre d&apos;utilisation</p>
         <h1 className="h-display text-4xl mb-3">Conditions Générales d&apos;Utilisation</h1>
         <p className="font-mono text-xs text-blanc-faint mb-12">
-          Dernière mise à jour : 28 décembre 2026 · Version 1.3 (version 1.2 du 27 décembre 2026 : commission des Retours à vide réduite de deux points, bourse entre confrères non prévue ; version 1.1 du 7 novembre 2026 : commission facturée après le transport ; version 1.0 du 17 août 2026 : facturation mensuelle après réalisation)
+          Dernière mise à jour : 27 décembre 2026 · Version 1.3 (version 1.2 du 27 décembre 2026 : commission des Retours à vide réduite de deux points, bourse entre confrères non prévue ; version 1.1 du 7 novembre 2026 : commission facturée après le transport ; version 1.0 du 17 août 2026 : facturation mensuelle après réalisation)
         </p>
 
         <Article n={1} titre="Éditeur et hébergement">
