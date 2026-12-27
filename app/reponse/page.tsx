@@ -23,7 +23,7 @@ export default async function ReponsePage({ searchParams }: { searchParams: Prom
       <header className="bg-white px-5 py-4 border-b border-[#E7E8EE]">
         <div className="max-w-xl mx-auto"><Link href="/"><LogoCouleur className="h-7" /></Link></div>
       </header>
-      <div className="max-w-xl mx-auto px-4 py-7">
+      <div className="max-w-xl mx-auto px-4 pt-7 pb-28">
         {demande && ouverte ? (
           <Formulaire
             demande={{ id: demande.id, numero: demande.numero, depart: demande.depart_adresse, arrivee: demande.arrivee_adresse, date: String(demande.date_aller) }}
