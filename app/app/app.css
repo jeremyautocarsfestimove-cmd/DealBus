@@ -820,3 +820,5 @@ html.app-ouvre:not(:has(.appli .ouv))::after{animation:ouv-relais .1s linear 8s 
 @media (prefers-reduced-motion:reduce){.appli .accueil1 .france .d.on{animation:none;fill:#FFE9D0}}
 /* Animation d'ouverture : le bandeau gris de la barre d'état ne doit pas passer par-dessus l'orange */
 html.app-ouvre body::before,html.app-fond body::before,html:has(.appli .ouv) body::before{display:none!important}
+/* Les lettres tombent et rebondissent au-dessus du cadre du logo : ne pas les rogner */
+.appli .ouv .grand{overflow:visible}
