@@ -27,7 +27,7 @@ const PRO: Onglet[] = [
   { href: "/app/pro/offres", label: "Mes offres", icone: "envoi" },
   ...(FEATURES.retours ? [{ href: "/app/pro/retours", label: "Retours à vide", icone: "retour" } as Onglet] : []),
   // La bourse entre confrères prend la place des missions dans la barre ; les missions restent dans le menu du haut
-  FEATURES.bourse ? { href: "/app/pro/bourse", label: "Bourse entre confrères", icone: "confreres" } : { href: "/app/pro/missions", label: "Missions", icone: "missions" },
+  FEATURES.bourse ? { href: "/app/pro/bourse", label: "Bourse entre confrères", icone: "confreres" } : { href: "/app/pro/missions", label: "Planning", icone: "missions" },
   { href: "/app/compte", label: "Mon compte", icone: "compte" },
 ];
 
@@ -70,7 +70,7 @@ const PLEIN = ["/app/connexion", "/app/devis", "/app/pro/inscription"];
 // Titre affiché à droite de la barre du haut
 const TITRES: [string, string][] = [
   ["/app/admin/transporteurs/", "Dossier transporteur"], ["/app/admin/clients/", "Fiche client"], ["/app/admin/messages/", "Conversation"], ["/app/admin/retours", "Retours à vide"], ["/app/admin/avis", "Avis"], ["/app/admin/prospection", "Prospection"], ["/app/admin/demandes/", "Demande"], ["/app/admin/litiges/", "Annulation demandée"], ["/app/admin/facturation", "Facturation"],
-  ["/app/demandes/", "Ma demande"], ["/app/pro/offre/", "Votre offre"], ["/app/pro/missions/", "Mission"], ["/app/pro/missions", "Missions"], ["/app/pro/entreprise", "Mon entreprise"],
+  ["/app/demandes/", "Ma demande"], ["/app/pro/offre/", "Votre offre"], ["/app/pro/missions/", "Mission"], ["/app/pro/missions", "Planning"], ["/app/pro/entreprise", "Mon entreprise"],
   ["/app/pro/entreprise/zones", "Mes zones"], ["/app/pro/entreprise/vehicules", "Mes véhicules"], ["/app/pro/entreprise/depot", "Dépôt et tarifs"], ["/app/pro/entreprise/cgv", "Mes CGV"], ["/app/pro/entreprise/suppression", "Mon compte"],
   ["/app/cgu", "CGU"], ["/app/transporteurs", "Transporteurs"], ["/app/pro/factures", "Factures"], ["/app/pro/avis", "Avis clients"], ["/app/compte/informations", "Mes informations"],
   ["/app/pro/bourse/publier", "Confier une mission"], ["/app/pro/bourse/abonnement", "Abonnement"], ["/app/compte/supprimer", "Mon compte"], ["/mes-demandes", "Ma demande"], ["/app/alerte", "Nouvelle alerte"],

@@ -49,7 +49,7 @@ export default async function AppCompte() {
         { href: "/app/pro/entreprise/vehicules", icone: "bus", titre: "Mes véhicules", detail: vehicules ? `${vehicules}` : "À ajouter" },
       ],
       [
-        { href: "/app/pro/missions", icone: "liste", titre: "Missions", detail: missions ? `${missions} à venir` : "" },
+        { href: "/app/pro/missions", icone: "liste", titre: "Planning", detail: missions ? `${missions} à venir` : "" },
         { href: "/app/pro/factures", icone: "doc", titre: "Factures", detail: factures ? `${factures} à régler` : "À jour" },
         { href: "/app/pro/avis", icone: "etoile", titre: "Avis clients", detail: avis ? `${avis}` : "" },
         ...(FEATURES.bourse ? [{ href: "/app/pro/bourse/abonnement", icone: "confreres", titre: "Abonnement confrères", detail: abo?.actif ? "Actif" : "9,99 € HT par mois" }] : []),
