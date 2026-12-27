@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-// État des notifications sur ce téléphone, avec un bouton pour les activer et le détail en cas d'échec.
+// Notifications : rappel discret si elles sont refusées, et bouton d'essai pour l'administration.
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const cap = () => (typeof window === "undefined" ? null : (window as any).Capacitor);
 
@@ -58,14 +58,15 @@ export function Notifs({ essai: avecEssai = false }: { essai?: boolean }) {
     setBusy(false);
   }
 
-  if (!etat) return null;
-  const accords: Record<string, string> = { granted: "accordée", denied: "refusée", prompt: "pas encore demandée", "prompt-with-rationale": "pas encore demandée" };
+  // La demande d'autorisation est faite par iOS à la première connexion (components/AppNatif) ; ensuite tout se règle
+  // dans les Réglages du téléphone. Ici, seulement un rappel si elles sont refusées, et l'essai pour l'administration.
+  if (!etat || !etat.natif || !etat.module) return null;
+  const refusees = etat.accord === "denied";
+  if (!refusees && !avecEssai) return null;
   return (
     <div className="bloc">
-      <span className="t">Notifications sur ce téléphone</span>
-      <span className="s">{!etat.natif ? "Disponibles uniquement dans l'appli installée." : !etat.module ? "Module de notifications absent de cette version de l'appli." : `Autorisation ${accords[etat.accord] ?? etat.accord}.`}</span>
-      {etat.natif && etat.module && <button type="button" className="btn clair" disabled={busy} onClick={activer}>{busy ? "En cours…" : etat.accord === "granted" ? "Réenregistrer ce téléphone" : "Activer les notifications"}</button>}
-      {avecEssai && etat.natif && etat.module && etat.accord === "granted" && <button type="button" className="btn clair" disabled={busy} onClick={essai}>Envoyer une notification d&apos;essai</button>}
+      {refusees && <span className="s">Les notifications sont désactivées pour DealBus. Pour les recevoir : Réglages du téléphone, DealBus, Notifications.</span>}
+      {avecEssai && !refusees && <button type="button" className="btn clair" disabled={busy} onClick={etat.accord === "granted" ? essai : activer}>{busy ? "En cours…" : "Envoyer une notification d'essai"}</button>}
       {journal.map((l, i) => <span key={i} className={l.startsWith("Erreur") || l.includes("refusé") || l.startsWith("Aucun") ? "erreur" : "s"}>{l}</span>)}
     </div>
   );
