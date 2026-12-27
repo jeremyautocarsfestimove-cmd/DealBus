@@ -1,6 +1,6 @@
 # Compilation de la coque DealBus par Codemagic.
-# dealbus-ios-test : version de test envoyée sur TestFlight. Elle charge la branche appli-dealbus
-# (https://dealbus-test.vercel.app/app), pas le site en production.
+# dealbus-ios-test : version envoyée sur TestFlight puis à l'App Store. Elle charge le site en production
+# (https://dealbus.fr/app) depuis le 27/12/2026.
 # Jamais exécuté avant le 27/12/2026 : le premier passage peut demander des réglages.
 #
 # À faire une fois dans Codemagic :
@@ -22,7 +22,7 @@ workflows:
         distribution_type: app_store
         bundle_identifier: fr.dealbus.app
       vars:
-        DEALBUS_URL: https://dealbus-test.vercel.app/app
+        DEALBUS_URL: https://dealbus.fr/app
     scripts:
       - name: Dépendances
         script: npm install

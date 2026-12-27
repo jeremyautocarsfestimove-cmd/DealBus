@@ -4,7 +4,7 @@ import type { CapacitorConfig } from "@capacitor/cli";
 // /app active la barre de menu flottante puis envoie vers l'espace du compte connecté.
 // L'agent utilisateur « DealBusApp » permet au site de reconnaître la coque.
 // DEALBUS_URL : adresse chargée par la coque. Sans elle, le site en production.
-// La version de test (TestFlight) charge la branche appli-dealbus sur dealbus-test.vercel.app.
+// Depuis le 27/12/2026, la coque charge le site en production (dealbus.fr/app).
 const adresse = process.env.DEALBUS_URL || "https://dealbus.fr/app";
 
 const config: CapacitorConfig = {
