@@ -23,6 +23,7 @@ export type MissionAFacturer = {
   erreur: string | null;     // dernière erreur d'émission
   avantDepart: boolean;      // règle CGU 1.2 : facturée 30 jours avant le départ, et non après le transport
   echeance: string;          // date à partir de laquelle la facture est due (YYYY-MM-DD)
+  confrere?: boolean;        // mission reprise dans la bourse entre confrères (table missions_confreres)
 };
 
 // Les offres envoyées sous cette version des CGU, ou une suivante, sont facturées 30 jours avant le départ.
@@ -90,8 +91,35 @@ export async function missionsAFacturer(): Promise<MissionAFacturer[]> {
       commissionTtc: Number(m.commission_montant),
       erreur: m.facturation_erreur ?? null,
     } as MissionAFacturer))
+    .concat(await missionsConfreres(admin))
     .filter((m) => m.dateTransport && (m.avantDepart ? m.echeance <= today : m.dateTransport < today))
     .sort((a, b) => (a.echeance < b.echeance ? -1 : 1));
+}
+
+// Bourse entre confrères : missions reprises, commission due par le repreneur, facturée 30 jours avant le départ
+// (ou dès la reprise si le départ est plus proche). Si la colonne n'existe pas encore, la liste est vide.
+async function missionsConfreres(admin: ReturnType<typeof createAdminClient>): Promise<MissionAFacturer[]> {
+  const { data } = await admin.from("missions_confreres")
+    .select("id, repreneur_id, depart_adresse, arrivee_adresse, date_mission, prix_ht, commission_taux, commission_montant, facturation_erreur, repreneur:transporteurs!missions_confreres_repreneur_id_fkey(raison_sociale)")
+    .eq("statut", "reprise").is("facture_id", null).gt("commission_montant", 0);
+  return ((data ?? []) as any[]).map((m) => {
+    const jour = String(m.date_mission).slice(0, 10);
+    return {
+      id: m.id,
+      transporteurId: m.repreneur_id,
+      transporteur: m.repreneur?.raison_sociale ?? "Transporteur",
+      numero: null,
+      trajet: `${m.depart_adresse} → ${m.arrivee_adresse}`,
+      dateTransport: jour,
+      avantDepart: true,
+      echeance: moinsJours(jour, JOURS_AVANT_DEPART),
+      prixTtc: arrondi2(Number(m.prix_ht) * 1.1),
+      taux: Number(m.commission_taux),
+      commissionTtc: Number(m.commission_montant),
+      erreur: m.facturation_erreur ?? null,
+      confrere: true,
+    } as MissionAFacturer;
+  });
 }
 
 // Prochaines factures : celles qui partiront dans les jours qui viennent (pour information).
@@ -111,6 +139,7 @@ export async function prochainesFactures(jours = 14): Promise<{ id: string; tran
       const fin = m.demande ? (m.demande.date_retour || m.demande.date_aller) : (m.retour?.date_dispo ?? "");
       return { id: m.id, transporteur: m.transporteur?.raison_sociale ?? "", numero: m.demande?.numero ?? null, dateTransport: fin, avantDepart, echeance: avantDepart && depart ? moinsJours(String(depart).slice(0, 10), JOURS_AVANT_DEPART) : fin, commissionTtc: Number(m.commission_montant) };
     })
+    .concat((await missionsConfreres(admin)).map((m) => ({ id: m.id, transporteur: m.transporteur, numero: null, dateTransport: m.dateTransport, avantDepart: true, echeance: m.echeance, commissionTtc: m.commissionTtc })))
     .filter((m) => m.echeance && (m.avantDepart ? m.echeance > today : m.echeance >= today) && m.echeance <= limite)
     .sort((a, b) => (a.echeance < b.echeance ? -1 : 1));
 }
@@ -137,20 +166,21 @@ export async function emettreFacture(m: MissionAFacturer): Promise<{ numero: str
     const dateFr = new Date(m.dateTransport).toLocaleDateString("fr-FR");
     const fq = await creerFacture({
       clientId, dateEmission: aujourdhui(), debut: m.dateTransport, fin: m.dateTransport,
-      intitule: m.numero ? `mission #${m.numero} du ${dateFr}` : `retour à vide du ${dateFr}`,
+      intitule: m.confrere ? `mission entre confrères du ${dateFr}` : m.numero ? `mission #${m.numero} du ${dateFr}` : `retour à vide du ${dateFr}`,
       lignes: [{
-        title: m.numero ? `Commission mission #${m.numero}` : "Commission retour à vide",
+        title: m.confrere ? "Commission mission entre confrères" : m.numero ? `Commission mission #${m.numero}` : "Commission retour à vide",
         description: `${m.trajet}\nTransport ${m.avantDepart ? "prévu" : "réalisé"} le ${dateFr}\nPrix de la mission ${m.prixTtc.toLocaleString("fr-FR")} € TTC, commission ${m.taux} % = ${m.commissionTtc.toLocaleString("fr-FR")} € TTC`,
         ht: montantHt,
       }],
     });
 
     const { data: f, error } = await admin.from("factures").insert({
-      mission_id: m.id, transporteur_id: m.transporteurId, date_transport: m.dateTransport, numero: fq.number,
+      ...(m.confrere ? { mission_confrere_id: m.id } : { mission_id: m.id }), transporteur_id: m.transporteurId, date_transport: m.dateTransport, numero: fq.number,
       montant_ht: montantHt, montant_tva: tva, montant_ttc: arrondi2(montantHt + tva), qonto_invoice_id: fq.id,
     }).select("id").single();
     if (error) throw new Error(error.message);
-    await admin.from("missions").update({ facture_id: f.id, facturation: "facturee", facturation_erreur: null }).eq("id", m.id);
+    if (m.confrere) await admin.from("missions_confreres").update({ facture_id: f.id, facturation_erreur: null }).eq("id", m.id);
+    else await admin.from("missions").update({ facture_id: f.id, facturation: "facturee", facturation_erreur: null }).eq("id", m.id);
 
     await envoyerFacture(fq.id, email, `Facture de commission DealBus${fq.number ? ` ${fq.number}` : ""}`,
       m.avantDepart
@@ -159,7 +189,7 @@ export async function emettreFacture(m: MissionAFacturer): Promise<{ numero: str
     await admin.from("factures").update({ envoyee_le: new Date().toISOString() }).eq("id", f.id);
     return { numero: fq.number };
   } catch (e) {
-    await admin.from("missions").update({ facturation_erreur: (e as Error).message.slice(0, 500) }).eq("id", m.id);
+    await admin.from(m.confrere ? "missions_confreres" : "missions").update({ facturation_erreur: (e as Error).message.slice(0, 500) }).eq("id", m.id);
     throw e;
   }
 }

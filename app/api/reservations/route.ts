@@ -4,12 +4,9 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { emailHtml } from "@/lib/email";
 import { NOTIF_FROM, REPLY_TO } from "@/lib/expediteur";
-
-// Barème DealBus — retour à vide : -2 points, plancher 3 %
-function commissionTaux(prix: number): number {
-  const base = prix <= 2000 ? 9 : prix <= 5000 ? 7 : 5;
-  return Math.max(base - 2, 3);
-}
+import { FEATURES } from "@/lib/features";
+import { calculFrais, euros } from "@/lib/frais";
+import { confirmerRetour } from "@/lib/selection";
 
 export async function POST(req: Request) {
   const supabase = await createClient();
@@ -46,58 +43,42 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true });
   }
 
-  // ----- VALIDATION : mission + commission retour à vide -----
-  const prix = Number(retour.prix_fixe);
-  const taux = commissionTaux(prix);
-
-  const { error: mErr } = await admin.from("missions").insert({
-    retour_id: retour.id,
-    transporteur_id: retour.transporteur_id,
-    client_id: resa.client_id,
-    prix_final: prix,
-    source: "retour_vide",
-    commission_taux: taux,
-    commission_montant: Math.round(prix * taux) / 100,
-  });
-  if (mErr) return NextResponse.json({ error: mErr.message }, { status: 500 });
-
-  await Promise.all([
-    admin.from("reservations_retour").update({ statut: "validee" }).eq("id", resa.id),
-    admin.from("reservations_retour").update({ statut: "refusee" })
-      .eq("retour_id", retour.id).neq("id", resa.id).eq("statut", "en_attente"),
-    admin.from("retours_vide").update({ statut: "confirme" }).eq("id", retour.id),
-  ]);
-
-  // Email au client : réservation confirmée + contact du transporteur
-  if (process.env.RESEND_API_KEY) {
-    try {
-      const [{ data: clientUser }, { data: tProfile }, { data: tFiche }] = await Promise.all([
-        admin.auth.admin.getUserById(resa.client_id),
-        admin.from("profiles").select("nom, telephone, email").eq("id", retour.transporteur_id).single(),
-        admin.from("transporteurs").select("raison_sociale").eq("id", retour.transporteur_id).single(),
-      ]);
-      const email = clientUser?.user?.email;
-      if (email) {
-        const resend = new Resend(process.env.RESEND_API_KEY);
-        await resend.emails.send({
-          from: NOTIF_FROM,
-          replyTo: REPLY_TO,
-          to: email,
-          subject: "✅ Votre trajet retour est confirmé",
-          text: `Réservation validée : ${retour.depart_adresse} → ${retour.arrivee_adresse} le ${new Date(retour.date_dispo).toLocaleDateString("fr-FR")}, ${prix.toLocaleString("fr-FR")} € TTC.`,
-          html: emailHtml({
-            titre: "Votre trajet retour est confirmé ✅",
-            paragraphes: [
-              `Le transporteur a validé votre réservation sur le trajet <strong>${retour.depart_adresse} → ${retour.arrivee_adresse}</strong>, le ${new Date(retour.date_dispo).toLocaleDateString("fr-FR")}.`,
-              `<strong>Votre transporteur :</strong> ${tFiche?.raison_sociale ?? ""}<br/>${tProfile?.nom ?? ""}${tProfile?.telephone ? ` · ${tProfile.telephone}` : ""}${tProfile?.email ? ` · ${tProfile.email}` : ""}`,
-            ],
-            highlight: { label: "Prix fixe — autocar complet", value: `${prix.toLocaleString("fr-FR")} € TTC`, detail: "Vous payez le transporteur directement — DealBus ne prélève rien côté client" },
-            note: "Un imprévu ? Contactez directement votre transporteur, puis signalez toute annulation sur la plateforme.",
-          }),
-        });
-      }
-    } catch { /* jamais bloquant */ }
+  // ----- VALIDATION -----
+  // Frais de service activés : le transporteur donne son accord, puis le client paie les frais pour confirmer.
+  // Le trajet reste bloqué pour ce client pendant ce temps.
+  if (FEATURES.fraisService) {
+    await admin.from("reservations_retour").update({ statut: "a_payer" }).eq("id", resa.id);
+    if (process.env.RESEND_API_KEY) {
+      try {
+        const { data: clientUser } = await admin.auth.admin.getUserById(resa.client_id);
+        const email = clientUser?.user?.email;
+        if (email) {
+          const f = calculFrais(Number(retour.prix_fixe));
+          const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://dealbus.fr";
+          await new Resend(process.env.RESEND_API_KEY).emails.send({
+            from: NOTIF_FROM,
+            replyTo: REPLY_TO,
+            to: email,
+            subject: "Le transporteur a accepté votre demande de trajet",
+            text: `Le transporteur a accepté votre demande sur ${retour.depart_adresse} → ${retour.arrivee_adresse}. Réglez les frais de service (${euros(f.ttc)}) pour confirmer : ${site}/retours`,
+            html: emailHtml({
+              titre: "Le transporteur a accepté votre demande",
+              paragraphes: [
+                `Votre demande sur le trajet <strong>${retour.depart_adresse} → ${retour.arrivee_adresse}</strong>, le ${new Date(retour.date_dispo).toLocaleDateString("fr-FR")}, est acceptée.`,
+                "Il vous reste à régler les frais de service DealBus pour confirmer la réservation. Le nom et les coordonnées du transporteur vous sont envoyés aussitôt après.",
+              ],
+              highlight: { label: "Frais de service à régler en ligne", value: euros(f.ttc), detail: `Transport : ${euros(Number(retour.prix_fixe))} à régler au transporteur` },
+              cta: { label: "Confirmer ma réservation", url: `${site}/retours` },
+            }),
+          });
+        }
+      } catch { /* jamais bloquant */ }
+    }
+    return NextResponse.json({ ok: true });
   }
+
+  const r = await confirmerRetour(admin, resa.id);
+  if (!r.ok) return NextResponse.json({ error: r.error }, { status: r.status });
 
   return NextResponse.json({ ok: true });
 }

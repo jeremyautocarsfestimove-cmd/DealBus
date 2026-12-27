@@ -101,7 +101,7 @@ export async function POST(req: Request) {
             `Un client souhaite réserver votre retour à vide <strong>${r.depart_adresse} → ${r.arrivee_adresse}</strong> du ${new Date(r.date_dispo).toLocaleDateString("fr-FR")}.`,
             `Le trajet lui est réservé <strong>en exclusivité</strong> le temps de votre décision. Répondez vite pour ne pas laisser filer l'opportunité.`,
           ],
-          highlight: { label: "Votre prix fixe", value: `${Number(r.prix_fixe).toLocaleString("fr-FR")} € TTC`, detail: "Commission réduite de 2 points sur ce type de trajet" },
+          highlight: { label: "Votre prix fixe", value: `${Number(r.prix_fixe).toLocaleString("fr-FR")} € TTC`, detail: "Même commission que pour un transport classique" },
           cta: { label: "Valider ou refuser", url: `${site}/pro` },
         }),
       });

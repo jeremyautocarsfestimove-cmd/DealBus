@@ -3,32 +3,23 @@ import { redirect } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { contexteTransporteur, initiales } from "@/lib/pro";
 import { FEATURES } from "@/lib/features";
-import { abonnementBourse, synchroniserDepuisSession } from "@/lib/abonnement";
-import { stripeConfigure } from "@/lib/stripe";
+import { phraseCommission } from "@/lib/bourse";
 import { EcranOk, Ic, Trajet, Vide, heure, jour } from "../../ui";
 import { Reprendre, Retirer } from "./actions";
-import { Presentation } from "./presentation";
 
 export const metadata = { title: "Entre confrères", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
 const TYPES: Record<string, string> = { transfert: "transfert", journee: "journée", sejour: "séjour" };
 
-// Bourse entre confrères (maquette validée) : missions à reprendre, mes missions, confier une mission, abonnement.
+// Bourse entre confrères (maquette validée) : missions à reprendre, mes missions, confier une mission.
+// Sans abonnement : le confrère qui reprend règle la commission d'un transport classique.
 /* eslint-disable @typescript-eslint/no-explicit-any */
-export default async function AppProBourse({ searchParams }: { searchParams: Promise<{ vue?: string; reprise?: string; session_id?: string }> }) {
-  const { vue, reprise, session_id } = await searchParams;
+export default async function AppProBourse({ searchParams }: { searchParams: Promise<{ vue?: string; reprise?: string }> }) {
+  const { vue, reprise } = await searchParams;
   const ctx = await contexteTransporteur();
   if (!ctx?.transporteur || ctx.transporteur.statut !== "valide" || !FEATURES.bourse) redirect("/app/pro");
   const moi = ctx.user.id;
-
-  // Retour du paiement Stripe : l'abonnement est enregistré sans attendre la notification
-  if (session_id && stripeConfigure()) {
-    try { await synchroniserDepuisSession(session_id, moi); } catch { /* la notification Stripe prendra le relais */ }
-  }
-  const abo = await abonnementBourse(moi);
-
-  if (!abo.actif) return (<><div className="titre-page"><h1>Entre confrères</h1></div><Presentation actif={false} /></>);
 
   const admin = createAdminClient();
   const aujourdhui = new Date().toISOString().slice(0, 10);
@@ -76,7 +67,7 @@ export default async function AppProBourse({ searchParams }: { searchParams: Pro
   if (prise) {
     return (
       <>
-        <EcranOk titre="Mission reprise" texte="Le confrère est prévenu. Vous traitez la suite directement avec lui.">
+        <EcranOk titre="Mission reprise" texte={`Le confrère est prévenu. Vous traitez la suite directement avec lui. ${phraseCommission(Number(prise.prix_ht))}`}>
           <section className="bloc fort large"><Tete m={prise} />{prise.precisions && <span className="s" style={{ whiteSpace: "pre-line" }}>{prise.precisions}</span>}<Contact id={prise.auteur_id} /></section>
         </EcranOk>
         <div className="pied"><Link href="/app/pro/bourse" className="btn">Revenir à la bourse</Link></div>
@@ -99,7 +90,8 @@ export default async function AppProBourse({ searchParams }: { searchParams: Pro
             <Tete m={m} />
             {m.precisions && <span className="s" style={{ whiteSpace: "pre-line" }}>{m.precisions}</span>}
             <div className="inclus"><span className="v">Confrère vérifié</span>{m.depart_departement && <span>Départ dans le {m.depart_departement}</span>}</div>
-            <Reprendre id={m.id} />
+            <span className="s">{phraseCommission(Number(m.prix_ht))}</span>
+            <Reprendre id={m.id} commission={phraseCommission(Number(m.prix_ht))} />
           </section>
         ))}
         {!mesMissions && !O.length && <Vide titre="Aucune mission à reprendre" texte="Vous êtes prévenu dès qu'un confrère publie une mission." />}
@@ -116,7 +108,7 @@ export default async function AppProBourse({ searchParams }: { searchParams: Pro
         ))}
         {mesMissions && !Mi.length && !R.length && <Vide titre="Aucune mission" texte="Confiez une mission que vous ne pouvez pas assurer : un confrère vérifié la reprend." href="/app/pro/bourse/publier" bouton="Confier une mission" />}
 
-        <Link href="/app/pro/bourse/abonnement" className="petit">Abonnement actif · 9,99 € HT par mois</Link>
+        <p className="s">Sans abonnement. Publier est gratuit : le confrère qui reprend une mission règle la même commission que pour un transport classique.</p>
       </main>
     </>
   );

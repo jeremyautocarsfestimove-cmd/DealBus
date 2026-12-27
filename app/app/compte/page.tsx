@@ -2,7 +2,6 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { FEATURES } from "@/lib/features";
-import { abonnementBourse } from "@/lib/abonnement";
 import { initiales } from "@/lib/pro";
 import { ORGANISMES } from "@/lib/assistant-demande";
 import { Deconnexion } from "./deconnexion";
@@ -32,13 +31,12 @@ export default async function AppCompte() {
   let groupes: Ligne[][];
 
   if (pro) {
-    const [{ count: missions }, { count: factures }, { count: avis }, { count: zones }, { count: vehicules }, abo] = await Promise.all([
+    const [{ count: missions }, { count: factures }, { count: avis }, { count: zones }, { count: vehicules }] = await Promise.all([
       supabase.from("missions").select("id", { count: "exact", head: true }).eq("transporteur_id", user.id).eq("statut", "a_venir"),
       supabase.from("factures").select("id", { count: "exact", head: true }).eq("transporteur_id", user.id).eq("statut", "emise"),
       supabase.from("avis").select("id", { count: "exact", head: true }).eq("transporteur_id", user.id),
       supabase.from("transporteur_zones").select("departement", { count: "exact", head: true }).eq("transporteur_id", user.id),
       supabase.from("vehicules").select("id", { count: "exact", head: true }).eq("transporteur_id", user.id),
-      FEATURES.bourse ? abonnementBourse(user.id) : Promise.resolve(null),
     ]);
     sous = `${t!.statut === "valide" ? "Entreprise vérifiée" : "En attente de validation"}${t!.departement_siege ? ` · ${String(t!.departement_siege).trim()}` : ""}`;
     groupes = [
@@ -51,7 +49,6 @@ export default async function AppCompte() {
         { href: "/app/pro/missions", icone: "liste", titre: "Planning", detail: missions ? `${missions} à venir` : "" },
         { href: "/app/pro/factures", icone: "doc", titre: "Factures", detail: factures ? `${factures} à régler` : "À jour" },
         { href: "/app/pro/avis", icone: "etoile", titre: "Avis clients", detail: avis ? `${avis}` : "" },
-        ...(FEATURES.bourse ? [{ href: "/app/pro/bourse/abonnement", icone: "confreres", titre: "Abonnement confrères", detail: abo?.actif ? "Actif" : "9,99 € HT par mois" }] : []),
       ],
       [
         { href: "/app/compte/informations", icone: "cadenas", titre: "Coordonnées et mot de passe" },

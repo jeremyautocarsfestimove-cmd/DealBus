@@ -108,7 +108,7 @@ export async function POST(req: Request) {
               `Vous avez désormais accès aux demandes de transport de vos zones de chalandise, et vous pouvez publier vos trajets retour à vide.`,
             ],
             cta: { label: "Accéder à mon espace", url: `${process.env.NEXT_PUBLIC_SITE_URL}/pro` },
-            note: "Rappel : commission uniquement sur les missions gagnées (9/7/5 % selon le montant, réduite en enchère et sur vos retours à vide), facturée après la prestation. Aucun abonnement, aucun frais d'accès.",
+            note: "Rappel : commission uniquement sur les missions gagnées (9/7/5 % selon le montant), facturée 30 jours avant le départ. Aucun abonnement, aucun frais d'accès.",
           }),
         });
       }

@@ -1,9 +1,10 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { contexteTransporteur, initiales } from "@/lib/pro";
 import { FEATURES } from "@/lib/features";
 import { ParametresDevis } from "../parametres-devis";
-import { PublierRetour, ReservationActions, GererVehicules, CgvForm, GererZones, DemanderSuppression, ModifierProfilTransporteur } from "../pro-actions";
+import { GererVehicules, CgvForm, GererZones, DemanderSuppression, ModifierProfilTransporteur } from "../pro-actions";
 
 export const metadata = { title: "Mon entreprise — DealBus", robots: { index: false, follow: false } };
 
@@ -13,13 +14,11 @@ export default async function ProfilProPage() {
   if (!ctx?.transporteur || ctx.transporteur.statut !== "valide") redirect("/pro");
   const { user, transporteur } = ctx;
   const supabase = await createClient();
-  const [{ data: profil }, { data: vehicules }, { data: zones }, { data: retours }] = await Promise.all([
+  const [{ data: profil }, { data: vehicules }, { data: zones }] = await Promise.all([
     supabase.from("profiles").select("nom, telephone, email").eq("id", user.id).maybeSingle(),
     supabase.from("vehicules").select("*").eq("transporteur_id", user.id).order("created_at", { ascending: true }),
     supabase.from("transporteur_zones").select("departement").eq("transporteur_id", user.id).order("departement", { ascending: true }),
-    FEATURES.retours ? supabase.from("retours_vide").select("*, reservations:reservations_retour(*, client:profiles(nom, telephone, email))").eq("transporteur_id", user.id).order("created_at", { ascending: false }) : Promise.resolve({ data: [] as any[] }),
   ]);
-  const eur = (n: number) => Number(n).toLocaleString("fr-FR") + " €";
 
   const SECTIONS = [
     { id: "coordonnees", label: "Coordonnées" },
@@ -73,22 +72,12 @@ export default async function ProfilProPage() {
           <section id="conditions"><CgvForm transporteurId={user.id} initial={transporteur.cgv ?? null} /></section>
 
           {FEATURES.retours && (
-          <div className="card">
-            <h2 className="h-display text-2xl mb-4">Mes retours à vide</h2>
-            <PublierRetour transporteurId={user.id} />
-            <div className="space-y-3 mt-4">
-              {((retours ?? []) as any[]).map((r) => (
-                <div key={r.id} className="border border-ligne rounded-lg p-4">
-                  <p className="font-semibold">{r.depart_adresse} → {r.arrivee_adresse} <span className="tag bg-[#FFF4E0] text-[#B26A00] ml-2">{eur(r.prix_fixe)}</span></p>
-                  <p className="text-[12px] text-[#77756F] mt-1">{new Date(r.date_dispo).toLocaleDateString("fr-FR")} · {r.places} places · {r.statut}</p>
-                  {(r.reservations ?? []).filter((x: any) => x.statut === "en_attente").map((resa: any) => (
-                    <div key={resa.id} className="mt-2 flex items-center justify-between gap-3"><span className="text-[12.5px]">Demande de réservation reçue</span><ReservationActions reservationId={resa.id} retourId={r.id} /></div>
-                  ))}
-                </div>
-              ))}
+            <div className="card">
+              <h2 className="h-display text-2xl mb-2">Retours à vide</h2>
+              <p className="text-[14px] text-[#5b5f68] mb-4">Publiez un trajet retour à prix fixe et validez les réservations depuis la page dédiée.</p>
+              <Link href="/pro/retours" className="btn-primary">Gérer mes retours à vide</Link>
             </div>
-          </div>
-        )}
+          )}
 
           <section id="compte"><DemanderSuppression transporteurId={user.id} dejaDemandee={transporteur.suppression_demandee_at ?? null} /></section>
         </div>

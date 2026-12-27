@@ -78,7 +78,7 @@ export async function POST(req: Request) {
         if (q.status === "paid") { maj.statut = "payee"; maj.payee_le = q.paid_at ?? new Date().toISOString(); payees++; }
         if (q.status === "canceled") maj.statut = "annulee";
         if (Object.keys(maj).length) await admin.from("factures").update(maj).eq("id", f.id);
-        if (maj.statut === "payee") await admin.from("missions").update({ facturation: "payee" }).eq("id", f.mission_id);
+        if (maj.statut === "payee" && f.mission_id) await admin.from("missions").update({ facturation: "payee" }).eq("id", f.mission_id);
       }
       return NextResponse.json({ ok: true, verifiees: data?.length ?? 0, payees });
     }
@@ -92,7 +92,7 @@ export async function POST(req: Request) {
       if (body.action === "payee") {
         if (fa.qonto_invoice_id) await marquerPayee(fa.qonto_invoice_id, today);
         await admin.from("factures").update({ statut: "payee", payee_le: new Date().toISOString() }).eq("id", fa.id);
-        await admin.from("missions").update({ facturation: "payee" }).eq("id", fa.mission_id);
+        if (fa.mission_id) await admin.from("missions").update({ facturation: "payee" }).eq("id", fa.mission_id);
         return NextResponse.json({ ok: true });
       }
 

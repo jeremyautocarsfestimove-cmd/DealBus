@@ -15,7 +15,8 @@ const QUESTIONS: { q: string; r: string }[] = [
   { q: "Et si la mission est annulée ?", r: "Avant la date de facturation, aucune commission n'est due. Une fois la commission facturée, elle reste acquise, que l'annulation vienne du client ou de vous." },
   { q: "Comment le client me paie-t-il ?", r: "Directement, selon votre contrat. Aucun paiement du transport ne passe par DealBus. Dans chaque offre, vous indiquez l'acompte demandé à la réservation : aucun, 30 % ou 50 %." },
   { q: "Le client voit-il mes coordonnées ?", r: "Seulement quand il retient votre offre. Avant, les échanges passent par la messagerie de l'appli." },
-  ...(FEATURES.retours ? [{ q: "Puis-je vendre mes retours à vide ?", r: "Oui. Vous publiez le trajet, la date et un prix fixe pour l'autocar entier. Les clients le réservent tel quel, et la commission est réduite de 2 points sur ces missions." }] : []),
+  ...(FEATURES.retours ? [{ q: "Puis-je vendre mes retours à vide ?", r: "Oui. Vous publiez le trajet, la date et un prix fixe pour l'autocar entier. Les clients le réservent tel quel, avec la même commission que pour un transport classique." }] : []),
+  ...(FEATURES.bourse ? [{ q: "Comment marche la bourse entre confrères ?", r: "Vous publiez gratuitement une mission que vous ne pouvez pas assurer, avec un prix hors taxes. Le confrère vérifié qui la reprend règle à DealBus la même commission que pour un transport classique. Pas d'abonnement." }] : []),
 ];
 
 export default function AppTransporteurs() {

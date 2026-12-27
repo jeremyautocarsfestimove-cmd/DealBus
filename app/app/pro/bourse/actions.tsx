@@ -1,52 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { AddressInput } from "@/components/AddressInput";
-import { Rang } from "../../ok";
-
-async function versStripe(chemin: string, setErreur: (e: string | null) => void, setBusy: (b: boolean) => void) {
-  setBusy(true); setErreur(null);
-  const r = await fetch(chemin, { method: "POST" });
-  const d = await r.json().catch(() => ({}));
-  if (!r.ok || !d.url) { setErreur(d.error ?? "Indisponible pour le moment."); setBusy(false); return; }
-  window.location.href = d.url;
-}
-
-// S'abonner. Dans la coque iPhone, l'abonnement se prend sur le site (règle de paiement de l'App Store).
-export function Abonner() {
-  const [busy, setBusy] = useState(false);
-  const [erreur, setErreur] = useState<string | null>(null);
-  const [coqueIos, setCoqueIos] = useState(false);
-  useEffect(() => { setCoqueIos(/DealBusApp/i.test(navigator.userAgent) && /iPhone|iPad|iPod/i.test(navigator.userAgent)); }, []);
-  if (coqueIos) return <p className="s">L&apos;abonnement se souscrit depuis le site dealbus.fr, dans votre espace transporteur.</p>;
-  return (
-    <>
-      {erreur && <p className="erreur" role="alert">{erreur}</p>}
-      <button type="button" className="btn" disabled={busy} onClick={() => versStripe("/api/paiement/abonnement", setErreur, setBusy)}>{busy ? "Ouverture du paiement…" : "M'abonner pour 9,99 € HT par mois"}</button>
-    </>
-  );
-}
-
-// Factures, moyen de paiement et résiliation : tout passe par l'espace sécurisé de Stripe
-export function GererAbo() {
-  const [busy, setBusy] = useState(false);
-  const [erreur, setErreur] = useState<string | null>(null);
-  const ouvrir = () => versStripe("/api/paiement/portail", setErreur, setBusy);
-  return (
-    <>
-      <div className="groupe">
-        <button type="button" className="rang" disabled={busy} onClick={ouvrir}><Rang icone="doc" titre="Mes factures d'abonnement" /></button>
-        <button type="button" className="rang" disabled={busy} onClick={ouvrir}><Rang icone="cadenas" titre="Moyen de paiement" /></button>
-      </div>
-      {erreur && <p className="erreur" role="alert">{erreur}</p>}
-      <button type="button" className="petit" disabled={busy} onClick={ouvrir}>Résilier mon abonnement</button>
-    </>
-  );
-}
 
 // Reprendre la mission d'un confrère, en deux temps
-export function Reprendre({ id }: { id: string }) {
+export function Reprendre({ id, commission }: { id: string; commission?: string }) {
   const router = useRouter();
   const [confirme, setConfirme] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -61,7 +20,7 @@ export function Reprendre({ id }: { id: string }) {
   if (!confirme) return (<>{erreur && <p className="erreur" role="alert">{erreur}</p>}<button type="button" className="btn" onClick={() => setConfirme(true)}>Reprendre</button></>);
   return (
     <>
-      <p className="s">Vous vous engagez à assurer cette mission. Vos coordonnées sont envoyées au confrère.</p>
+      <p className="s">Vous vous engagez à assurer cette mission. Vos coordonnées sont envoyées au confrère. {commission}</p>
       <div className="duo">
         <button type="button" className="btn clair" disabled={busy} onClick={() => setConfirme(false)}>Annuler</button>
         <button type="button" className="btn" disabled={busy} onClick={run}>{busy ? "Reprise…" : "Je confirme"}</button>

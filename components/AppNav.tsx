@@ -73,7 +73,7 @@ const TITRES: [string, string][] = [
   ["/app/demandes/", "Ma demande"], ["/app/pro/offre/", "Votre offre"], ["/app/pro/missions/", "Mission"], ["/app/pro/missions", "Planning"], ["/app/pro/entreprise", "Mon entreprise"],
   ["/app/pro/entreprise/zones", "Mes zones"], ["/app/pro/entreprise/vehicules", "Mes véhicules"], ["/app/pro/entreprise/depot", "Dépôt et tarifs"], ["/app/pro/entreprise/cgv", "Mes CGV"], ["/app/pro/entreprise/suppression", "Mon compte"],
   ["/app/cgu", "CGU"], ["/app/transporteurs", "Transporteurs"], ["/app/pro/factures", "Factures"], ["/app/pro/avis", "Avis clients"], ["/app/compte/informations", "Mes informations"],
-  ["/app/pro/bourse/publier", "Confier une mission"], ["/app/pro/bourse/abonnement", "Abonnement"], ["/app/compte/supprimer", "Mon compte"], ["/mes-demandes", "Ma demande"], ["/app/alerte", "Nouvelle alerte"],
+  ["/app/pro/bourse/publier", "Confier une mission"], ["/app/compte/supprimer", "Mon compte"], ["/mes-demandes", "Ma demande"], ["/app/alerte", "Nouvelle alerte"],
   ["/demande", "Demande de devis"], ["/paiement", "Réservation"], ["/login", "Connexion"], ["/aide", "Aide"], ["/compte", "Mes informations"], ["/cgu", "CGU"],
   ["/pro/leads", "Votre offre"], ["/pro/missions", "Missions"], ["/pro/factures", "Factures"], ["/pro/avis", "Avis clients"],
   ["/pro/profil", "Mon entreprise"], ["/pro/bourse", "Entre confrères"],

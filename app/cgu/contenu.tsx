@@ -16,7 +16,7 @@ export function ContenuCgu() {
         <p className="eyebrow mb-4">Cadre d&apos;utilisation</p>
         <h1 className="h-display text-4xl mb-3">Conditions Générales d&apos;Utilisation</h1>
         <p className="font-mono text-xs text-blanc-faint mb-12">
-          Dernière mise à jour : 27 décembre 2026 · Version 1.2 (version 1.1 du 7 novembre 2026 : commission facturée après le transport ; version 1.0 du 17 août 2026 : facturation mensuelle après réalisation)
+          Dernière mise à jour : 28 décembre 2026 · Version 1.3 (version 1.2 du 27 décembre 2026 : commission des Retours à vide réduite de deux points, bourse entre confrères non prévue ; version 1.1 du 7 novembre 2026 : commission facturée après le transport ; version 1.0 du 17 août 2026 : facturation mensuelle après réalisation)
         </p>
 
         <Article n={1} titre="Éditeur et hébergement">
@@ -60,6 +60,7 @@ export function ContenuCgu() {
           <p><strong className="text-blanc">Offre</strong> : proposition tarifaire ferme émise par un Transporteur en réponse à une Demande en mode devis.</p>
           <p><strong className="text-blanc">Enchère</strong> : mode de consultation dans lequel les Transporteurs positionnent des prix successivement décroissants jusqu&apos;à une clôture fixée par le Client.</p>
           <p><strong className="text-blanc">Retour à vide</strong> : trajet publié par un Transporteur correspondant à un repositionnement de véhicule, proposé aux Clients à prix fixe pour la location du véhicule complet.</p>
+          <p><strong className="text-blanc">Bourse entre confrères</strong> : espace réservé aux Transporteurs validés, invisible des Clients, dans lequel un Transporteur propose à ses confrères une mission qu&apos;il ne peut pas assurer lui-même, à un prix hors taxes qu&apos;il fixe.</p>
           <p><strong className="text-blanc">Sélection</strong> : acte par lequel le Client retient une Offre, valide le résultat d&apos;une Enchère, ou par lequel un Transporteur valide la réservation d&apos;un Retour à vide. La Sélection déclenche la révélation mutuelle des identités et coordonnées.</p>
           <p><strong className="text-blanc">Mission</strong> : prestation de transport issue d&apos;une Sélection, conclue directement entre le Client et le Transporteur.</p>
         </Article>
@@ -157,7 +158,7 @@ export function ContenuCgu() {
           </p>
         </Article>
 
-        <Article n={9} titre="Retours à vide">
+        <Article n={9} titre="Retours à vide et bourse entre confrères">
           <p>
             Un Transporteur peut publier un Retour à vide : un trajet de repositionnement de son
             véhicule, proposé à prix fixe pour la location du véhicule complet par un seul
@@ -169,6 +170,21 @@ export function ContenuCgu() {
             expresse du Transporteur. Tant que celui-ci n&apos;a pas statué, le trajet
             n&apos;est proposé à aucun autre Client. En cas de refus, le Client peut renouveler
             sa demande tant que le trajet demeure disponible. La validation vaut Sélection.
+          </p>
+          <p>
+            Un Transporteur validé peut publier dans la Bourse entre confrères une mission
+            qu&apos;il ne peut pas assurer, avec son trajet, sa date, le nombre de places et un
+            prix hors taxes. La publication est gratuite et son auteur reste anonyme tant que
+            la mission n&apos;est pas reprise. Le premier Transporteur validé qui reprend la
+            mission s&apos;engage à l&apos;exécuter aux conditions publiées ; les coordonnées
+            des deux Transporteurs leur sont alors communiquées.
+          </p>
+          <p>
+            La sous-traitance qui en résulte est conclue directement entre les deux
+            Transporteurs, sous leur seule responsabilité, y compris à l&apos;égard du client
+            final et au regard de la réglementation du transport de voyageurs. DealBus
+            n&apos;y est pas partie et ne garantit ni l&apos;exécution de la mission ni son
+            paiement entre confrères.
           </p>
         </Article>
 
@@ -236,12 +252,20 @@ export function ContenuCgu() {
             La commission est calculée sur le prix TTC de la Mission selon le barème dégressif
             suivant : neuf pour cent (9 %) jusqu&apos;à 2 000 € ; sept pour cent (7 %) de
             2 001 € à 5 000 € ; cinq pour cent (5 %) au-delà de 5 000 €. Ce taux est réduit
-            d&apos;un point pour les Missions issues du mode enchère et de deux points pour les
-            Missions issues d&apos;un Retour à vide, sans pouvoir être inférieur à trois pour
-            cent (3 %). Le taux applicable et le montant de la commission sont affichés au
+            d&apos;un point pour les Missions issues du mode enchère, sans pouvoir être
+            inférieur à trois pour cent (3 %). Les Missions issues d&apos;un Retour à vide
+            sont soumises au barème ci-dessus, sans réduction. Le taux applicable et le montant de la commission sont affichés au
             Transporteur avant tout engagement. Le montant de la commission s&apos;entend toutes
             taxes comprises, la TVA au taux de 20 % étant récupérable par le Transporteur
             assujetti.
+          </p>
+          <p>
+            Pour une mission reprise dans la Bourse entre confrères, la commission est due par
+            le seul Transporteur qui reprend la mission. Elle est calculée selon le même barème
+            sur le prix toutes taxes comprises, c&apos;est-à-dire le prix hors taxes publié
+            augmenté de la TVA applicable au transport de voyageurs (10 %). Son montant est
+            affiché avant la reprise. La reprise vaut acceptation expresse de cette commission
+            et tient lieu de Sélection pour l&apos;application du présent article.
           </p>
           <p>
             La commission est facturée trente (30) jours avant la date de départ. Lorsque la

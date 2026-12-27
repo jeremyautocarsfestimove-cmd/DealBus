@@ -2,7 +2,9 @@ import { Nav } from "@/components/Nav";
 import { createClient } from "@/lib/supabase/server";
 import type { RetourVide } from "@/lib/types";
 import { ReserverRetourButton } from "./reserver-button";
+import { AlerteRetour, type Alerte } from "./alerte";
 import { FEATURES } from "@/lib/features";
+import { calculFrais, euros } from "@/lib/frais";
 import Link from "next/link";
 
 // Module en pause : la page reste accessible mais sort de l'index de Google.
@@ -36,22 +38,28 @@ export default async function RetoursPage() {
 
   // Réservations du client connecté sur ces trajets (RLS : il ne voit que les siennes)
   const { data: mesResas } = user
-    ? await supabase.from("reservations_retour").select("retour_id, statut").eq("client_id", user.id)
+    ? await supabase.from("reservations_retour").select("id, retour_id, statut").eq("client_id", user.id)
     : { data: [] };
-  const resaMap = new Map((mesResas ?? []).map((r) => [r.retour_id, r.statut]));
+  const resaMap = new Map((mesResas ?? []).map((r) => [r.retour_id, r]));
 
   const list = (retours ?? []) as (RetourVide & { transporteur: { numero_anonyme: number } })[];
+
+  // Alertes en cours du client connecté. Si la table n'existe pas encore, la page s'affiche sans.
+  const aujourdhui = new Date().toISOString().slice(0, 10);
+  const { data: mesAlertes } = user
+    ? await supabase.from("alertes_retour").select("id, depart_ville, arrivee_ville, date_debut, date_fin, passagers")
+        .eq("client_id", user.id).eq("active", true).gte("date_fin", aujourdhui).order("date_debut", { ascending: true })
+    : { data: [] };
 
   return (
     <>
       <Nav />
       <main className="max-w-4xl mx-auto px-7 py-14">
-        <p className="eyebrow mb-4">Uniquement sur DealBus</p>
-        <h1 className="h-display text-4xl mb-3">Un trajet déjà en route, à prix cassé.</h1>
-        <p className="text-blanc-dim mb-10 max-w-xl">
-          Après avoir déposé un groupe, un transporteur publie son trajet retour :
-          l&apos;autocar complet, à prix fixe, pour votre groupe. Premier arrivé —
-          validé manuellement avant confirmation.
+        <p className="eyebrow mb-4">Retours à vide</p>
+        <h1 className="h-display text-4xl mb-3">Un autocar qui rentre à vide, à prix réduit.</h1>
+        <p className="text-blanc-dim mb-8 max-w-xl">
+          Après avoir déposé un groupe, un transporteur publie son trajet retour : l&apos;autocar entier, à prix fixe,
+          pour votre groupe. Le premier qui réserve est servi, et le transporteur valide avant confirmation.
         </p>
 
         <div className="space-y-3.5">
@@ -63,8 +71,8 @@ export default async function RetoursPage() {
                   {r.depart_adresse} <span className="text-blanc-faint font-sans normal-case font-normal">→</span> {r.arrivee_adresse}
                 </span>
                 <span className="font-mono text-xl font-semibold text-ambre-fort">
-                  {Number(r.prix_fixe).toLocaleString("fr-FR")} €
-                  <span className="text-[11px] text-blanc-faint uppercase ml-1.5">prix fixe</span>
+                  {FEATURES.fraisService ? euros(calculFrais(Number(r.prix_fixe)).total) : `${Number(r.prix_fixe).toLocaleString("fr-FR")} €`}
+                  <span className="text-[11px] text-blanc-faint uppercase ml-1.5">{FEATURES.fraisService ? "frais de service inclus" : "prix fixe"}</span>
                 </span>
               </div>
               <p className="font-mono text-xs text-blanc-faint mb-4">
@@ -75,18 +83,19 @@ export default async function RetoursPage() {
               <div className="border-t border-ligne pt-4">
                 <ReserverRetourButton
                   retourId={r.id}
-                  initialStatut={(resaMap.get(r.id) as "en_attente" | "validee" | "refusee" | undefined) ?? "idle"}
+                  initialStatut={(resaMap.get(r.id)?.statut as "en_attente" | "validee" | "refusee" | undefined) ?? "idle"}
                 />
               </div>
             </div>
           ))}
-          {!list.length && <p className="text-blanc-dim">Aucun retour à vide disponible actuellement.</p>}
+          {!list.length && <p className="text-blanc-dim">Aucun retour à vide publié pour le moment. Créez une alerte ci-dessous pour être prévenu du prochain.</p>}
         </div>
 
-        <p className="mt-6 text-[13px] text-blanc-dim bg-vert-dim border border-vert/30 rounded-sm px-4 py-3">
-          Un trajet demandé n&apos;est proposé à personne d&apos;autre le temps que le
-          transporteur valide votre réservation — commission réduite sur ces trajets.
+        <p className="mt-6 mb-10 text-[13px] text-blanc-dim bg-vert-dim border border-vert/30 rounded-sm px-4 py-3">
+          Un trajet demandé n&apos;est proposé à personne d&apos;autre le temps que le transporteur valide votre réservation.
         </p>
+
+        <AlerteRetour connecte={!!user} alertes={(mesAlertes ?? []) as Alerte[]} />
       </main>
     </>
   );

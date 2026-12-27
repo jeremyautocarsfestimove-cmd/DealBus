@@ -10,7 +10,6 @@ import { NOTIF_FROM, REPLY_TO } from "@/lib/expediteur";
 function commissionTaux(prix: number, source: "devis" | "enchere" | "retour_vide"): number {
   let t = prix <= 2000 ? 9 : prix <= 5000 ? 7 : 5;
   if (source === "enchere") t -= 1;
-  if (source === "retour_vide") t -= 2;
   return Math.max(t, 3);
 }
 

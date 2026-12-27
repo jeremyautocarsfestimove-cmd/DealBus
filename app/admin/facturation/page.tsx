@@ -120,7 +120,7 @@ export default async function FacturationPage() {
                 <tr key={f.id}>
                   <td className="font-mono text-[12px]">{f.numero ?? "—"}</td>
                   <td><Link href={`/admin/transporteurs/${f.transporteur_id}`} className="hover:underline">{f.transporteur?.raison_sociale ?? "—"}</Link></td>
-                  <td className="font-mono text-[12px] whitespace-nowrap">{f.mission?.demande?.numero ? `#${f.mission.demande.numero}` : "retour"} · {jour(f.date_transport)}</td>
+                  <td className="font-mono text-[12px] whitespace-nowrap">{f.mission?.demande?.numero ? `#${f.mission.demande.numero}` : f.mission_confrere_id ? "confrères" : "retour"} · {jour(f.date_transport)}</td>
                   <td className="text-right font-mono">{euro2(Number(f.montant_ht))}</td>
                   <td className="text-right font-mono font-semibold">{euro2(Number(f.montant_ttc))}</td>
                   <td className="whitespace-nowrap">
