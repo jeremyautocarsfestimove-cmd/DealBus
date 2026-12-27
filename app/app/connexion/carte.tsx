@@ -9,9 +9,12 @@ const r1 = (n: number) => Math.round(n * 10) / 10;
 export function CarteFrance({ couverts, sieges }: { couverts: Set<string>; sieges: Record<string, number> }) {
   const pts: Point[] = DEPARTEMENTS.filter(([id]) => sieges[id]).map(([id, x, y]) => ({ x, y, n: sieges[id] })).sort((a, b) => a.y - b.y);
 
+  const rang = new Map(DEPARTEMENTS.filter(([id]) => couverts.has(id)).sort((a, b) => a[2] - b[2]).map(([id], k) => [id, k] as const));
+
   return (
     <svg className="france" viewBox={VUE_FRANCE} role="img" aria-label={`Carte de France : ${couverts.size} départements couverts, ${pts.length} départements où un transporteur est installé`}>
-      <g>{DEPARTEMENTS.map(([id, , , d]) => <path key={id} className={couverts.has(id) ? "d on" : "d"} d={d} />)}</g>
+      {/* Les départements desservis s'allument et s'éteignent en orange clair, en vague du nord au sud */}
+      <g>{DEPARTEMENTS.map(([id, , , d]) => <path key={id} className={couverts.has(id) ? "d on" : "d"} style={couverts.has(id) ? ({ "--j": rang.get(id) ?? 0 } as React.CSSProperties) : undefined} d={d} />)}</g>
       <g>
         {pts.map((p, k) => {
           const r = r1(3.4 + Math.min(p.n, 5) * 0.7);

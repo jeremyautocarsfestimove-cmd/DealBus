@@ -55,14 +55,30 @@ export function AppNatif() {
   }, [chemin]);
 
   // ----- Verrouillage par Face ID ou empreinte -----
-  async function deverrouiller() {
+  // Une seule vérification à la fois. Lancée trop tôt (appli pas encore au premier plan), iOS l'annule :
+  // on attend donc que l'appli soit visible, et on réessaie une fois si le système a coupé la demande.
+  const enCours = useRef(false);
+  const [detail, setDetail] = useState("");
+  async function deverrouiller(essai = 0) {
     const bio = cap()?.Plugins?.NativeBiometric;
     if (!bio) { setVerrou(false); return; }
-    setEchec(false);
+    if (enCours.current) return;
+    enCours.current = true;
+    setEchec(false); setDetail("");
     try {
+      if (document.visibilityState !== "visible") await new Promise<void>((ok) => { const v = () => { if (document.visibilityState === "visible") { document.removeEventListener("visibilitychange", v); ok(); } }; document.addEventListener("visibilitychange", v); });
+      await new Promise((ok) => setTimeout(ok, essai ? 900 : 600));
       await bio.verifyIdentity({ reason: "Déverrouiller DealBus", title: "DealBus", useFallback: true });
+      enCours.current = false;
       setVerrou(false);
-    } catch { setEchec(true); }
+    } catch (e: any) {
+      enCours.current = false;
+      const code = String(e?.code ?? "");
+      // 11, 13 et annulation par le système : la demande n'a pas pu s'afficher, pas un refus de la personne
+      if (!essai && (code === "11" || code === "13" || code === "15" || /system|interactive|foreground/i.test(String(e?.message ?? "")))) { deverrouiller(1); return; }
+      setDetail([e?.message, code && `code ${code}`].filter(Boolean).join(", "));
+      setEchec(true);
+    }
   }
 
   useEffect(() => {
@@ -91,8 +107,8 @@ export function AppNatif() {
     <div className="app-verrou" role="dialog" aria-modal="true" aria-label="Appli verrouillée">
       <svg viewBox="0 0 58 58" aria-hidden="true"><rect x="10" y="12" width="38" height="36" rx="7" fill="none" stroke="#E8750A" strokeWidth="3.4" /><path d="M14 30V19q0-3 3-3h24q3 0 3 3v11z" fill="#E8750A" opacity=".28" /><line x1="14" y1="30" x2="44" y2="30" stroke="#E8750A" strokeWidth="2.8" /><circle cx="20.5" cy="39" r="3.6" fill="#E8750A" /><circle cx="37.5" cy="39" r="3.6" fill="#E8750A" /></svg>
       <b>DealBus est verrouillé</b>
-      {echec && <p>La vérification n&apos;a pas abouti.</p>}
-      <button type="button" onClick={deverrouiller}>Déverrouiller</button>
+      {echec && <p>La vérification n&apos;a pas abouti.{detail ? ` (${detail})` : ""}</p>}
+      <button type="button" onClick={() => deverrouiller()}>Déverrouiller</button>
       <button type="button" className="lien" onClick={deconnecter}>Se déconnecter</button>
     </div>
   );

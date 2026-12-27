@@ -812,3 +812,11 @@ html.app-ouvre:not(:has(.appli .ouv))::after{animation:ouv-relais .1s linear 8s 
 .appli .plan .j.p-bande:not(.p-deb):not(.p-fin) b{background:none;color:var(--orange-t)}
 .appli .plan .j.p-bande.p-sel b{background:var(--encre);color:#fff}
 .appli .mission-p .t i{font-style:normal;color:var(--orange)}
+
+/* Écran 1 : les départements desservis respirent en orange clair */
+@keyframes o-dep{0%,100%{fill:#fff}45%,60%{fill:#FFDDB5}}
+.appli .accueil1 .france .d.on{animation:o-dep 4.2s ease-in-out infinite;animation-delay:calc(.6s + var(--j,0)*55ms)}
+.appli .anime .france .d.on{animation-delay:calc(4.2s + var(--j,0)*55ms)}
+@media (prefers-reduced-motion:reduce){.appli .accueil1 .france .d.on{animation:none;fill:#FFE9D0}}
+/* Animation d'ouverture : le bandeau gris de la barre d'état ne doit pas passer par-dessus l'orange */
+html.app-ouvre body::before,html.app-fond body::before,html:has(.appli .ouv) body::before{display:none!important}
