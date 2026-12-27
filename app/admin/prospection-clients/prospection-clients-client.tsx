@@ -7,7 +7,17 @@ import { EnvoiAuto } from "@/components/admin/EnvoiAuto";
 type Prospect = {
   id: string; email: string; nom: string | null; departement: string | null;
   statut: string; envoye_le: string | null; erreur: string | null;
-  relance_le: string | null; nb_relances: number | null;
+  relance_le: string | null; nb_relances: number | null; cible: string | null;
+};
+
+type Cible = "toutes" | "ecole" | "mairie";
+const CIBLES: { id: Cible; label: string }[] = [
+  { id: "toutes", label: "Toutes" }, { id: "ecole", label: "Écoles" }, { id: "mairie", label: "Mairies" },
+];
+const ETIQUETTES: Record<string, { label: string; classe: string }> = {
+  ecole: { label: "École", classe: "bg-[#FFF4E0] text-[#B26A00]" },
+  mairie: { label: "Mairie", classe: "bg-[#E8EEFF] text-[#3451B2]" },
+  groupe: { label: "Autre", classe: "bg-[#EEF0F4] text-[#4A5060]" },
 };
 
 const STATUTS: Record<string, { label: string; classe: string }> = {
@@ -23,6 +33,7 @@ export function ProspectionClientsClient() {
   const [prospects, setProspects] = useState<Prospect[]>([]);
   const [stats, setStats] = useState<Record<string, number>>({ a_contacter: 0, envoye: 0, stop: 0, erreur: 0, inscrit: 0 });
   const [filtre, setFiltre] = useState<string>("tous");
+  const [cible, setCible] = useState<Cible>("toutes");
   const [recherche, setRecherche] = useState("");
   const [limite, setLimite] = useState(40);
   const [occupied, setOccupied] = useState<string | null>(null);
@@ -35,19 +46,21 @@ export function ProspectionClientsClient() {
   const chargerStats = useCallback(async () => {
     const statuts = ["a_contacter", "envoye", "stop", "erreur", "inscrit"] as const;
     const counts = await Promise.all(
-      statuts.map((s) =>
-        supabase.from("prospects_clients").select("*", { count: "exact", head: true }).eq("statut", s)
-      )
+      statuts.map((s) => {
+        const q = supabase.from("prospects_clients").select("*", { count: "exact", head: true }).eq("statut", s);
+        return cible === "toutes" ? q : q.eq("cible", cible);
+      })
     );
     const s: Record<string, number> = {};
     statuts.forEach((k, i) => { s[k] = counts[i].count ?? 0; });
     setStats(s);
-  }, [supabase]);
+  }, [supabase, cible]);
 
   // Liste filtrée côté serveur (200 lignes maximum affichées).
   const chargerListe = useCallback(async () => {
     let q = supabase.from("prospects_clients").select("*");
     if (filtre !== "tous") q = q.eq("statut", filtre);
+    if (cible !== "toutes") q = q.eq("cible", cible);
     const terme = recherche.trim();
     if (terme) {
       const t = terme.replaceAll("%", "").replaceAll(",", " ");
@@ -55,7 +68,7 @@ export function ProspectionClientsClient() {
     }
     const { data } = await q.order("created_at", { ascending: true }).limit(200);
     setProspects((data ?? []) as Prospect[]);
-  }, [supabase, filtre, recherche]);
+  }, [supabase, filtre, cible, recherche]);
 
   const charger = useCallback(async () => {
     await Promise.all([chargerStats(), chargerListe()]);
@@ -122,8 +135,8 @@ export function ProspectionClientsClient() {
   // ---------- Envoi d'une vague ----------
   function demanderVague() {
     setDialogue({
-      titre: "Envoyer une vague ?",
-      lignes: [`L'email de prospection partira aux ${Math.min(limite, stats.a_contacter)} prochains prospects « À contacter ».`],
+      titre: cible === "ecole" ? "Envoyer une vague aux écoles ?" : cible === "mairie" ? "Envoyer une vague aux mairies ?" : "Envoyer une vague ?",
+      lignes: [`L'email de prospection partira aux ${Math.min(limite, stats.a_contacter)} prochaines fiches « À contacter » (cible : ${CIBLES.find((c) => c.id === cible)!.label.toLowerCase()}).`],
       action: envoyerVague,
     });
   }
@@ -135,7 +148,7 @@ export function ProspectionClientsClient() {
       const r = await fetch("/api/admin/prospection-clients", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "envoyer", limite }),
+        body: JSON.stringify({ action: "envoyer", limite, cible }),
       });
       const res = await r.json();
       if (!r.ok) throw new Error(res.error ?? "envoi impossible");
@@ -149,7 +162,7 @@ export function ProspectionClientsClient() {
   }
 
   // ---------- Envoi de test ----------
-  async function envoyerTest() {
+  async function envoyerTest(version: "ecole" | "mairie") {
     if (!emailTest.trim()) return;
     setOccupied("test");
     setMessage(null);
@@ -157,11 +170,11 @@ export function ProspectionClientsClient() {
       const r = await fetch("/api/admin/prospection-clients", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "test", email: emailTest }),
+        body: JSON.stringify({ action: "test", email: emailTest, cible: version }),
       });
       const res = await r.json();
       if (!r.ok) throw new Error(res.error ?? "envoi impossible");
-      setMessage(`✉️ Email de test envoyé à ${res.envoye_a} (objet préfixé [TEST]) — vérifiez la boîte de réception.`);
+      setMessage(`✉️ Test version ${version === "ecole" ? "école" : "mairie"} envoyé à ${res.envoye_a} (objet préfixé [TEST]) — vérifiez la boîte de réception.`);
     } catch (e) {
       setMessage(`❌ ${(e as Error).message}`);
     } finally {
@@ -234,6 +247,17 @@ export function ProspectionClientsClient() {
 
       <EnvoiAuto liste="clients" />
 
+      {/* ---------- Cible : compteurs, liste et vague manuelle ---------- */}
+      <div className="flex flex-wrap items-center gap-2 mb-4" role="group" aria-label="Cible">
+        {CIBLES.map((c) => (
+          <button key={c.id} type="button" aria-pressed={cible === c.id} onClick={() => setCible(c.id)}
+            className={cible === c.id ? "btn-primary" : "btn-ghost"}>
+            {c.label}
+          </button>
+        ))}
+        <span className="text-sm text-blanc-dim">Filtre les compteurs, la liste et la vague manuelle.</span>
+      </div>
+
       {/* ---------- Actions ---------- */}
       <div className="card mb-8">
         <div className="flex flex-wrap items-end gap-5">
@@ -246,10 +270,7 @@ export function ProspectionClientsClient() {
               Colonnes détectées automatiquement : email (obligatoire), nom/société/association, département.
             </p>
           </div>
-          <div className="ml-auto flex items-end gap-3">
-            <a href="/api/admin/prospection-clients?preview=1" target="_blank" className="btn-ghost">
-              Prévisualiser l&apos;email
-            </a>
+          <div className="ml-auto flex flex-wrap items-end gap-3">
             <div>
               <label className="label">Taille de vague</label>
               <div className="flex items-center gap-2">
@@ -274,7 +295,7 @@ export function ProspectionClientsClient() {
             <button className="btn-primary disabled:opacity-50"
               disabled={occupied !== null || !stats.a_contacter}
               onClick={demanderVague}>
-              {occupied === "envoi" ? "Envoi en cours…" : `Envoyer une vague →`}
+              {occupied === "envoi" ? "Envoi en cours…" : cible === "ecole" ? "Envoyer aux écoles →" : cible === "mairie" ? "Envoyer aux mairies →" : "Envoyer une vague →"}
             </button>
           </div>
         </div>
@@ -282,14 +303,20 @@ export function ProspectionClientsClient() {
           <div className="flex-1 min-w-[240px]">
             <label className="label">Envoyer un email de test à une adresse</label>
             <input className="input w-full" type="email" placeholder="votre@adresse.fr"
-              value={emailTest} onChange={(e) => setEmailTest(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && envoyerTest()} />
+              value={emailTest} onChange={(e) => setEmailTest(e.target.value)} />
           </div>
           <button className="btn-ghost disabled:opacity-50"
             disabled={occupied !== null || !emailTest.trim()}
-            onClick={envoyerTest}>
-            {occupied === "test" ? "Envoi…" : "Envoyer le test"}
+            onClick={() => envoyerTest("ecole")}>
+            {occupied === "test" ? "Envoi…" : "Tester version école"}
           </button>
+          <button className="btn-ghost disabled:opacity-50"
+            disabled={occupied !== null || !emailTest.trim()}
+            onClick={() => envoyerTest("mairie")}>
+            {occupied === "test" ? "Envoi…" : "Tester version mairie"}
+          </button>
+          <a href="/api/admin/prospection-clients?preview=1&cible=ecole" target="_blank" className="btn-ghost">Aperçu école</a>
+          <a href="/api/admin/prospection-clients?preview=1&cible=mairie" target="_blank" className="btn-ghost">Aperçu mairie</a>
         </div>
         {message && (
           <p className="font-mono text-xs text-blanc-dim border-t border-ligne mt-5 pt-4">{message}</p>
@@ -315,6 +342,7 @@ export function ProspectionClientsClient() {
             <tr className="border-b border-ligne font-mono text-[10.5px] uppercase tracking-wider text-blanc-faint">
               <th className="text-left px-5 py-3">Email</th>
               <th className="text-left px-5 py-3">Nom / Association</th>
+              <th className="text-left px-5 py-3">Cible</th>
               <th className="text-left px-5 py-3">Dépt</th>
               <th className="text-left px-5 py-3">Statut</th>
               <th className="text-left px-5 py-3">Envoyé le</th>
@@ -326,6 +354,11 @@ export function ProspectionClientsClient() {
               <tr key={p.id} className="border-b border-ligne/50 last:border-0">
                 <td className="px-5 py-2.5 font-mono text-[12.5px]">{p.email}</td>
                 <td className="px-5 py-2.5 text-blanc-dim">{p.nom ?? "—"}</td>
+                <td className="px-5 py-2.5">
+                  <span className={`inline-block rounded-sm px-2 py-0.5 font-mono text-[10.5px] uppercase tracking-wide ${ETIQUETTES[p.cible ?? "groupe"]?.classe ?? ""}`}>
+                    {ETIQUETTES[p.cible ?? "groupe"]?.label ?? "Autre"}
+                  </span>
+                </td>
                 <td className="px-5 py-2.5 font-mono text-[12.5px]">{p.departement ?? "—"}</td>
                 <td className="px-5 py-2.5">
                   <span className={`inline-block rounded-sm px-2 py-0.5 font-mono text-[10.5px] uppercase tracking-wide ${STATUTS[p.statut]?.classe ?? ""}`}
@@ -356,8 +389,8 @@ export function ProspectionClientsClient() {
               </tr>
             ))}
             {!visibles.length && (
-              <tr><td colSpan={6} className="px-5 py-10 text-center text-blanc-faint">
-                Aucun prospect{filtre !== "tous" ? " dans ce statut" : " — importez votre premier fichier CSV ci-dessus"}.
+              <tr><td colSpan={7} className="px-5 py-10 text-center text-blanc-faint">
+                Aucun prospect{filtre !== "tous" || cible !== "toutes" ? " pour ce filtre" : " — importez votre premier fichier CSV ci-dessus"}.
               </td></tr>
             )}
           </tbody>

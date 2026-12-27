@@ -5,21 +5,22 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { CAMPAGNE_FROM, REPLY_TO } from "@/lib/expediteur";
 import { enTetesDesinscription, lienDesinscription, TABLE, type Liste } from "@/lib/desinscription";
 import { sujetProspection, texteProspection, htmlProspection } from "@/lib/prospection";
-import { sujetProspectionClient, texteProspectionClient, htmlProspectionClient } from "@/lib/prospection-clients";
+import { sujetProspectionClient, texteProspectionClient, htmlProspectionClient, type CibleEnvoi } from "@/lib/prospection-clients";
 
 export type ResultatVague = { envoyes: number; erreurs: number; note?: string };
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-export async function envoyerVague(admin: SupabaseClient<any, any, any>, liste: Liste, limite: number): Promise<ResultatVague> {
+export async function envoyerVague(admin: SupabaseClient<any, any, any>, liste: Liste, limite: number, cible: CibleEnvoi = "toutes"): Promise<ResultatVague> {
   if (!process.env.RESEND_API_KEY) return { envoyes: 0, erreurs: 0, note: "RESEND_API_KEY non configurée" };
   const table = TABLE[liste];
-  const colonnes = liste === "clients" ? "id, email, nom, departement" : "id, email, societe, departement";
-  const { data: cibles } = await admin
-    .from(table).select(colonnes)
-    .eq("statut", "a_contacter")
+  const colonnes = liste === "clients" ? "id, email, nom, departement, cible" : "id, email, societe, departement";
+  let requete = admin.from(table).select(colonnes).eq("statut", "a_contacter");
+  if (liste === "clients" && cible !== "toutes") requete = requete.eq("cible", cible);
+  const { data: cibles, error: erreurLecture } = await requete
     .order("created_at", { ascending: true })
     .limit(limite);
 
+  if (erreurLecture) return { envoyes: 0, erreurs: 0, note: `lecture impossible : ${erreurLecture.message}` };
   if (!cibles?.length) return { envoyes: 0, erreurs: 0, note: "aucun prospect à contacter" };
 
   const resend = new Resend(process.env.RESEND_API_KEY);

@@ -4,13 +4,19 @@
 // « Mairie - Commune », « Établissement · Commune », ou autre groupe.
 // Images en JPG et PNG dans /public/img/mail : Outlook n'affiche pas le WebP.
 
-export type ProspectClient = { email: string; lien?: string | null; nom?: string | null; departement?: string | null };
+export type ProspectClient = { email: string; lien?: string | null; nom?: string | null; departement?: string | null; cible?: string | null };
 
 type Cible = "mairie" | "ecole" | "groupe";
 
+// Choix proposé dans l'admin pour les vagues et l'envoi automatique.
+export type CibleEnvoi = "toutes" | "ecole" | "mairie";
+export const estCibleEnvoi = (v: unknown): v is CibleEnvoi => v === "toutes" || v === "ecole" || v === "mairie";
+
 const SITE = "https://dealbus.fr";
 
+// La base calcule la même chose dans la colonne « cible » (migration 0032).
 function cible(p: ProspectClient): Cible {
+  if (p.cible === "mairie" || p.cible === "ecole" || p.cible === "groupe") return p.cible;
   const nom = p.nom ?? "";
   if (/^mairie/i.test(nom)) return "mairie";
   if (nom.includes(" · ") || /[ée]cole|coll[èe]ge|lyc[ée]e|scolaire/i.test(nom)) return "ecole";

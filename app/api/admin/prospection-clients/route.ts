@@ -8,6 +8,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import {
   sujetProspectionClient, texteProspectionClient, htmlProspectionClient,
   sujetRelanceClient, texteRelanceClient, htmlRelanceClient,
+  estCibleEnvoi, type CibleEnvoi,
 } from "@/lib/prospection-clients";
 
 export const maxDuration = 60;
@@ -18,6 +19,18 @@ const perso = (p: any) => ({ ...p, lien: lienDesinscription("clients", p.id ?? I
 const entetes = (p: any) => enTetesDesinscription("clients", p.id ?? ID_TEST);
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
+
+// Fiche d'exemple pour l'aperçu et le test : le prochain prospect de la cible demandée.
+async function exemple(admin: ReturnType<typeof createAdminClient>, cible: CibleEnvoi) {
+  let q = admin.from("prospects_clients").select("email, nom, departement, cible").eq("statut", "a_contacter");
+  if (cible !== "toutes") q = q.eq("cible", cible);
+  const { data } = await q.order("created_at", { ascending: true }).limit(1).maybeSingle();
+  return data ?? {
+    email: "contact@exemple.fr", departement: "76",
+    nom: cible === "ecole" ? "Ecole primaire · Rouen" : cible === "mairie" ? "Mairie - Rouen" : "Association Exemple",
+    cible: cible === "toutes" ? "groupe" : cible,
+  };
+}
 
 // Toutes les actions exigent un compte admin authentifié.
 async function verifierAdmin() {
@@ -41,10 +54,8 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "?preview=1 attendu" }, { status: 400 });
   }
   const admin = createAdminClient();
-  const { data: premier } = await admin
-    .from("prospects_clients").select("email, nom, departement")
-    .eq("statut", "a_contacter").limit(1).maybeSingle();
-  const echantillon = premier ?? { email: "contact@exemple.fr", nom: "Association Exemple", departement: "76" };
+  const cible = url.searchParams.get("cible");
+  const echantillon = await exemple(admin, estCibleEnvoi(cible) ? cible : "toutes");
   const sujet = sujetProspectionClient(perso(echantillon));
   const bandeau = `<div style="background:#12151B;color:#F5F2EA;font-family:Consolas,monospace;font-size:12px;padding:12px 20px;">
     APERÇU — Objet : <strong style="color:#E8A63D;">${sujet}</strong>
@@ -103,8 +114,11 @@ export async function POST(req: Request) {
     if (!process.env.RESEND_API_KEY) {
       return NextResponse.json({ error: "RESEND_API_KEY non configurée" }, { status: 500 });
     }
+    if (!estCibleEnvoi(body.cible)) {
+      return NextResponse.json({ error: "cible inconnue : rechargez la page" }, { status: 400 });
+    }
     const limite = Math.min(Math.max(Number(body.limite) || 40, 1), 1000);
-    const r = await envoyerVague(admin, "clients", limite);
+    const r = await envoyerVague(admin, "clients", limite, body.cible);
     return NextResponse.json({ ok: true, ...r });
   }
 
@@ -117,14 +131,7 @@ export async function POST(req: Request) {
     if (!EMAIL_RE.test(email)) {
       return NextResponse.json({ error: "adresse email invalide" }, { status: 400 });
     }
-    const { data: premier } = await admin
-      .from("prospects_clients").select("nom, departement")
-      .eq("statut", "a_contacter").limit(1).maybeSingle();
-    const echantillon = {
-      email,
-      nom: premier?.nom ?? "Association Exemple",
-      departement: premier?.departement ?? "76",
-    };
+    const echantillon = { ...(await exemple(admin, estCibleEnvoi(body.cible) ? body.cible : "toutes")), email };
     const resend = new Resend(process.env.RESEND_API_KEY);
     const from = CAMPAGNE_FROM;
     const { error } = await resend.emails.send({
@@ -147,7 +154,7 @@ export async function POST(req: Request) {
     }
     const email = String(body.email ?? "").trim().toLowerCase();
     const { data: p } = await admin
-      .from("prospects_clients").select("id, email, nom, departement, statut, nb_relances")
+      .from("prospects_clients").select("id, email, nom, departement, cible, statut, nb_relances")
       .eq("email", email).maybeSingle();
     if (!p) return NextResponse.json({ error: "prospect introuvable" }, { status: 404 });
     if (p.statut !== "envoye") {

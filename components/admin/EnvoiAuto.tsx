@@ -2,9 +2,17 @@
 
 import { useCallback, useEffect, useState } from "react";
 
+type Cible = "toutes" | "ecole" | "mairie";
+const CIBLES: { id: Cible; label: string; phrase: string }[] = [
+  { id: "toutes", label: "Toutes", phrase: "prospects" },
+  { id: "ecole", label: "Écoles", phrase: "écoles" },
+  { id: "mairie", label: "Mairies", phrase: "mairies" },
+];
+
 type Etat = {
   installe: boolean; actif: boolean; par_jour: number;
-  dernier_envoi: string | null; dernier_resultat: string | null; restants: number;
+  dernier_envoi: string | null; dernier_resultat: string | null; cible: Cible;
+  restants: Record<Cible, number>;
 };
 
 // Bloc « Envoi automatique » des pages de prospection : active ou coupe la
@@ -13,6 +21,7 @@ export function EnvoiAuto({ liste }: { liste: "clients" | "transporteurs" }) {
   const [etat, setEtat] = useState<Etat | null>(null);
   const [actif, setActif] = useState(false);
   const [parJour, setParJour] = useState(30);
+  const [cible, setCible] = useState<Cible>("toutes");
   const [occupe, setOccupe] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -20,7 +29,7 @@ export function EnvoiAuto({ liste }: { liste: "clients" | "transporteurs" }) {
     const res = await fetch(`/api/admin/campagnes-auto?liste=${liste}`).then((r) => r.json()).catch(() => null);
     if (!res?.ok) return;
     setEtat(res);
-    if (res.installe) { setActif(res.actif); setParJour(res.par_jour); }
+    if (res.installe) { setActif(res.actif); setParJour(res.par_jour); setCible(res.cible); }
   }, [liste]);
 
   useEffect(() => { charger(); }, [charger]);
@@ -29,13 +38,13 @@ export function EnvoiAuto({ liste }: { liste: "clients" | "transporteurs" }) {
     setOccupe(true); setMessage(null);
     const res = await fetch("/api/admin/campagnes-auto", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ liste, actif: nouvelActif, par_jour: parJour }),
+      body: JSON.stringify({ liste, actif: nouvelActif, par_jour: parJour, cible }),
     }).then((r) => r.json()).catch(() => ({ error: "réseau indisponible" }));
     setOccupe(false);
     if (res.error) { setMessage(`❌ ${res.error}`); return; }
-    setActif(res.actif); setParJour(res.par_jour);
+    setActif(res.actif); setParJour(res.par_jour); setCible(res.cible);
     setMessage(res.actif
-      ? `Envoi automatique activé : ${res.par_jour} e-mails par jour, du lundi au vendredi.`
+      ? `Envoi automatique activé : ${res.par_jour} e-mails par jour, du lundi au vendredi${liste === "clients" ? ` (cible : ${CIBLES.find((c) => c.id === res.cible)?.label.toLowerCase()})` : ""}.`
       : "Envoi automatique coupé.");
     charger();
   }
@@ -53,7 +62,11 @@ export function EnvoiAuto({ liste }: { liste: "clients" | "transporteurs" }) {
     );
   }
 
-  const jours = etat.restants > 0 ? Math.ceil(etat.restants / Math.max(parJour, 1)) : 0;
+  const restants = etat.restants[cible];
+  const phrase = CIBLES.find((c) => c.id === cible)!.phrase;
+  const enregistre = CIBLES.find((c) => c.id === etat.cible)!.phrase;
+  const modifie = cible !== etat.cible || parJour !== etat.par_jour;
+  const jours = restants > 0 ? Math.ceil(restants / Math.max(parJour, 1)) : 0;
 
   return (
     <div className="card mb-8">
@@ -62,10 +75,18 @@ export function EnvoiAuto({ liste }: { liste: "clients" | "transporteurs" }) {
           <p className="label">Envoi automatique, du lundi au vendredi</p>
           <p className="text-sm text-blanc-dim">
             {actif
-              ? `Activé. Chaque matin vers 9 h, ${parJour} e-mails partent aux prochains prospects « à contacter ».`
+              ? `Activé. Chaque matin vers 9 h, ${etat.par_jour} e-mails partent aux prochaines fiches « à contacter » (${enregistre}).`
               : "Coupé. Aucun e-mail ne part tout seul."}
           </p>
         </div>
+        {liste === "clients" && (
+          <div>
+            <label className="label" htmlFor="cible-auto">Cible</label>
+            <select id="cible-auto" className="input" value={cible} onChange={(e) => setCible(e.target.value as Cible)}>
+              {CIBLES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
+            </select>
+          </div>
+        )}
         <div>
           <label className="label">E-mails par jour</label>
           <input type="number" min={1} max={200} step={1} className="input w-28"
@@ -74,7 +95,7 @@ export function EnvoiAuto({ liste }: { liste: "clients" | "transporteurs" }) {
         </div>
         {actif ? (
           <>
-            <button className="btn-ghost disabled:opacity-50" disabled={occupe} onClick={() => enregistrer(true)}>
+            <button className={`${modifie ? "btn-primary" : "btn-ghost"} disabled:opacity-50`} disabled={occupe || !modifie} onClick={() => enregistrer(true)}>
               Enregistrer
             </button>
             <button className="btn-ghost disabled:opacity-50" disabled={occupe} onClick={() => enregistrer(false)}>
@@ -88,7 +109,7 @@ export function EnvoiAuto({ liste }: { liste: "clients" | "transporteurs" }) {
         )}
       </div>
       <p className="font-mono text-[10.5px] text-blanc-faint border-t border-ligne mt-5 pt-3">
-        {etat.restants.toLocaleString("fr-FR")} prospects à contacter
+        {restants.toLocaleString("fr-FR")} {phrase} à contacter
         {jours > 0 ? `, soit environ ${jours.toLocaleString("fr-FR")} jours ouvrés à ce rythme.` : "."}
         {etat.dernier_envoi
           ? ` Dernier envoi automatique : ${new Date(etat.dernier_envoi).toLocaleString("fr-FR", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })} (${etat.dernier_resultat ?? "sans détail"}).`
