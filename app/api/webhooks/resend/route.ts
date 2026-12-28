@@ -81,5 +81,8 @@ export async function POST(req: Request) {
   await admin.from("prospects_clients").update(nouveau)
     .in("email", destinataires).neq("statut", "inscrit");
 
+  // Newsletter : une adresse en échec ou une plainte ne reçoit plus rien.
+  await admin.from("newsletter_abonnes").update({ statut: nouveau.statut }).in("email", destinataires);
+
   return NextResponse.json({ ok: true, traites: destinataires.length });
 }

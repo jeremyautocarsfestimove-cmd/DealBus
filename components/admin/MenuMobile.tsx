@@ -42,6 +42,7 @@ const ECRANS: [string, string, string][] = [
   ["/admin/avis", "Avis", "/admin/plus"],
   ["/admin/prospection-clients", "Prospection clients", "/admin/plus"],
   ["/admin/prospection", "Prospection transporteurs", "/admin/plus"],
+  ["/admin/newsletter", "Newsletter", "/admin/plus"],
   ["/admin/reseaux", "Réseaux sociaux", "/admin/plus"],
   ["/admin/parametres", "Paramètres", "/admin/plus"],
 ];

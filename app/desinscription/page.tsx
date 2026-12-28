@@ -27,7 +27,7 @@ export default async function DesinscriptionPage({
       <section className="flex-1 flex items-center">
         <div className="max-w-xl mx-auto px-7 py-16 w-full">
           {valide ? (
-            <Confirmer requete={`l=${l}&i=${i}&k=${k}`} />
+            <Confirmer requete={`l=${l}&i=${i}&k=${k}`} newsletter={l === "n"} />
           ) : (
             <>
               <h1 className="h-display text-[clamp(2rem,5vw,3rem)] leading-[1.05] mb-5">Ce lien n&apos;est plus valable.</h1>

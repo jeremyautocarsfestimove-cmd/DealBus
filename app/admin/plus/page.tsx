@@ -24,6 +24,7 @@ export default async function PlusPage() {
     { href: "/admin/avis", titre: "Avis", detail: "Avis laissés par les clients" },
     { href: "/admin/prospection-clients", titre: "Prospection clients", detail: "Organisateurs de sorties" },
     { href: "/admin/prospection", titre: "Prospection transporteurs", detail: "Autocaristes à inviter" },
+    { href: "/admin/newsletter", titre: "Newsletter", detail: "Numéros du mois et abonnés" },
     { href: "/admin/reseaux", titre: "Réseaux sociaux", detail: "Publications" },
     { href: "/admin/retours", titre: "Retours à vide", detail: "Trajets proposés" },
     { href: "/admin/parametres", titre: "Paramètres", detail: "Maintenance, distances, Qonto", alerte: maintenance.actif ? "Site en travaux" : undefined },

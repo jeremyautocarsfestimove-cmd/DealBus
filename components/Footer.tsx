@@ -2,6 +2,7 @@ import Link from "next/link";
 import { FEATURES } from "@/lib/features";
 import { DEPARTEMENTS } from "@/lib/departements";
 import { REGIONS } from "@/lib/regions";
+import { NewsletterForm } from "@/components/NewsletterForm";
 import { getReseauxActifs } from "@/lib/reseaux";
 import type { ReseauCle } from "@/lib/reseaux-def";
 
@@ -41,6 +42,13 @@ export async function Footer() {
 
   return (
     <footer className="sombre bg-asphalte text-blanc border-t border-ligne">
+      <div className="max-w-6xl mx-auto px-7 pt-12 pb-10 grid md:grid-cols-2 gap-6 md:gap-12 items-center border-b border-ligne">
+        <div>
+          <p className="text-xl font-semibold leading-snug">Une idée de sortie en car par mois</p>
+          <p className="text-sm text-blanc-dim mt-1.5">Avec des prix relevés sur de vrais devis.</p>
+        </div>
+        <NewsletterForm />
+      </div>
       <div className="max-w-6xl mx-auto px-7 py-14 grid grid-cols-2 md:grid-cols-4 gap-x-8 gap-y-10">
         <div>
           <p className={colTitre}>DealBus</p>

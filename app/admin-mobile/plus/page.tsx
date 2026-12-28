@@ -45,6 +45,7 @@ export default async function AppAdminPlus() {
           <Link href="/admin/facturation" className="rang"><Rang icone="doc" titre="Facturation" detail={retard ? `${retard} en retard` : ""} /></Link>
           <Link href={site("prospection")} className="rang"><Rang icone="bus" titre="Prospection transporteurs" /></Link>
           <Link href={site("prospection-clients")} className="rang"><Rang icone="compte" titre="Prospection clients" /></Link>
+          <Link href={site("newsletter")} className="rang"><Rang icone="envoi" titre="Newsletter" /></Link>
           <Link href={site("reseaux")} className="rang"><Rang icone="doc" titre="Réseaux sociaux" /></Link>
         </div>
         <div className="groupe">

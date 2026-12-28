@@ -75,6 +75,7 @@ export const ORIGINES: Record<string, string> = {
   "mail-mairie": "Mail mairies", "mail-asso": "Mail transféré à une association",
   "mail-ecole": "Mail écoles", "mail-groupe": "Mail groupes",
   "relance-mairie": "Relance mairies", "relance-ecole": "Relance écoles", "relance-groupe": "Relance groupes",
+  "newsletter": "Newsletter",
 };
 
 // ---------- Mise en page commune ----------
@@ -89,6 +90,8 @@ const bouton = (lien: string) => `<table role="presentation" width="100%" cellpa
 function piedTexte(p: ProspectClient) {
   return `Jeremy, de DealBus
 contact@dealbus.fr · ${SITE}
+
+Pas de sortie en vue ? Recevez nos idées une fois par mois : ${SITE}/newsletter
 
 ${p.lien ? `Pour ne plus recevoir nos messages : ${p.lien}` : "Pour ne plus recevoir nos messages : répondez « STOP » et votre adresse sera retirée."}`;
 }
@@ -110,6 +113,7 @@ ${o.image ? `<tr><td><img src="${SITE}/img/mail/${o.image}" alt="${o.alt ?? ""}"
 ${o.corps}
 </td></tr>
 <tr><td style="padding:18px 26px 22px;background:#F6F6F9;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:#6B7280;">
+  Pas de sortie en vue ? <a href="${SITE}/newsletter" style="color:#6B7280;text-decoration:underline;">Recevez nos idées une fois par mois</a><br>
   DealBus, la mise en relation avec les autocaristes · <a href="${SITE}" style="color:#6B7280;">dealbus.fr</a> · contact@dealbus.fr<br>
   ${p.lien ? `Vous ne souhaitez plus recevoir nos messages ? <a href="${p.lien}" style="color:#6B7280;text-decoration:underline;">Se désinscrire</a>` : "Pour ne plus recevoir nos messages, répondez « STOP » et votre adresse sera retirée."}
 </td></tr>
