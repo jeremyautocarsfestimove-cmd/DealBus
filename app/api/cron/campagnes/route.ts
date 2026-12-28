@@ -40,7 +40,7 @@ export async function GET(req: Request) {
         .update({ cible: r.cible, cible_prevue: null, cible_prevue_le: null }).eq("liste", r.liste);
       if (erreurBascule) console.error("changement de cible non enregistré", erreurBascule.message);
     }
-    const limite = Math.min(Math.max(Number(r.par_jour) || 30, 1), 200);
+    const limite = Math.min(Math.max(Number(r.par_jour) || 30, 1), 1000);
     const res = await envoyerVague(admin, r.liste as Liste, limite, estCibleEnvoi(r.cible) ? r.cible : "toutes");
     const resume = res.note ?? `${res.envoyes} envoyé${res.envoyes > 1 ? "s" : ""}${res.erreurs ? `, ${res.erreurs} en erreur` : ""}`;
     await admin.from("campagnes_auto")

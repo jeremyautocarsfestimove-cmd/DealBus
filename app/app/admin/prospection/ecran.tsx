@@ -135,7 +135,7 @@ export function Prospection({ liste }: { liste: Liste }) {
           <h2>Envoi automatique</h2>
           <div className="bloc">
             <div className="ligne"><span className={`pu ${auto.actif ? "vert" : "bleu"}`}>{auto.actif ? "Activé" : "Coupé"}</span><span className="s">du lundi au vendredi, vers 9 h</span></div>
-            <label className="champ"><small>E-mails par jour</small><input type="number" inputMode="numeric" min={1} max={200} value={parJour} onChange={(e) => setParJour(Math.min(Math.max(Number(e.target.value) || 1, 1), 200))} /></label>
+            <label className="champ"><small>E-mails par jour</small><input type="number" inputMode="numeric" min={1} max={1000} value={parJour} onChange={(e) => setParJour(Math.min(Math.max(Number(e.target.value) || 1, 1), 1000))} /></label>
             <span className="s">{nb(auto.restants)} à contacter{jours ? `, soit environ ${nb(jours)} jour${pluriel(jours)} ouvré${pluriel(jours)} à ce rythme` : ""}. {auto.dernier_envoi ? `Dernier envoi le ${le(auto.dernier_envoi)} (${auto.dernier_resultat ?? "sans détail"}).` : "Aucun envoi automatique pour l'instant."} Les relances restent manuelles.</span>
             {auto.actif ? (
               <div className="duo">

@@ -52,7 +52,7 @@ export async function POST(req: Request) {
   if (!(await verifierAdmin())) return NextResponse.json({ error: "réservé à l'administration" }, { status: 403 });
   const body = await req.json().catch(() => ({}));
   if (!estListe(body.liste)) return NextResponse.json({ error: "liste inconnue" }, { status: 400 });
-  const par_jour = Math.min(Math.max(Math.round(Number(body.par_jour)) || 30, 1), 200);
+  const par_jour = Math.min(Math.max(Math.round(Number(body.par_jour)) || 30, 1), 1000);
 
   const cible: CibleEnvoi = body.liste === "clients" && estCibleEnvoi(body.cible) ? body.cible : "toutes";
 
