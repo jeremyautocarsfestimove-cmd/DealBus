@@ -58,6 +58,7 @@ export async function Footer() {
           <Link href="/pro" className={colLien}>Devenir transporteur</Link>
           <Link href="/reglementation" className={colLien}>Réglementation autocar</Link>
           <Link href="/cgu" className={colLien}>Conditions générales</Link>
+          <Link href="/confidentialite" className={colLien}>Confidentialité</Link>
           <a href="mailto:contact@dealbus.fr" className={colLien}>Contact</a>
         </div>
         <div>

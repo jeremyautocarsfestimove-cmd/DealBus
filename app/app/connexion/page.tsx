@@ -27,7 +27,8 @@ export default async function Connexion({ searchParams }: { searchParams: Promis
   const code = (v: string) => { const d = v.trim().toUpperCase().replace(/^(\d)$/, "0$1"); return d === "20" ? ["2A", "2B"] : connus.has(d) ? [d] : []; };
   const sieges: Record<string, number> = {};
   const couverts = new Set<string>();
-  const liste = (data ?? []) as { departement_siege: string | null; zones: { departement: string }[] | null }[];
+  // Les comptes de démonstration (siège « 99 ») ne comptent pas dans les chiffres affichés
+  const liste = ((data ?? []) as { departement_siege: string | null; zones: { departement: string }[] | null }[]).filter((t) => (t.departement_siege ?? "").trim() !== "99");
   for (const t of liste) {
     const s = code(t.departement_siege ?? "")[0];
     if (s) { sieges[s] = (sieges[s] ?? 0) + 1; couverts.add(s); }

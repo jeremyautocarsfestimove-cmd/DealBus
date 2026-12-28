@@ -8,3 +8,7 @@ next-env.d.ts
 
 # Listes de prospects produites par scripts/campagne : jamais dans le dépôt
 prospects-*.csv
+
+# Clés de signature Android : jamais dans le dépôt
+*.jks
+*.keystore
