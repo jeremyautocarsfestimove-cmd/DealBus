@@ -19,6 +19,9 @@ export function ReserverRetourButton({
   const router = useRouter();
   const supabase = createClient();
 
+  // Le transporteur est prévenu aussitôt (notification et e-mail)
+  const prevenir = (id?: string) => { if (id) fetch("/api/notify-event", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: "reservation", id }) }).catch(() => {}); };
+
   async function reserver() {
     setSaving(true);
     setError(null);
@@ -27,18 +30,21 @@ export function ReserverRetourButton({
 
     if (statut === "refusee") {
       // Redemande : la réservation refusée repasse en attente
-      const { error: err } = await supabase
+      const { data: lignes, error: err } = await supabase
         .from("reservations_retour")
         .update({ statut: "en_attente" })
         .eq("retour_id", retourId)
-        .eq("client_id", user.id);
+        .eq("client_id", user.id)
+        .select("id");
       if (err) { setError(err.message); setSaving(false); return; }
+      prevenir(lignes?.[0]?.id);
     } else {
-      const { error: err } = await supabase.from("reservations_retour").insert({
+      const { data: lignes, error: err } = await supabase.from("reservations_retour").insert({
         retour_id: retourId,
         client_id: user.id,
-      });
+      }).select("id");
       if (err) { setError("Erreur — connexion requise ou trajet indisponible."); setSaving(false); return; }
+      prevenir(lignes?.[0]?.id);
     }
     setStatut("en_attente");
     setSaving(false);

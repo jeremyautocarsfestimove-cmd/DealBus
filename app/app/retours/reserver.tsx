@@ -19,11 +19,14 @@ export function ReserverRetour({ retourId, reservationId, prixTransport, initial
     setBusy(true); setErreur(null);
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) { router.push("/app/connexion?vue=connexion&next=/app/retours"); return; }
-    const { error } = statut === "refusee"
-      ? await supabase.from("reservations_retour").update({ statut: "en_attente" }).eq("retour_id", retourId).eq("client_id", user.id)
-      : await supabase.from("reservations_retour").insert({ retour_id: retourId, client_id: user.id });
+    const { data: lignes, error } = statut === "refusee"
+      ? await supabase.from("reservations_retour").update({ statut: "en_attente" }).eq("retour_id", retourId).eq("client_id", user.id).select("id")
+      : await supabase.from("reservations_retour").insert({ retour_id: retourId, client_id: user.id }).select("id");
     setBusy(false);
     if (error) { setErreur("Ce trajet n'est plus disponible."); return; }
+    // Le transporteur est prévenu aussitôt (notification et e-mail)
+    const id = lignes?.[0]?.id;
+    if (id) fetch("/api/notify-event", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: "reservation", id }) }).catch(() => {});
     setStatut("en_attente"); router.refresh();
   }
 

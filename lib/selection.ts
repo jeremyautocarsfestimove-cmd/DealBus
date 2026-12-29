@@ -130,6 +130,8 @@ export async function confirmerRetour(admin: Admin, reservationId: string, frais
   ]);
   await envoyerPushAdmins({ titre: "Retour à vide réservé", corps: `${trajetCourt(retour.depart_adresse, retour.arrivee_adresse)} : ${eurosPush(prix)}, commission ${eurosPush(Math.round(prix * taux) / 100)}.`, lien: "/app/admin/missions" });
 
+  await envoyerPush([resa.client_id], { titre: "Votre trajet est confirmé", corps: `${trajetCourt(retour.depart_adresse, retour.arrivee_adresse)} : le transporteur a accepté. Ses coordonnées sont affichées.`, lien: "/app/retours" });
+
   // E-mail au client : réservation confirmée et contact du transporteur
   if (process.env.RESEND_API_KEY) {
     try {

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { envoyerPush, trajetCourt } from "@/lib/push";
 import { Resend } from "resend";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -40,6 +41,7 @@ export async function POST(req: Request) {
   if (action === "refuser") {
     await admin.from("reservations_retour").update({ statut: "refusee" }).eq("id", resa.id);
     await admin.from("retours_vide").update({ statut: "publie" }).eq("id", retour.id);
+    await envoyerPush([resa.client_id], { titre: "Trajet non disponible", corps: `${trajetCourt(retour.depart_adresse, retour.arrivee_adresse)} : le transporteur n'a pas pu retenir votre demande.`, lien: "/app/retours" });
     return NextResponse.json({ ok: true });
   }
 
