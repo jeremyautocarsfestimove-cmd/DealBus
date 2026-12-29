@@ -25,3 +25,16 @@ export async function POST(req: Request) {
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   return NextResponse.json({ ok: true });
 }
+
+// Supprime une notification ({ id }), ou toutes ({ tout: true }). Chaque compte ne supprime que les siennes.
+export async function DELETE(req: Request) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return NextResponse.json({ error: "Connexion requise" }, { status: 401 });
+  const b = (await req.json().catch(() => ({}))) as { id?: string; tout?: boolean };
+  if (!b.id && !b.tout) return NextResponse.json({ error: "Requête invalide" }, { status: 400 });
+  const q = supabase.from("notifications").delete().eq("user_id", user.id);
+  const { error } = await (b.tout ? q : q.eq("id", b.id!));
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  return NextResponse.json({ ok: true });
+}

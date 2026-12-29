@@ -766,9 +766,22 @@ html.app-ouvre:not(:has(.appli .ouv))::after{animation:ouv-relais .1s linear 8s 
 .appli .notifs-t button{background:none;border:0;padding:0;font:inherit;font-size:13px;font-weight:600;color:var(--orange-t);cursor:pointer}
 .appli .notifs-v{padding:6px 10px 14px;font-size:14px;line-height:1.4;color:var(--gris)}
 .appli .notifs ul{list-style:none;margin:0;padding:0}
-.appli .notifs li+li{box-shadow:inset 0 1px 0 #EEF0F2}
-.appli .notifs li button{display:grid;grid-template-columns:8px 1fr 14px;gap:10px;align-items:start;width:100%;padding:12px 10px;border:0;border-radius:12px;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
-.appli .notifs li button:active{background:var(--orange-f)}
+.appli .notifs-t span{display:flex;gap:14px}
+.appli .notifs li{position:relative;overflow:hidden;border-radius:12px;transition:height .26s cubic-bezier(.3,.7,.2,1),opacity .2s}
+.appli .notifs li+li{margin-top:1px}
+/* Glisser vers la gauche pour supprimer : le bouton rouge est sous la ligne */
+.appli .notifs .suppr{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end;visibility:hidden;background:#E5352B;border:0;border-radius:12px;padding:0;color:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.appli .notifs li.vu .suppr{visibility:visible}
+.appli .notifs .suppr span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:92px;color:#fff;font-size:13px;transition:transform .18s}
+.appli .notifs .suppr svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.appli .notifs .suppr em{font-style:normal;max-height:18px;opacity:1;overflow:hidden;transition:opacity .18s,max-height .18s}
+.appli .notifs li.indice .suppr span{gap:0;width:64px}
+.appli .notifs li.indice .suppr em{max-height:0;opacity:0}
+.appli .notifs li.loin .suppr span{transform:scale(1.18)}
+.appli .notifs .ligne{position:relative;display:grid;grid-template-columns:8px 1fr 14px;gap:10px;align-items:start;width:100%;padding:12px 10px;border:0;border-radius:0;background:#fff;box-shadow:0 0 0 1px #fff;font:inherit;color:inherit;text-align:left;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+.appli .notifs .ligne.tire{transition:none}
+.appli .notifs .ligne:active{background:var(--orange-f);box-shadow:0 0 0 1px var(--orange-f)}
+@media (prefers-reduced-motion:reduce){.appli .notifs li,.appli .notifs .ligne,.appli .notifs .suppr span,.appli .notifs .suppr em{transition:none}}
 .appli .notifs .pt{width:8px;height:8px;border-radius:50%;margin-top:6px;background:transparent}
 .appli .notifs .neuve .pt{background:var(--orange)}
 .appli .notifs .tx{display:flex;flex-direction:column;gap:2px;min-width:0}

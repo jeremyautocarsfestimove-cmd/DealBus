@@ -12,6 +12,7 @@ const TRACES: Record<string, React.ReactNode> = {
   bas: <path d="M5 9l7 7 7-7" />,
   plus: <path d="M12 5v14M5 12h14" />,
   cloche: <path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4" />,
+  corbeille: <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" />,
   retour: <><path d="M20 8H8a4 4 0 0 0 0 8h8" /><path d="M13 13l3 3-3 3" /></>,
   liste: <path d="M5 6h14M5 12h14M5 18h9" />,
   compte: <><circle cx="12" cy="8" r="4" /><path d="M4 20c1.5-4 5-5 8-5s6.5 1 8 5" /></>,
