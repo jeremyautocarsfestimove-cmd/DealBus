@@ -17,7 +17,7 @@ export default async function AppAdmin() {
   const il48h = Date.now() - 48 * 3600000;
   const [{ data: T }, { data: D }, { data: M }, { count: support }, { data: O }] = await Promise.all([
     db.from("transporteurs").select("id, raison_sociale, departement_siege, statut, created_at"),
-    db.from("demandes").select("id, statut, depart_adresse, arrivee_adresse, passagers, created_at, annulation_demandee_at, annulation_decision"),
+    db.from("demandes").select("id, statut, depart_adresse, arrivee_adresse, passagers, created_at, relance_transporteurs_le, annulation_demandee_at, annulation_decision"),
     db.from("missions").select("id, statut, created_at, frais_client_ttc, client_confirmation, annulation_demandee_at, annulation_decision, demande:demandes(depart_adresse, arrivee_adresse)"),
     db.from("support_messages").select("id", { count: "exact", head: true }).eq("auteur", "user").is("lu_le", null),
     db.from("offres").select("demande_id, created_at"),
@@ -26,7 +26,7 @@ export default async function AppAdmin() {
   const avecOffre = new Set(o.map((x) => x.demande_id));
   const aValider = t.filter((x) => x.statut === "en_attente").length;
   const litiges = m.filter(aTraiter).length + d.filter((x) => x.annulation_demandee_at && !x.annulation_decision).length;
-  const sansOffre = d.filter((x) => x.statut === "ouverte" && !avecOffre.has(x.id) && new Date(x.created_at).getTime() < il48h).length;
+  const sansOffre = d.filter((x) => x.statut === "ouverte" && !avecOffre.has(x.id) && new Date(x.created_at).getTime() < il48h && !(x.relance_transporteurs_le && new Date(x.relance_transporteurs_le).getTime() > il48h)).length;
   const total = aValider + litiges + (support ?? 0) + sansOffre;
   const recent = (l: any[]) => l.filter((x) => x.created_at >= semaine);
   const frais = recent(m).reduce((s, x) => s + Number(x.frais_client_ttc ?? 0), 0);
