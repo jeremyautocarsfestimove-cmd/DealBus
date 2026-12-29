@@ -84,7 +84,7 @@ Jeremy, de DealBus`;
   <p style="margin:18px 0 16px;font-size:15px;line-height:1.6;color:#3A4150;">Une question ? Répondez à ce mail, c'est moi qui vous lis.</p>
   <p style="margin:0 0 14px;font-size:16px;color:#3A4150;"><strong>Jeremy, de DealBus</strong></p>
 </td></tr>
-<tr><td style="padding:18px 26px 22px;background:#F6F6F9;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:#6B7280;">Vous recevez ce mail car vous avez fait une demande de devis sur <a href="${SITE}" style="color:#6B7280;">dealbus.fr</a>.</td></tr>
+<tr><td style="padding:18px 26px 22px;background:#F6F6F9;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:#6B7280;">Vous recevez ce mail car vous avez fait une demande de devis sur <a href="${SITE}" style="color:#6B7280;">dealbus.fr</a>.<br>L'appli DealBus pour iPhone : <a href="https://apps.apple.com/fr/app/dealbus/id6852735714" target="_blank" style="color:#6B7280;">télécharger sur l'App Store</a>.</td></tr>
 </table></td></tr></table></body></html>`;
   return { sujet, text, html };
 }

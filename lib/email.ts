@@ -5,6 +5,9 @@
 type Highlight = { label: string; value: string; detail?: string };
 type Cta = { label: string; url: string };
 
+// Fiche App Store de l'appli (même adresse que lib/appli.ts, recopiée ici pour garder ce gabarit sans dépendance).
+const APP_STORE_URL = "https://apps.apple.com/fr/app/dealbus/id6852735714";
+
 export function emailHtml(opts: {
   titre: string;
   paragraphes: string[];        // HTML simple autorisé (<strong>, <br/>)
@@ -73,6 +76,9 @@ export function emailHtml(opts: {
             DEALBUS · LA PLACE DE MARCHÉ DU TRANSPORT DE GROUPE<br/>
             <a href="https://dealbus.fr" style="color:#A85D00;text-decoration:none;">dealbus.fr</a>
             &nbsp;·&nbsp; <a href="mailto:contact@dealbus.fr" style="color:#9AA0AB;text-decoration:none;">contact@dealbus.fr</a>
+          </p>
+          <p style="margin:10px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.5;color:#6B7280;">
+            L'appli DealBus pour iPhone : <a href="${APP_STORE_URL}" target="_blank" style="color:#A85D00;font-weight:700;text-decoration:underline;">télécharger sur l'App Store</a>
           </p>
         </td></tr>
       </table>

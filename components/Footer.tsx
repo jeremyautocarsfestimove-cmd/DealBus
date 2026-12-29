@@ -5,6 +5,7 @@ import { REGIONS } from "@/lib/regions";
 import { NewsletterForm } from "@/components/NewsletterForm";
 import { getReseauxActifs } from "@/lib/reseaux";
 import type { ReseauCle } from "@/lib/reseaux-def";
+import { APP_STORE_URL } from "@/lib/appli";
 
 // Footer SEO commun — colonnes de maillage interne.
 // Les villes proviennent de lib/villes.ts : toute ville ajoutée apparaît automatiquement.
@@ -56,6 +57,7 @@ export async function Footer() {
           <Link href="/demande" className={colLien}>Faire une demande</Link>
           {FEATURES.retours && <Link href="/retours" className={colLien}>Retours à vide</Link>}
           <Link href="/pro" className={colLien}>Devenir transporteur</Link>
+          <a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" className={colLien}>Appli iPhone sur l&apos;App Store</a>
           <Link href="/reglementation" className={colLien}>Réglementation autocar</Link>
           <Link href="/cgu" className={colLien}>Conditions générales</Link>
           <Link href="/confidentialite" className={colLien}>Confidentialité</Link>
