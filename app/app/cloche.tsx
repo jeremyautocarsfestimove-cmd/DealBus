@@ -184,7 +184,7 @@ export function Cloche() {
   return (
     <div className="cloche-b" ref={boite}>
       <button type="button" className="cloche" aria-expanded={ouverte} aria-label={nonLues ? `Notifications, ${nonLues} non lue${nonLues > 1 ? "s" : ""}` : "Notifications"} onClick={basculer}>
-        <Ic n="cloche" />{nonLues > 0 && <i />}
+        <Ic n="cloche" />{nonLues > 0 && <i className="nb" aria-hidden="true">{nonLues > 9 ? "9+" : nonLues}</i>}
       </button>
       {ouverte && (
         <div className="notifs" role="dialog" aria-label="Notifications">
