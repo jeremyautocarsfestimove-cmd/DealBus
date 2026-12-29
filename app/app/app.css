@@ -873,3 +873,5 @@ html.app-ouvre body::before,html.app-fond body::before,html:has(.appli .ouv) bod
 .appli .motifs{display:flex;flex-wrap:wrap;gap:8px}
 .appli .motifs .chip{background:var(--blanc);white-space:normal;text-align:left}
 .appli .actions-l{display:flex;justify-content:center;gap:22px;flex-wrap:wrap}
+
+.appli .btn.clair.rouge,.appli .pied .btn.clair.rouge{color:#B3261E;box-shadow:inset 0 0 0 1.5px #B3261E}

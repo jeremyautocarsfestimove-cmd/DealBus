@@ -5,11 +5,13 @@ import { useRouter } from "next/navigation";
 import { MOTIF_MIN } from "@/lib/motifs";
 
 // Supprimer ou annuler avec un motif à choisir. « Autre » demande une précision.
-export function SupprimerMotif({ url, methode = "POST", corps, motifs, bouton, aide, valider = "Supprimer", apres }: {
+export function SupprimerMotif({ url, methode = "POST", corps, motifs, bouton, aide, valider = "Supprimer", apres, direct = false, onFermer }: {
   url: string; methode?: "POST" | "PATCH"; corps: Record<string, unknown>; motifs: string[]; bouton: string; aide: string; valider?: string; apres?: string;
+  direct?: boolean; onFermer?: () => void;   // direct : déjà ouvert, le bouton est tenu par le parent
 }) {
   const router = useRouter();
-  const [ouvert, setOuvert] = useState(false);
+  const [ouvert, setOuvertBrut] = useState(direct);
+  const setOuvert = (v: boolean) => { setOuvertBrut(v); if (!v) onFermer?.(); };
   const [choix, setChoix] = useState("");
   const [detail, setDetail] = useState("");
   const [busy, setBusy] = useState(false);
@@ -28,7 +30,7 @@ export function SupprimerMotif({ url, methode = "POST", corps, motifs, bouton, a
     router.refresh();
   }
 
-  if (!ouvert) return <button type="button" className="petit" onClick={() => setOuvert(true)}>{bouton}</button>;
+  if (!ouvert) return <button type="button" className="btn clair rouge" onClick={() => setOuvert(true)}>{bouton}</button>;
   return (
     <>
       <span className="s">{aide}</span>

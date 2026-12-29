@@ -1,13 +1,11 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { SupprimerMotif } from "../../supprimer";
-import { MOTIFS_BOURSE } from "@/lib/motifs";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { contexteTransporteur, initiales } from "@/lib/pro";
 import { FEATURES } from "@/lib/features";
 import { phraseCommission } from "@/lib/bourse";
 import { EcranOk, Ic, Trajet, Vide, heure, jour } from "../../ui";
-import { Reprendre } from "./actions";
+import { ActionsMission, Reprendre } from "./actions";
 
 export const metadata = { title: "Entre confrères", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -105,9 +103,8 @@ export default async function AppProBourse({ searchParams }: { searchParams: Pro
           <section key={m.id} className="bloc">
             <span className={`pu ${m.statut === "reprise" ? "vert" : "bleu"}`}>{m.statut === "reprise" ? "Reprise par un confrère" : "En ligne"}</span>
             <Tete m={m} />
-            {m.statut === "reprise" ? <Contact id={m.repreneur_id} /> : <Link href={`/app/pro/bourse/publier?modifier=${m.id}`} className="petit">Modifier</Link>}
-            <SupprimerMotif url="/api/bourse" methode="PATCH" corps={{ id: m.id, action: "supprimer" }} motifs={MOTIFS_BOURSE} bouton="Supprimer cette mission"
-              aide={m.statut === "reprise" ? "Un confrère a repris cette mission : il est prévenu avec votre motif." : "La mission sort de la bourse. Pourquoi la supprimez-vous ?"} />
+            {m.statut === "reprise" && <Contact id={m.repreneur_id} />}
+            <ActionsMission id={m.id} reprise={m.statut === "reprise"} />
           </section>
         ))}
         {mesMissions && !Mi.length && !R.length && <Vide titre="Aucune mission" texte="Confiez une mission que vous ne pouvez pas assurer : un confrère vérifié la reprend." href="/app/pro/bourse/publier" bouton="Confier une mission" />}

@@ -5,6 +5,8 @@ import { PERIMETRE_MAX, PERIMETRE_PAS, libellePerimetre } from "@/lib/perimetre"
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { AddressInput } from "@/components/AddressInput";
+import { SupprimerMotif } from "../../supprimer";
+import { MOTIFS_RETOUR } from "@/lib/motifs";
 
 // Répondre à une réservation de retour à vide
 export function RepondreReservation({ reservationId }: { reservationId: string }) {
@@ -36,11 +38,23 @@ const VIDE = { depart: "", depart_dept: "", arrivee: "", arrivee_dept: "", date:
 const depuis = (r: any) => ({ depart: r.depart_adresse, depart_dept: r.depart_departement ?? "", arrivee: r.arrivee_adresse, arrivee_dept: r.arrivee_departement ?? "", date: r.date_dispo,
   heure: r.heure_apres ? String(r.heure_apres).slice(0, 5) : "", places: String(r.places), prix: String(Number(r.prix_fixe)), perimetre: String(r.perimetre_km ?? 0) });
 
-// Modifier un trajet publié, tant qu'aucun client ne l'a demandé
-export function ModifierRetourApp({ retour, transporteurId }: { retour: any; transporteurId: string }) {
-  const [ouvert, setOuvert] = useState(false);
-  if (!ouvert) return <button type="button" className="petit" onClick={() => setOuvert(true)}>Modifier</button>;
-  return (<><PublierRetourApp transporteurId={transporteurId} retour={retour} onFini={() => setOuvert(false)} /><button type="button" className="petit" onClick={() => setOuvert(false)}>Ne rien changer</button></>);
+// Modifier (tant qu'aucun client n'a demandé le trajet) ou supprimer un trajet publié
+export function ActionsRetour({ retour, transporteurId, libre, enAttente }: { retour: any; transporteurId: string; libre: boolean; enAttente: boolean }) {
+  const [mode, setMode] = useState<"" | "modifier" | "supprimer">("");
+  if (mode === "modifier") return (<><PublierRetourApp transporteurId={transporteurId} retour={retour} onFini={() => setMode("")} /><button type="button" className="btn clair" onClick={() => setMode("")}>Ne rien changer</button></>);
+  if (mode === "supprimer") return (
+    <SupprimerMotif direct onFermer={() => setMode("")} url="/api/retours/gerer" corps={{ action: "supprimer", retour_id: retour.id }} motifs={MOTIFS_RETOUR} bouton="Supprimer"
+      aide={enAttente ? "Le trajet sort de la liste et le client en attente est prévenu avec votre motif." : "Le trajet sort de la liste. Pourquoi le supprimez-vous ?"} />
+  );
+  return (
+    <>
+      {!libre && <span className="s">Un client a demandé ce trajet : il ne peut plus être modifié.</span>}
+      <div className={libre ? "duo" : ""}>
+        {libre && <button type="button" className="btn clair" onClick={() => setMode("modifier")}>Modifier</button>}
+        <button type="button" className="btn clair rouge" onClick={() => setMode("supprimer")}>Supprimer</button>
+      </div>
+    </>
+  );
 }
 
 export function PublierRetourApp({ transporteurId, retour, onFini }: { transporteurId: string; retour?: any; onFini?: () => void }) {

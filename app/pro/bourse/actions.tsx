@@ -34,7 +34,7 @@ export function PublierMission({ mission }: { mission?: any } = {}) {
   }
 
   if (!ouvert) return mission
-    ? <button type="button" className="underline underline-offset-4 text-[13px]" onClick={() => setOuvert(true)}>Modifier</button>
+    ? <button type="button" className="btn-ghost text-xs px-4 py-2" onClick={() => setOuvert(true)}>Modifier</button>
     : <button type="button" className="btn-primary mb-6" onClick={() => setOuvert(true)}>Publier une mission</button>;
 
   const TYPES = [["transfert", "Transfert"], ["journee", "Journée"], ["sejour", "Séjour"]];

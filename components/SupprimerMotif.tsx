@@ -26,7 +26,7 @@ export function SupprimerMotifSite({ url, methode = "POST", corps, motifs, bouto
     setOuvert(false); router.refresh();
   }
 
-  if (!ouvert) return <button type="button" className="underline underline-offset-4 text-[13px]" onClick={() => setOuvert(true)}>{bouton}</button>;
+  if (!ouvert) return <button type="button" className="btn-ghost text-xs px-4 py-2 text-[#B3261E]" onClick={() => setOuvert(true)}>{bouton}</button>;
   return (
     <div className="mt-3 pt-3 border-t border-ligne space-y-3 text-left">
       <p className="text-[13px]">{aide}</p>

@@ -135,7 +135,7 @@ export function PublierRetour({ transporteurId, retour }: { transporteurId: stri
 
   if (!open) {
     return retour
-      ? <button type="button" className="underline underline-offset-4 text-[13px]" onClick={() => setOpen(true)}>Modifier</button>
+      ? <button type="button" className="btn-ghost text-xs px-4 py-2" onClick={() => setOpen(true)}>Modifier</button>
       : (
         <button className="btn-primary mb-6" onClick={() => setOpen(true)}>
           + Publier un trajet retour à vide

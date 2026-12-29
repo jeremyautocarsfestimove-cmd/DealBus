@@ -2,7 +2,10 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { AddressInput } from "@/components/AddressInput";
+import { SupprimerMotif } from "../../supprimer";
+import { MOTIFS_BOURSE } from "@/lib/motifs";
 
 // Reprendre la mission d'un confrère, en deux temps
 export function Reprendre({ id, commission }: { id: string; commission?: string }) {
@@ -42,6 +45,21 @@ export function Retirer({ id }: { id: string }) {
     router.refresh();
   }
   return (<>{erreur && <p className="erreur" role="alert">{erreur}</p>}<button type="button" className="petit" disabled={busy} onClick={run}>{busy ? "Retrait…" : "Retirer cette mission"}</button></>);
+}
+
+// Modifier (tant qu'aucun confrère n'a repris la mission) ou supprimer sa mission
+export function ActionsMission({ id, reprise }: { id: string; reprise: boolean }) {
+  const [supprimer, setSupprimer] = useState(false);
+  if (supprimer) return (
+    <SupprimerMotif direct onFermer={() => setSupprimer(false)} url="/api/bourse" methode="PATCH" corps={{ id, action: "supprimer" }} motifs={MOTIFS_BOURSE} bouton="Supprimer"
+      aide={reprise ? "Un confrère a repris cette mission : il est prévenu avec votre motif." : "La mission sort de la bourse. Pourquoi la supprimez-vous ?"} />
+  );
+  return (
+    <div className={reprise ? "" : "duo"}>
+      {!reprise && <Link href={`/app/pro/bourse/publier?modifier=${id}`} className="btn clair">Modifier</Link>}
+      <button type="button" className="btn clair rouge" onClick={() => setSupprimer(true)}>Supprimer</button>
+    </div>
+  );
 }
 
 // Confier une mission à un confrère

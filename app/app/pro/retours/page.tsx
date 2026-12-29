@@ -4,7 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { contexteTransporteur } from "@/lib/pro";
 import { FEATURES } from "@/lib/features";
 import { calculFrais, euros } from "@/lib/frais";
-import { ModifierRetourApp, PublierRetourApp, RepondreReservation } from "./actions";
+import { ActionsRetour, PublierRetourApp, RepondreReservation } from "./actions";
 import { SupprimerMotif } from "../../supprimer";
 import { MOTIFS_RETOUR } from "@/lib/motifs";
 import { Trajet, heure, jour, pluriel } from "../../ui";
@@ -78,13 +78,7 @@ export default async function AppProRetours() {
                     aide="Ce trajet est réservé : DealBus examine votre motif et prévient le client. D'ici là, la mission reste prévue." />;
                 }
                 const libre = !(r.reservations ?? []).some((x: any) => ["en_attente", "a_payer", "validee"].includes(x.statut));
-                return (
-                  <>
-                    {libre ? <ModifierRetourApp retour={r} transporteurId={user.id} /> : <span className="s">Un client a demandé ce trajet : il ne peut plus être modifié.</span>}
-                    <SupprimerMotif url="/api/retours/gerer" corps={{ action: "supprimer", retour_id: r.id }} motifs={MOTIFS_RETOUR} bouton="Supprimer ce trajet"
-                      aide={attente.length ? "Le trajet sort de la liste et le client en attente est prévenu avec votre motif." : "Le trajet sort de la liste. Pourquoi le supprimez-vous ?"} />
-                  </>
-                );
+                return <ActionsRetour retour={r} transporteurId={user.id} libre={libre} enAttente={attente.length > 0} />;
               })()}
             </section>
           );
