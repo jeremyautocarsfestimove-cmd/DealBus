@@ -4,6 +4,8 @@ import { contexteTransporteur } from "@/lib/pro";
 import { FEATURES } from "@/lib/features";
 import { phraseCommission } from "@/lib/bourse";
 import { ActionMission, PublierMission } from "./actions";
+import { SupprimerMotifSite } from "@/components/SupprimerMotif";
+import { MOTIFS_BOURSE } from "@/lib/motifs";
 
 export const metadata = { title: "Bourse entre confrères — DealBus", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -24,7 +26,7 @@ export default async function BoursePage() {
     admin.from("missions_confreres").select("id, type, depart_adresse, depart_departement, arrivee_adresse, date_mission, heure, places, nb_vehicules, prix_ht, precisions")
       .eq("statut", "publiee").neq("auteur_id", moi).gte("date_mission", aujourdhui).order("date_mission", { ascending: true }),
     admin.from("missions_confreres").select("*").eq("auteur_id", moi).neq("statut", "annulee").gte("date_mission", aujourdhui).order("date_mission", { ascending: true }),
-    admin.from("missions_confreres").select("*").eq("repreneur_id", moi).gte("date_mission", aujourdhui).order("date_mission", { ascending: true }),
+    admin.from("missions_confreres").select("*").eq("repreneur_id", moi).eq("statut", "reprise").gte("date_mission", aujourdhui).order("date_mission", { ascending: true }),
   ]);
 
   // Coordonnées de l'autre partie, uniquement pour les missions reprises
@@ -100,8 +102,13 @@ export default async function BoursePage() {
             <p className="text-[13.5px] mt-3 pt-3 border-t border-ligne">
               {m.statut === "reprise"
                 ? <>Reprise par <strong>{fiches.get(m.repreneur_id) ?? "un confrère"}</strong></>
-                : <>En ligne, en attente d&apos;un confrère. <ActionMission id={m.id} action="retirer" /></>}
+                : <>En ligne, en attente d&apos;un confrère.</>}
             </p>
+            <div className="mt-3 flex flex-wrap items-start gap-x-5 gap-y-2">
+              {m.statut === "publiee" && <PublierMission mission={m} />}
+              <SupprimerMotifSite url="/api/bourse" methode="PATCH" corps={{ id: m.id, action: "supprimer" }} motifs={MOTIFS_BOURSE} bouton="Supprimer"
+                aide={m.statut === "reprise" ? "Un confrère a repris cette mission : il est prévenu avec votre motif." : "La mission sort de la bourse. Pourquoi la supprimez-vous ?"} />
+            </div>
           </div>
         ))}
         {!(miennes ?? []).length && <p className="text-[14px] text-[#77756F]">Vous n&apos;avez publié aucune mission.</p>}

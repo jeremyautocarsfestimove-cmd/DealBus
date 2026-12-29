@@ -23,7 +23,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
   const admin = createAdminClient();
   const { data: mission } = await admin.from("missions")
-    .select("id, demande_id, client_id, transporteur_id, statut, prix_final, commission_montant, annulation_demandee_at, annulation_decision, demande:demandes(id, numero, depart_adresse, arrivee_adresse, date_aller)")
+    .select("id, demande_id, client_id, transporteur_id, statut, prix_final, commission_montant, annulation_demandee_at, annulation_decision, demande:demandes(id, numero, depart_adresse, arrivee_adresse, date_aller), retour:retours_vide(depart_adresse, arrivee_adresse, date_dispo)")
     .eq("id", missionId).single();
   if (!mission) return NextResponse.json({ error: "Mission introuvable" }, { status: 404 });
 
@@ -46,7 +46,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
   // ---------- Notifications ----------
-  const demande: any = Array.isArray(mission.demande) ? mission.demande[0] : mission.demande;
+  const rv: any = Array.isArray((mission as any).retour) ? (mission as any).retour[0] : (mission as any).retour;
+  const demande: any = (Array.isArray(mission.demande) ? mission.demande[0] : mission.demande)
+    ?? (rv ? { depart_adresse: rv.depart_adresse, arrivee_adresse: rv.arrivee_adresse, date_aller: rv.date_dispo, numero: "retour à vide" } : null);
   const trajet = demande ? `${demande.depart_adresse} → ${demande.arrivee_adresse}` : "votre trajet";
   const date = demande?.date_aller ? ` prévu le ${new Date(demande.date_aller).toLocaleDateString("fr-FR")}` : "";
   await envoyerPushAdmins({ titre: `Annulation demandée par le ${role === "client" ? "client" : "transporteur"}`, corps: `${demande ? trajetCourt(demande.depart_adresse, demande.arrivee_adresse) : "Mission"}${date} : « ${String(motifNettoye).slice(0, 100)} »`, lien: "/app/admin/litiges" });
@@ -69,7 +71,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
   // L'autre partie : informée, rien n'est annulé pour l'instant
   const autreEmail = role === "transporteur" ? clientUser?.user?.email : tUser?.user?.email;
-  const lienAutre = role === "transporteur" ? url(`/mes-demandes/${demande?.id ?? ""}`) : url(`/pro/missions/${missionId}`);
+  const lienAutre = role === "transporteur" ? url(demande?.id ? `/mes-demandes/${demande.id}` : "/retours") : url(`/pro/missions/${missionId}`);
   if (autreEmail) {
     await envoyer(autreEmail, `⚠️ Demande d'annulation sur ${trajet}`, "Une annulation a été demandée",
       [`${echap(qui)} a demandé l'annulation de la mission <strong>${echap(trajet)}</strong>${date}.`,

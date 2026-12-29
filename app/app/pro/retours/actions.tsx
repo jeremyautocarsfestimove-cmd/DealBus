@@ -32,10 +32,21 @@ export function RepondreReservation({ reservationId }: { reservationId: string }
 
 // Publier un retour à vide
 const VIDE = { depart: "", depart_dept: "", arrivee: "", arrivee_dept: "", date: "", heure: "", places: "", prix: "", perimetre: "0" };
-export function PublierRetourApp({ transporteurId }: { transporteurId: string }) {
+/* eslint-disable @typescript-eslint/no-explicit-any */
+const depuis = (r: any) => ({ depart: r.depart_adresse, depart_dept: r.depart_departement ?? "", arrivee: r.arrivee_adresse, arrivee_dept: r.arrivee_departement ?? "", date: r.date_dispo,
+  heure: r.heure_apres ? String(r.heure_apres).slice(0, 5) : "", places: String(r.places), prix: String(Number(r.prix_fixe)), perimetre: String(r.perimetre_km ?? 0) });
+
+// Modifier un trajet publié, tant qu'aucun client ne l'a demandé
+export function ModifierRetourApp({ retour, transporteurId }: { retour: any; transporteurId: string }) {
+  const [ouvert, setOuvert] = useState(false);
+  if (!ouvert) return <button type="button" className="petit" onClick={() => setOuvert(true)}>Modifier</button>;
+  return (<><PublierRetourApp transporteurId={transporteurId} retour={retour} onFini={() => setOuvert(false)} /><button type="button" className="petit" onClick={() => setOuvert(false)}>Ne rien changer</button></>);
+}
+
+export function PublierRetourApp({ transporteurId, retour, onFini }: { transporteurId: string; retour?: any; onFini?: () => void }) {
   const router = useRouter();
   const supabase = createClient();
-  const [form, setForm] = useState(VIDE);
+  const [form, setForm] = useState(retour ? depuis(retour) : VIDE);
   const [busy, setBusy] = useState(false);
   const [ok, setOk] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
@@ -45,6 +56,13 @@ export function PublierRetourApp({ transporteurId }: { transporteurId: string })
     setErreur(null);
     if (!form.depart || !form.arrivee || !form.date || !(Number(form.places) > 0) || !(Number(form.prix) > 0)) { setErreur("Indiquez le trajet, la date, les places et le prix."); return; }
     setBusy(true);
+    if (retour) {
+      const r = await fetch("/api/retours/gerer", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "modifier", retour_id: retour.id, ...form, places: Number(form.places), prix: Number(form.prix), perimetre: Number(form.perimetre) }) }).catch(() => null);
+      const j = r ? await r.json().catch(() => ({})) : {};
+      setBusy(false);
+      if (!r?.ok) { setErreur(j.error ?? "Le trajet n'a pas pu être modifié."); return; }
+      router.refresh(); onFini?.(); return;
+    }
     const { data: cree, error } = await supabase.from("retours_vide").insert({
       transporteur_id: transporteurId, depart_adresse: form.depart, depart_departement: form.depart_dept || "00",
       arrivee_adresse: form.arrivee, arrivee_departement: form.arrivee_dept || "00",
@@ -83,7 +101,7 @@ export function PublierRetourApp({ transporteurId }: { transporteurId: string })
       <p className="s">L&apos;autocar est réservé en entier par un seul groupe, et vous acceptez chaque demande avant confirmation.</p>
       {erreur && <p className="erreur" role="alert">{erreur}</p>}
       {ok && <p className="s" role="status"><b>Trajet publié.</b></p>}
-      <button type="button" className="btn" disabled={busy} onClick={publier}>{busy ? "Publication…" : "Publier ce trajet"}</button>
+      <button type="button" className="btn" disabled={busy} onClick={publier}>{busy ? "Envoi…" : retour ? "Enregistrer les changements" : "Publier ce trajet"}</button>
     </>
   );
 }

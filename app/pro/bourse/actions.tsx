@@ -5,13 +5,16 @@ import { useRouter } from "next/navigation";
 import { AddressInput } from "@/components/AddressInput";
 
 /* ---------- Publier une mission à confier à un confrère ---------- */
-export function PublierMission() {
+/* eslint-disable @typescript-eslint/no-explicit-any */
+export function PublierMission({ mission }: { mission?: any } = {}) {
   const router = useRouter();
   const [ouvert, setOuvert] = useState(false);
   const [busy, setBusy] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
   const vide = { type: "transfert", depart: "", depart_dept: "", arrivee: "", date: "", heure: "", places: "", nb_vehicules: "1", prix_ht: "", precisions: "" };
-  const [form, setForm] = useState(vide);
+  const [form, setForm] = useState(mission ? { type: mission.type as string, depart: mission.depart_adresse as string, depart_dept: (mission.depart_departement ?? "") as string, arrivee: mission.arrivee_adresse as string,
+    date: mission.date_mission as string, heure: mission.heure ? String(mission.heure).slice(0, 5) : "", places: String(mission.places), nb_vehicules: String(mission.nb_vehicules ?? 1),
+    prix_ht: String(Number(mission.prix_ht)), precisions: (mission.precisions ?? "") as string } : vide);
   const set = (k: string, v: string) => setForm((f) => ({ ...f, [k]: v }));
 
   async function publier() {
@@ -19,22 +22,25 @@ export function PublierMission() {
     if (!form.depart || !form.arrivee || !form.date || !form.places || !form.prix_ht) { setErreur("Trajet, date, places et prix sont requis."); return; }
     setBusy(true);
     const r = await fetch("/api/bourse", {
-      method: "POST",
+      method: mission ? "PATCH" : "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...form, places: Number(form.places), nb_vehicules: Number(form.nb_vehicules) || 1, prix_ht: Number(form.prix_ht) }),
+      body: JSON.stringify({ ...form, places: Number(form.places), nb_vehicules: Number(form.nb_vehicules) || 1, prix_ht: Number(form.prix_ht), ...(mission ? { id: mission.id, action: "modifier" } : {}) }),
     });
     const d = await r.json().catch(() => ({}));
     setBusy(false);
     if (!r.ok) { setErreur(d.error ?? "La mission n'a pas pu être publiée."); return; }
-    setForm(vide); setOuvert(false); router.refresh();
+    if (!mission) setForm(vide);
+    setOuvert(false); router.refresh();
   }
 
-  if (!ouvert) return <button type="button" className="btn-primary mb-6" onClick={() => setOuvert(true)}>Publier une mission</button>;
+  if (!ouvert) return mission
+    ? <button type="button" className="underline underline-offset-4 text-[13px]" onClick={() => setOuvert(true)}>Modifier</button>
+    : <button type="button" className="btn-primary mb-6" onClick={() => setOuvert(true)}>Publier une mission</button>;
 
   const TYPES = [["transfert", "Transfert"], ["journee", "Journée"], ["sejour", "Séjour"]];
   return (
-    <div className="card mb-6 space-y-4">
-      <p className="font-semibold text-sm">Confier une mission à un confrère</p>
+    <div className={mission ? "w-full mt-3 pt-3 border-t border-ligne space-y-4 text-left" : "card mb-6 space-y-4"}>
+      <p className="font-semibold text-sm">{mission ? "Modifier la mission" : "Confier une mission à un confrère"}</p>
       <div className="flex gap-2">
         {TYPES.map(([id, label]) => (
           <button key={id} type="button" onClick={() => set("type", id)}
@@ -70,7 +76,7 @@ export function PublierMission() {
       {erreur && <p className="text-[13px] text-[#C2410C]" role="alert">{erreur}</p>}
       <div className="flex gap-3">
         <button type="button" className="btn-ghost" onClick={() => setOuvert(false)}>Annuler</button>
-        <button type="button" className="btn-primary flex-1 disabled:opacity-50" disabled={busy} onClick={publier}>{busy ? "Publication…" : "Publier aux confrères"}</button>
+        <button type="button" className="btn-primary flex-1 disabled:opacity-50" disabled={busy} onClick={publier}>{busy ? "Envoi…" : mission ? "Enregistrer" : "Publier aux confrères"}</button>
       </div>
     </div>
   );

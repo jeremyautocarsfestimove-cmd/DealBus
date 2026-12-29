@@ -79,13 +79,17 @@ export function ReservationActions({
 }
 
 /* ---------- Publier un retour à vide ---------- */
-export function PublierRetour({ transporteurId }: { transporteurId: string }) {
+/* eslint-disable @typescript-eslint/no-explicit-any */
+export function PublierRetour({ transporteurId, retour }: { transporteurId: string; retour?: any }) {
   const router = useRouter();
   const supabase = createClient();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [form, setForm] = useState({
+  const [form, setForm] = useState(retour ? {
+    depart: retour.depart_adresse as string, depart_dept: (retour.depart_departement ?? "") as string, arrivee: retour.arrivee_adresse as string, arrivee_dept: (retour.arrivee_departement ?? "") as string,
+    date: retour.date_dispo as string, heure: retour.heure_apres ? String(retour.heure_apres).slice(0, 5) : "", places: String(retour.places), prix: String(Number(retour.prix_fixe)), perimetre: String(retour.perimetre_km ?? 0),
+  } : {
     depart: "", depart_dept: "", arrivee: "", arrivee_dept: "",
     date: "", heure: "", places: "", prix: "", perimetre: "0",
   });
@@ -98,6 +102,14 @@ export function PublierRetour({ transporteurId }: { transporteurId: string }) {
       return;
     }
     setBusy(true);
+    if (retour) {
+      const r = await fetch("/api/retours/gerer", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "modifier", retour_id: retour.id, ...form, places: Number(form.places), prix: Number(form.prix), perimetre: Number(form.perimetre) }) }).catch(() => null);
+      const j = r ? await r.json().catch(() => ({})) : {};
+      setBusy(false);
+      if (!r?.ok) { setError(j.error ?? "Le trajet n'a pas pu être modifié."); return; }
+      setOpen(false); router.refresh(); return;
+    }
     const { data: cree, error: err } = await supabase.from("retours_vide").insert({
       transporteur_id: transporteurId,
       depart_adresse: form.depart,
@@ -122,16 +134,18 @@ export function PublierRetour({ transporteurId }: { transporteurId: string }) {
   }
 
   if (!open) {
-    return (
-      <button className="btn-primary mb-6" onClick={() => setOpen(true)}>
-        + Publier un trajet retour à vide
-      </button>
-    );
+    return retour
+      ? <button type="button" className="underline underline-offset-4 text-[13px]" onClick={() => setOpen(true)}>Modifier</button>
+      : (
+        <button className="btn-primary mb-6" onClick={() => setOpen(true)}>
+          + Publier un trajet retour à vide
+        </button>
+      );
   }
 
   return (
-    <div className="card mb-6 space-y-4">
-      <p className="font-semibold text-sm">Nouveau trajet retour à vide</p>
+    <div className={retour ? "w-full mt-3 pt-3 border-t border-ligne space-y-4 text-left" : "card mb-6 space-y-4"}>
+      <p className="font-semibold text-sm">{retour ? "Modifier ce trajet" : "Nouveau trajet retour à vide"}</p>
       <div className="grid sm:grid-cols-2 gap-4">
         <div>
           <label className="label">Départ</label>
@@ -183,7 +197,7 @@ export function PublierRetour({ transporteurId }: { transporteurId: string }) {
       <div className="flex gap-3">
         <button className="btn-ghost" onClick={() => setOpen(false)}>Annuler</button>
         <button className="btn-primary flex-1 disabled:opacity-50" disabled={busy} onClick={publier}>
-          {busy ? "Publication…" : "Publier →"}
+          {busy ? "Envoi…" : retour ? "Enregistrer" : "Publier →"}
         </button>
       </div>
     </div>

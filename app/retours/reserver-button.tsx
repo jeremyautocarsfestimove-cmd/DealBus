@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { AddressInput } from "@/components/AddressInput";
+import { SupprimerMotifSite } from "@/components/SupprimerMotif";
+import { MOTIFS_RESERVATION } from "@/lib/motifs";
 
 type Statut = "idle" | "en_attente" | "validee" | "refusee";
 
@@ -57,10 +59,14 @@ export function ReserverRetourButton({
 
   if (statut === "en_attente") {
     return (
-      <span className="font-mono text-[12.5px] text-blanc-dim flex items-center gap-2">
-        <span className="w-1.5 h-1.5 rounded-full bg-ambre" />
-        En attente de validation du transporteur
-      </span>
+      <div>
+        <span className="font-mono text-[12.5px] text-blanc-dim flex items-center gap-2 mb-2">
+          <span className="w-1.5 h-1.5 rounded-full bg-ambre" />
+          En attente de validation du transporteur
+        </span>
+        <SupprimerMotifSite url="/api/retours/gerer" corps={{ action: "annuler_reservation", retour_id: retourId }} motifs={MOTIFS_RESERVATION} bouton="Modifier ou retirer ma demande" valider="Retirer ma demande"
+          aide="Votre demande est retirée et le transporteur est prévenu. Vous pourrez la refaire aussitôt, avec un autre lieu si besoin." />
+      </div>
     );
   }
 

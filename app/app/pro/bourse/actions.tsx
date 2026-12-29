@@ -46,9 +46,12 @@ export function Retirer({ id }: { id: string }) {
 
 // Confier une mission à un confrère
 const VIDE = { type: "transfert", depart: "", depart_dept: "", arrivee: "", date: "", heure: "", places: "", nb_vehicules: "1", prix_ht: "", precisions: "" };
-export function FormPublier() {
+/* eslint-disable @typescript-eslint/no-explicit-any */
+export function FormPublier({ mission }: { mission?: any }) {
   const router = useRouter();
-  const [form, setForm] = useState(VIDE);
+  const [form, setForm] = useState(mission ? { type: mission.type as string, depart: mission.depart_adresse as string, depart_dept: (mission.depart_departement ?? "") as string, arrivee: mission.arrivee_adresse as string,
+    date: mission.date_mission as string, heure: mission.heure ? String(mission.heure).slice(0, 5) : "", places: String(mission.places), nb_vehicules: String(mission.nb_vehicules ?? 1),
+    prix_ht: String(Number(mission.prix_ht)), precisions: (mission.precisions ?? "") as string } : VIDE);
   const [busy, setBusy] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
   const set = (k: keyof typeof VIDE, v: string) => setForm((f) => ({ ...f, [k]: v }));
@@ -57,9 +60,10 @@ export function FormPublier() {
     setErreur(null);
     if (!form.depart || !form.arrivee || !form.date || !form.places || !form.prix_ht) { setErreur("Indiquez le trajet, la date, les places et le prix."); return; }
     setBusy(true);
-    const r = await fetch("/api/bourse", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...form, places: Number(form.places), nb_vehicules: Number(form.nb_vehicules) || 1, prix_ht: Number(form.prix_ht) }) });
+    const r = await fetch("/api/bourse", { method: mission ? "PATCH" : "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...form, places: Number(form.places), nb_vehicules: Number(form.nb_vehicules) || 1, prix_ht: Number(form.prix_ht), ...(mission ? { id: mission.id, action: "modifier" } : {}) }) });
     const d = await r.json().catch(() => ({}));
-    if (!r.ok) { setBusy(false); setErreur(d.error ?? "La mission n'a pas pu être publiée."); return; }
+    if (!r.ok) { setBusy(false); setErreur(d.error ?? "La mission n'a pas pu être enregistrée."); return; }
     router.push("/app/pro/bourse?vue=miennes");
     router.refresh();
   }
@@ -67,7 +71,7 @@ export function FormPublier() {
   return (
     <>
       <main className="corps">
-        <h1 className="q">Quelle mission confiez-vous ?</h1>
+        <h1 className="q">{mission ? "Modifier la mission" : "Quelle mission confiez-vous ?"}</h1>
         <div className="choix">
           {[["transfert", "Transfert"], ["journee", "Journée"], ["sejour", "Séjour"]].map(([id, nom]) => <button key={id} type="button" aria-pressed={form.type === id} className={form.type === id ? "on" : ""} onClick={() => set("type", id)}>{nom}</button>)}
         </div>
@@ -94,7 +98,7 @@ export function FormPublier() {
         {erreur && <p className="erreur" role="alert">{erreur}</p>}
       </main>
       <div className="pied">
-        <button type="button" className="btn" disabled={busy} onClick={publier}>{busy ? "Publication…" : "Publier aux confrères"}</button>
+        <button type="button" className="btn" disabled={busy} onClick={publier}>{busy ? "Envoi…" : mission ? "Enregistrer les changements" : "Publier aux confrères"}</button>
         <p className="s c">Vos coordonnées sont transmises au confrère qui reprend la mission.</p>
       </div>
     </>

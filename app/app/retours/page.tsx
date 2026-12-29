@@ -7,6 +7,8 @@ import { calculFrais, euros } from "@/lib/frais";
 import { ville } from "@/lib/pro";
 import { ReserverRetour } from "./reserver";
 import { retoursConfirmes } from "@/lib/retours-confirmes";
+import { SupprimerMotif } from "../supprimer";
+import { MOTIFS_RESERVATION } from "@/lib/motifs";
 import { Ic, Trajet, heure, jour } from "../ui";
 
 export const metadata = { title: "Prix réduits", robots: { index: false, follow: false } };
@@ -48,6 +50,9 @@ export default async function AppRetours() {
                 {c.transporteur.email ? <a href={`mailto:${c.transporteur.email}`} className="btn clair">Écrire</a> : <span />}
               </div>
               <span className="s">Le prix se règle directement au transporteur.</span>
+              {c.annulation_en_cours ? <span className="s">Annulation demandée : DealBus examine le motif.</span>
+                : c.mission_id ? <SupprimerMotif url={`/api/missions/${c.mission_id}/cancel`} corps={{}} motifs={MOTIFS_RESERVATION} bouton="Annuler ce trajet" valider="Demander l'annulation"
+                  aide="Ce trajet est confirmé : DealBus examine votre motif et prévient le transporteur. D'ici là, il reste prévu." /> : null}
             </section>
           );
         })}
@@ -59,7 +64,7 @@ export default async function AppRetours() {
               <div className="tete-t"><span className="g"><Trajet de={r.depart_adresse} vers={r.arrivee_adresse} /><span className="s">{jour(r.date_dispo)}</span></span><span className="px">{prix(r.prix_fixe)}</span></div>
               <div className="inclus"><span className="v">Vérifié</span><span>{r.places} places</span>{r.heure_apres ? <span>Après {heure(r.heure_apres)}</span> : null}{Number(r.perimetre_km) > 0 ? <span>Lieu en chemin possible</span> : null}</div>
               <ReserverRetour retourId={r.id} reservationId={x?.id ?? null} prixTransport={Number(r.prix_fixe)} titre={`${ville(r.depart_adresse)} → ${ville(r.arrivee_adresse)}`} perimetre={Number(r.perimetre_km ?? 0)} de={ville(r.depart_adresse)} vers={ville(r.arrivee_adresse)}
-                initial={(x?.statut as "en_attente" | "a_payer" | "validee" | "refusee" | undefined) ?? "idle"} />
+                initial={x?.statut === "annulee" ? "idle" : (x?.statut as "en_attente" | "a_payer" | "validee" | "refusee" | undefined) ?? "idle"} />
             </section>
           );
         })}

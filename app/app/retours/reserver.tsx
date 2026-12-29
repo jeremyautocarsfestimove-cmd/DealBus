@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { AddressInput } from "@/components/AddressInput";
+import { SupprimerMotif } from "../supprimer";
+import { MOTIFS_RESERVATION } from "@/lib/motifs";
 import { FeuillePayer } from "../feuille";
 
 type Statut = "idle" | "en_attente" | "a_payer" | "validee" | "refusee";
@@ -31,7 +33,13 @@ export function ReserverRetour({ retourId, reservationId, prixTransport, initial
   }
 
   if (statut === "validee") return <span className="pu vert">Réservation confirmée, le transporteur vous contacte</span>;
-  if (statut === "en_attente") return <span className="pu bleu">En attente de réponse du transporteur</span>;
+  if (statut === "en_attente") return (
+    <>
+      <span className="pu bleu">En attente de réponse du transporteur</span>
+      <SupprimerMotif url="/api/retours/gerer" corps={{ action: "annuler_reservation", retour_id: retourId }} motifs={MOTIFS_RESERVATION} bouton="Modifier ou retirer ma demande" valider="Retirer ma demande"
+        aide="Votre demande est retirée et le transporteur est prévenu. Vous pourrez la refaire aussitôt, avec un autre lieu si besoin." />
+    </>
+  );
   if (statut === "a_payer" && reservationId) {
     return (<><span className="s">Le transporteur a accepté. Réglez les frais de service pour confirmer.</span><FeuillePayer cible="retour" id={reservationId} prixTransport={prixTransport} titre={titre} libelle="Payer les frais et confirmer" /></>);
   }

@@ -45,7 +45,7 @@ export async function POST(req: Request) {
 
   const lieux = { prise_en_charge: prise || null, depose: depose || null, ecart_km: ecart };
   const { data: deja } = await admin.from("reservations_retour").select("id, statut").eq("retour_id", retour.id).eq("client_id", user.id).maybeSingle();
-  if (deja && deja.statut !== "refusee") return NextResponse.json({ ok: true, id: deja.id, statut: deja.statut });
+  if (deja && !["refusee", "annulee"].includes(deja.statut)) return NextResponse.json({ ok: true, id: deja.id, statut: deja.statut });
   const { data: resa, error } = deja
     ? await admin.from("reservations_retour").update({ statut: "en_attente", ...lieux }).eq("id", deja.id).select("id").single()
     : await admin.from("reservations_retour").insert({ retour_id: retour.id, client_id: user.id, ...lieux }).select("id").single();

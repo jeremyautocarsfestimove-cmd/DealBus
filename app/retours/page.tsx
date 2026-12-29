@@ -3,6 +3,8 @@ import { createClient } from "@/lib/supabase/server";
 import type { RetourVide } from "@/lib/types";
 import { ReserverRetourButton } from "./reserver-button";
 import { retoursConfirmes } from "@/lib/retours-confirmes";
+import { SupprimerMotifSite } from "@/components/SupprimerMotif";
+import { MOTIFS_RESERVATION } from "@/lib/motifs";
 import { AlerteRetour, type Alerte } from "./alerte";
 import { FEATURES } from "@/lib/features";
 import { calculFrais, euros } from "@/lib/frais";
@@ -85,6 +87,9 @@ export default async function RetoursPage() {
                     {c.transporteur.email && <a className="underline underline-offset-4" href={`mailto:${c.transporteur.email}`}>{c.transporteur.email}</a>}
                   </p>
                   <p className="mt-2 text-[12.5px] text-blanc-faint">Le prix se règle directement au transporteur.</p>
+                  {c.annulation_en_cours ? <p className="mt-2 text-[13px]">Annulation demandée : DealBus examine le motif.</p>
+                    : c.mission_id ? <div className="mt-2"><SupprimerMotifSite url={`/api/missions/${c.mission_id}/cancel`} corps={{}} motifs={MOTIFS_RESERVATION} bouton="Annuler ce trajet" valider="Demander l'annulation"
+                      aide="Ce trajet est confirmé : DealBus examine votre motif et prévient le transporteur. D'ici là, il reste prévu." /></div> : null}
                 </div>
               </div>
             ))}
@@ -116,7 +121,7 @@ export default async function RetoursPage() {
                   perimetre={Number(r.perimetre_km ?? 0)}
                   de={r.depart_adresse}
                   vers={r.arrivee_adresse}
-                  initialStatut={(resaMap.get(r.id)?.statut as "en_attente" | "validee" | "refusee" | undefined) ?? "idle"}
+                  initialStatut={resaMap.get(r.id)?.statut === "annulee" ? "idle" : (resaMap.get(r.id)?.statut as "en_attente" | "validee" | "refusee" | undefined) ?? "idle"}
                 />
               </div>
             </div>

@@ -4,7 +4,9 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { contexteTransporteur } from "@/lib/pro";
 import { FEATURES } from "@/lib/features";
 import { calculFrais, euros } from "@/lib/frais";
-import { PublierRetourApp, RepondreReservation } from "./actions";
+import { ModifierRetourApp, PublierRetourApp, RepondreReservation } from "./actions";
+import { SupprimerMotif } from "../../supprimer";
+import { MOTIFS_RETOUR } from "@/lib/motifs";
 import { Trajet, heure, jour, pluriel } from "../../ui";
 
 export const metadata = { title: "Retours à vide", robots: { index: false, follow: false } };
@@ -22,7 +24,7 @@ export default async function AppProRetours() {
   const aujourdhui = new Date().toISOString().slice(0, 10);
   const [{ data: retours }, { data: zones }] = await Promise.all([
     supabase.from("retours_vide").select("*, reservations:reservations_retour(*, client:profiles(nom, telephone, email))")
-      .eq("transporteur_id", user.id).gte("date_dispo", aujourdhui).order("date_dispo", { ascending: true }),
+      .eq("transporteur_id", user.id).neq("statut", "annule").gte("date_dispo", aujourdhui).order("date_dispo", { ascending: true }),
     supabase.from("transporteur_zones").select("departement").eq("transporteur_id", user.id),
   ]);
   let nbAlertes = 0;
@@ -33,6 +35,11 @@ export default async function AppProRetours() {
     nbAlertes = count ?? 0;
   }
   const liste = (retours ?? []) as any[];
+  // Missions nées d'un trajet réservé : leur annulation passe par DealBus
+  const { data: missions } = liste.length
+    ? await supabase.from("missions").select("id, retour_id, statut, annulation_demandee_at, annulation_decision").in("retour_id", liste.map((r) => r.id)).eq("transporteur_id", user.id)
+    : { data: [] as any[] };
+  const mission = new Map(((missions ?? []) as any[]).map((m) => [m.retour_id, m]));
 
   return (
     <>
@@ -62,6 +69,23 @@ export default async function AppProRetours() {
               {validees.map((x: any) => (
                 <div key={x.id} className="recap"><div className="ligne"><span>{x.client?.nom ?? "Le client"}<small>{[x.client?.telephone, x.client?.email].filter(Boolean).join(" · ")}</small></span></div></div>
               ))}
+              {(() => {
+                const m = mission.get(r.id);
+                if (r.statut === "confirme") {
+                  if (!m || m.statut !== "a_venir") return null;
+                  if (m.annulation_demandee_at && !m.annulation_decision) return <span className="s">Annulation demandée : DealBus examine votre motif.</span>;
+                  return <SupprimerMotif url={`/api/missions/${m.id}/cancel`} corps={{}} motifs={MOTIFS_RETOUR} bouton="Annuler ce trajet réservé" valider="Demander l'annulation"
+                    aide="Ce trajet est réservé : DealBus examine votre motif et prévient le client. D'ici là, la mission reste prévue." />;
+                }
+                const libre = !(r.reservations ?? []).some((x: any) => ["en_attente", "a_payer", "validee"].includes(x.statut));
+                return (
+                  <>
+                    {libre ? <ModifierRetourApp retour={r} transporteurId={user.id} /> : <span className="s">Un client a demandé ce trajet : il ne peut plus être modifié.</span>}
+                    <SupprimerMotif url="/api/retours/gerer" corps={{ action: "supprimer", retour_id: r.id }} motifs={MOTIFS_RETOUR} bouton="Supprimer ce trajet"
+                      aide={attente.length ? "Le trajet sort de la liste et le client en attente est prévenu avec votre motif." : "Le trajet sort de la liste. Pourquoi le supprimez-vous ?"} />
+                  </>
+                );
+              })()}
             </section>
           );
         })}

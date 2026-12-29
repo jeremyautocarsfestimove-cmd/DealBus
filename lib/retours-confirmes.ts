@@ -3,6 +3,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 export type RetourConfirme = {
   id: string; depart: string; arrivee: string; date_dispo: string; heure_apres: string | null; places: number; prix_fixe: number;
   transporteur: { raison_sociale: string; nom: string; telephone: string; email: string };
+  mission_id: string | null; annulation_en_cours: boolean;
 };
 
 // Trajets retour à vide confirmés du client, avec les coordonnées du transporteur.
@@ -21,9 +22,15 @@ export async function retoursConfirmes(clientId: string): Promise<RetourConfirme
     admin.from("transporteurs").select("id, raison_sociale").in("id", ids),
     admin.from("profiles").select("id, nom, telephone, email").in("id", ids),
   ]);
+  const { data: missions } = await admin.from("missions").select("id, retour_id, statut, annulation_demandee_at, annulation_decision")
+    .eq("client_id", clientId).in("retour_id", lignes.map((x) => x.retour.id));
+  const mission = new Map(((missions ?? []) as any[]).map((m) => [m.retour_id, m]));
   const fiche = new Map((fiches ?? []).map((f: any) => [f.id, f])), profil = new Map((profils ?? []).map((p: any) => [p.id, p]));
   return lignes
+    .filter((x) => mission.get(x.retour.id)?.statut !== "annulee")
     .map((x) => ({
+      mission_id: mission.get(x.retour.id)?.statut === "a_venir" ? mission.get(x.retour.id).id : null,
+      annulation_en_cours: !!(mission.get(x.retour.id)?.annulation_demandee_at && !mission.get(x.retour.id)?.annulation_decision),
       id: x.retour.id, depart: x.prise_en_charge ?? x.retour.depart_adresse, arrivee: x.depose ?? x.retour.arrivee_adresse,
       date_dispo: x.retour.date_dispo, heure_apres: x.retour.heure_apres, places: x.retour.places, prix_fixe: Number(x.retour.prix_fixe),
       transporteur: {
