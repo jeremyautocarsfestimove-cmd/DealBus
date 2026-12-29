@@ -30,6 +30,7 @@ export function AccepterCgu({ premiereFois, raisonSociale }: { premiereFois: boo
         <div className="bg-[#FAFAF8] rounded-lg px-4 py-3.5 text-[13px] space-y-2 mb-5">
           <p className="font-semibold">Ce qui vous engage, en résumé</p>
           <ul className="list-disc pl-5 space-y-1 text-[#3A3936]">
+            <li><strong>Nouveau, prix proposé par le client :</strong> sur vos offres, le client peut proposer son prix, jusqu&apos;à 10 % de moins. Vous avez 48 heures pour accepter ou refuser. Dans votre profil, vous pouvez régler une baisse acceptée d&apos;office (5 ou 10 %) : la réservation est alors conclue sans attendre votre réponse. La commission se calcule sur le prix accepté, au taux de votre offre (articles 7 et 12).</li>
             <li><strong>Commission uniquement si le client vous choisit :</strong> 9 % du prix TTC jusqu&apos;à 2 000 €, 7 % de 2 001 à 5 000 €, 5 % au-delà. Rien n&apos;est dû sinon.</li>
             <li><strong>Facturée 30 jours avant le départ</strong> (ou dès la réservation si le départ est plus proche), payable à réception. À partir de cette date elle reste due, même si la mission est annulée ensuite. La TVA de 20 % est récupérable.</li>
             <li><strong>Acompte :</strong> vous indiquez dans chaque offre l&apos;acompte demandé au client (aucun, 30 % ou 50 %). Si le client annule plus de 30 jours avant le départ, vous le lui restituez (article 13).</li>
