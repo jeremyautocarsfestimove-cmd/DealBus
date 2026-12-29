@@ -6,6 +6,8 @@ import { INCLUS } from "@/lib/assistant-demande";
 import { calculFrais, euros, fraisPayesParClient } from "@/lib/frais";
 import { initiales } from "@/lib/pro";
 import { FeuillePayer, RetenirApp } from "../../feuille";
+import { ProposerPrix, RetirerProposition } from "../../contre-offre";
+import { enAttente, prixMaximum, prixMinimum } from "@/lib/contre-offre";
 import { EcranOk, Trajet, Vide, jour, pluriel } from "../../ui";
 
 export const metadata = { title: "Ma demande", robots: { index: false, follow: false } };
@@ -74,6 +76,11 @@ export default async function AppDemande({ params }: { params: Promise<{ id: str
   const parId = new Map((transporteurs ?? []).map((t) => [t.id, t]));
   const liste = ((offres ?? []) as Offre[]).filter((o) => o.statut !== "non_retenue").map((o) => ({ ...o, transporteur: (parId.get(o.transporteur_id) ?? null) as TransporteurAnonyme | null }));
   const enLigne = fraisPayesParClient(d.organisme);
+  // Propositions de prix du client : une seule en attente par demande, une seule par offre
+  const { data: propositions } = await supabase.from("contre_offres").select("id, offre_id, prix_propose, statut, expire_le").eq("demande_id", id).neq("statut", "retiree") as { data: any[] | null };
+  const parOffre = new Map((propositions ?? []).map((c) => [c.offre_id, c]));
+  const attente = (propositions ?? []).find(enAttente) ?? null;
+  const quand = (iso: string) => new Date(iso).toLocaleString("fr-FR", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" });
 
   return (
     <>
@@ -101,7 +108,24 @@ export default async function AppDemande({ params }: { params: Promise<{ id: str
               </div>
               {o.acompte != null && <span className="s">{Number(o.acompte) === 0 ? "Aucun acompte demandé à la réservation." : `Acompte de ${o.acompte} % à la réservation, soit ${euros(Math.round(prix * Number(o.acompte)) / 100)}, réglé au transporteur.`}</span>}
               {conditions && <details><summary>Conditions du transporteur</summary><div>{conditions}</div></details>}
-              {enLigne ? <FeuillePayer cible="offre" id={o.id} prixTransport={prix} titre={`Réserver l'offre ${LETTRES[i] ?? i + 1}`} /> : <RetenirApp offreId={o.id} />}
+              {(() => {
+                if (enLigne) return <FeuillePayer cible="offre" id={o.id} prixTransport={prix} titre={`Réserver l'offre ${LETTRES[i] ?? i + 1}`} />;
+                const c = parOffre.get(o.id);
+                if (attente && attente.offre_id === o.id) return (
+                  <>
+                    <div className="bandeau"><span>Vous avez proposé <b>{euros(Number(attente.prix_propose))}</b>. Le transporteur répond avant {quand(attente.expire_le)}. S&apos;il accepte, la réservation est confirmée à ce prix.</span></div>
+                    <RetirerProposition id={attente.id} />
+                  </>
+                );
+                if (attente) return <span className="s">Une proposition de prix attend une réponse sur une autre offre. Retirez-la pour retenir celle-ci.</span>;
+                return (
+                  <>
+                    <RetenirApp offreId={o.id} />
+                    {c ? <span className="s">Votre proposition de {euros(Number(c.prix_propose))} n&apos;a pas été acceptée. L&apos;offre reste valable à {euros(prix)}.</span>
+                      : prixMinimum(prix) <= prixMaximum(prix) && <ProposerPrix offreId={o.id} prix={prix} min={prixMinimum(prix)} max={prixMaximum(prix)} lettre={LETTRES[i] ?? String(i + 1)} />}
+                  </>
+                );
+              })()}
               <Link href={`/app/demandes/${id}/messages?t=${o.transporteur_id}`} className="lien2">Poser une question</Link>
             </section>
           );

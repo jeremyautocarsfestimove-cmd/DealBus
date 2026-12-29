@@ -1,7 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { contexteTransporteur } from "@/lib/pro";
-import { Cgv, Depot, SuppressionPro, Vehicules, Zones } from "../reglages";
+import { Cgv, ContreOffreReglage, Depot, SuppressionPro, Vehicules, Zones } from "../reglages";
 
 export const metadata = { title: "Mon entreprise", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -31,5 +31,9 @@ export default async function AppProReglage({ params }: { params: Promise<{ sect
     return <Depot id={user.id} initial={{ depot_adresse: t.depot_adresse ?? "", cout_km: txt(t.cout_km), cout_heure: txt(t.cout_heure), cout_nuit: txt(t.cout_nuit), cout_immobilisation: txt(t.cout_immobilisation), marge_pct: txt(t.marge_pct) }} />;
   }
   if (section === "cgv") return <Cgv id={user.id} initial={t.cgv ?? ""} />;
+  if (section === "prix") {
+    const { data } = await supabase.from("transporteur_reglages").select("contre_offre_auto").eq("transporteur_id", user.id).maybeSingle();
+    return <ContreOffreReglage id={user.id} initial={Number((data as any)?.contre_offre_auto ?? 0)} />;
+  }
   notFound();
 }

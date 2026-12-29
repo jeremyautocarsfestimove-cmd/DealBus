@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { contexteTransporteur, initiales } from "@/lib/pro";
 import { FEATURES } from "@/lib/features";
 import { ParametresDevis } from "../parametres-devis";
-import { GererVehicules, CgvForm, GererZones, DemanderSuppression, ModifierProfilTransporteur } from "../pro-actions";
+import { GererVehicules, CgvForm, GererZones, DemanderSuppression, ModifierProfilTransporteur, ReglageContreOffre } from "../pro-actions";
 
 export const metadata = { title: "Mon entreprise — DealBus", robots: { index: false, follow: false } };
 
@@ -19,6 +19,7 @@ export default async function ProfilProPage() {
     supabase.from("vehicules").select("*").eq("transporteur_id", user.id).order("created_at", { ascending: true }),
     supabase.from("transporteur_zones").select("departement").eq("transporteur_id", user.id).order("departement", { ascending: true }),
   ]);
+  const { data: reglage } = await supabase.from("transporteur_reglages").select("contre_offre_auto").eq("transporteur_id", user.id).maybeSingle();
 
   const SECTIONS = [
     { id: "coordonnees", label: "Coordonnées" },
@@ -26,6 +27,7 @@ export default async function ProfilProPage() {
     { id: "depot", label: "Mon dépôt" },
     { id: "vehicules", label: "Véhicules" },
     { id: "conditions", label: "Conditions de vente" },
+    { id: "prix-client", label: "Prix proposé par le client" },
     { id: "compte", label: "Mon compte" },
   ];
   const nbZones = (zones ?? []).length;
@@ -70,6 +72,7 @@ export default async function ProfilProPage() {
           </section>
           <section id="vehicules"><GererVehicules transporteurId={user.id} vehicules={(vehicules ?? []) as any[]} /></section>
           <section id="conditions"><CgvForm transporteurId={user.id} initial={transporteur.cgv ?? null} /></section>
+          <section id="prix-client"><ReglageContreOffre transporteurId={user.id} initial={Number((reglage as any)?.contre_offre_auto ?? 0)} /></section>
 
           {FEATURES.retours && (
             <div className="card">

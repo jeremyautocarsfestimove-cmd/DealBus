@@ -144,6 +144,40 @@ export function Depot({ id, initial }: { id: string; initial: Tarifs }) {
   );
 }
 
+// Baisse de prix acceptée d'office quand un client propose son prix : aucune, 5 % ou 10 %.
+export function ContreOffreReglage({ id, initial }: { id: string; initial: number }) {
+  const router = useRouter();
+  const supabase = createClient();
+  const [auto, setAuto] = useState(initial);
+  const [busy, setBusy] = useState(false);
+  const [ok, setOk] = useState(false);
+  const [erreur, setErreur] = useState<string | null>(null);
+  async function enregistrer() {
+    setBusy(true); setErreur(null);
+    const { error } = await supabase.from("transporteur_reglages").upsert({ transporteur_id: id, contre_offre_auto: auto, updated_at: new Date().toISOString() }, { onConflict: "transporteur_id" });
+    setBusy(false);
+    if (error) { setErreur(error.message); return; }
+    setOk(true); router.refresh();
+  }
+  return (
+    <>
+      <main className="corps">
+        <h1 className="q">Prix proposé par le client</h1>
+        <p className="s">Sur chacune de vos offres, le client peut proposer son prix, jusqu&apos;à 10 % de moins. Sa proposition l&apos;engage : si elle est acceptée, la réservation est conclue à ce prix.</p>
+        <p className="lab">Baisse acceptée d&apos;office</p>
+        <div className="choix">{[0, 5, 10].map((n) => <button key={n} type="button" aria-pressed={auto === n} className={auto === n ? "on" : ""} onClick={() => { setOk(false); setAuto(n); }}>{n ? `${n} %` : "Aucune"}</button>)}</div>
+        <p className="s">{auto === 0
+          ? "Vous répondez à chaque proposition. Vous avez 48 heures pour accepter ou refuser ; sans réponse, la proposition tombe et votre offre reste à son prix."
+          : `Une proposition jusqu'à ${auto} % sous votre prix est acceptée aussitôt, sans attendre votre réponse : la réservation est conclue. ${auto === 5 ? "Entre 5 et 10 %, vous gardez 48 heures pour répondre." : "Vous n'avez plus rien à valider."}`}</p>
+        <p className="s">La commission garde le taux de votre offre et se calcule sur le prix accepté. Le client ne voit pas ce réglage.</p>
+        {erreur && <p className="erreur" role="alert">{erreur}</p>}
+        {ok && <p className="s" role="status"><b>Réglage enregistré.</b></p>}
+      </main>
+      <div className="pied"><button type="button" className="btn" disabled={busy} onClick={enregistrer}>{busy ? "Enregistrement…" : "Enregistrer"}</button></div>
+    </>
+  );
+}
+
 export function Cgv({ id, initial }: { id: string; initial: string }) {
   const router = useRouter();
   const supabase = createClient();

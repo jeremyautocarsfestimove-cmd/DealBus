@@ -44,7 +44,7 @@ export async function POST(req: Request) {
           paragraphes: [
             `Le <strong>Transporteur #${anonyme?.numero_anonyme}</strong>${anonyme?.nb_avis ? ` (★ ${anonyme.note_moyenne}/5 · ${anonyme.nb_avis} avis)` : ""} vient de répondre à votre demande <strong>${d.depart_adresse} → ${d.arrivee_adresse}</strong>.`,
           ],
-          highlight: { label: "Son offre, ferme et définitive", value: `${Number(offre.prix_ttc).toLocaleString("fr-FR")} € TTC`, detail: "Tout compris · un seul prix par transporteur, pas de marchandage" },
+          highlight: { label: "Son offre", value: `${Number(offre.prix_ttc).toLocaleString("fr-FR")} € TTC`, detail: "Tout compris · un seul prix par transporteur, pas de marchandage" },
           cta: { label: "Comparer les offres", url: `${site}/mes-demandes/${d.id}` },
           note: "Les identités restent anonymes jusqu'à votre sélection. Prenez le temps de comparer prix, notes et conditions.",
         }),

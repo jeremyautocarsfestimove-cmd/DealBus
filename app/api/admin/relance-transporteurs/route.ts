@@ -84,7 +84,7 @@ export async function POST(req: Request) {
   let sent = 0;
   for (const email of emails) {
     await envoyer(email, `🔔 Relance : aucune offre encore sur ${trajet}`, "Un client attend une offre",
-      [intro, details, "Le client reste anonyme jusqu'à sa sélection. Vous publiez une seule offre, ferme, et vous ne payez une commission que si vous êtes retenu."],
+      [intro, details, "Le client reste anonyme jusqu'à sa sélection. Vous publiez une seule offre, et vous ne payez une commission que si vous êtes retenu."],
       { label: "Voir la demande et répondre", url: url(`/pro/leads/${d.id}`) });
     sent++;
   }

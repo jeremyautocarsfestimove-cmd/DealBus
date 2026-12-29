@@ -6,6 +6,8 @@ import "./fiche.css";
 import { createClient } from "@/lib/supabase/server";
 import type { Demande, Offre, TransporteurAnonyme } from "@/lib/types";
 import { RetenirOffre, EnchereCliente, AvisForm } from "./client-actions";
+import { ProposerPrixSite, RetirerPropositionSite } from "./contre-offre";
+import { enAttente, prixMaximum, prixMinimum } from "@/lib/contre-offre";
 import { ItineraireMap } from "@/components/ItineraireMap";
 import { Messagerie } from "@/components/Messagerie";
 import { GererDemande } from "./gerer-demande";
@@ -257,6 +259,11 @@ async function DevisView({ demandeId, demande }: { demandeId: string; demande: a
     transporteur: parId.get(o.transporteur_id) ?? null,
   })) as (Offre & { transporteur: TransporteurAnonyme | null })[];
   const minPrix = list[0]?.prix_ttc;
+  // Propositions de prix du client : une seule en attente par demande, une seule par offre
+  const { data: propositions } = await supabase.from("contre_offres").select("id, offre_id, prix_propose, statut, expire_le").eq("demande_id", demandeId).neq("statut", "retiree") as { data: any[] | null };
+  const parOffre = new Map((propositions ?? []).map((c) => [c.offre_id, c]));
+  const attente = (propositions ?? []).find(enAttente) ?? null;
+  const fr = (n: number) => `${Number(n).toLocaleString("fr-FR")} €`;
   const maxNote = Math.max(...list.map((o) => o.transporteur?.note_moyenne ?? 0), 0);
 
   return (
@@ -264,7 +271,7 @@ async function DevisView({ demandeId, demande }: { demandeId: string; demande: a
       <h1 className="h-display text-4xl mb-3">{list.length ? "Comparez vos offres." : "Votre demande est diffusée."}</h1>
       <p className="text-blanc-dim mb-5 max-w-xl">
         {list.length
-          ? "Profils anonymisés, un seul prix chacun : chaque transporteur répond une seule fois."
+          ? "Profils anonymisés, un seul prix chacun : chaque transporteur répond une seule fois. Vous pouvez retenir une offre, ou proposer votre prix jusqu'à 10 % de moins."
           : "Les transporteurs vérifiés de votre zone ont été prévenus. Tant qu'aucune offre n'est reçue, vous pouvez encore modifier votre demande."}
       </p>
       <div className="mb-10 space-y-3">
@@ -344,7 +351,24 @@ async function DevisView({ demandeId, demande }: { demandeId: string; demande: a
               </details>
             )}
 
-            <RetenirOffre offreId={o.id} />
+            {(() => {
+              const prix = Number(o.prix_ttc);
+              const c = parOffre.get(o.id);
+              if (attente && attente.offre_id === o.id) return (
+                <div className="border border-ambre rounded-sm px-3.5 py-3 text-[13px] text-blanc-dim">
+                  Vous avez proposé <strong className="text-blanc">{fr(Number(attente.prix_propose))}</strong>. Le transporteur répond avant le {new Date(attente.expire_le).toLocaleString("fr-FR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" })}. S&apos;il accepte, la réservation est confirmée à ce prix.
+                  <RetirerPropositionSite id={attente.id} />
+                </div>
+              );
+              if (attente) return <p className="text-[13px] text-blanc-dim">Une proposition de prix attend une réponse sur une autre offre. Retirez-la pour retenir celle-ci.</p>;
+              return (
+                <>
+                  <RetenirOffre offreId={o.id} />
+                  {c ? <p className="text-[12.5px] text-blanc-dim mt-2.5">Votre proposition de {fr(Number(c.prix_propose))} n&apos;a pas été acceptée. L&apos;offre reste valable à {fr(prix)}.</p>
+                    : prixMinimum(prix) <= prixMaximum(prix) && <ProposerPrixSite offreId={o.id} prix={prix} min={prixMinimum(prix)} max={prixMaximum(prix)} />}
+                </>
+              );
+            })()}
 
             <details className="mt-4 group">
               <summary className="cursor-pointer font-mono text-[11.5px] uppercase tracking-wider text-blanc-faint hover:text-blanc-dim">

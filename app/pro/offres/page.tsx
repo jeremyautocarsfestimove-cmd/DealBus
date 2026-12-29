@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { contexteTransporteur, eur, jourCourt, ville, dateFuture } from "@/lib/pro";
 import { FEATURES } from "@/lib/features";
+import { baisse, enAttente } from "@/lib/contre-offre";
+import { RepondrePropositionSite } from "@/app/mes-demandes/[id]/contre-offre";
 
 export const metadata = { title: "Mes offres — DealBus", robots: { index: false, follow: false } };
 
@@ -23,6 +25,9 @@ export default async function OffresPage() {
     FEATURES.enchere ? supabase.from("bids").select("*, demande:demandes(id, numero, depart_adresse, arrivee_adresse, enchere_fin, statut)").eq("transporteur_id", ctx.user.id) : Promise.resolve({ data: [] as any[] }),
     supabase.from("messages").select("demande_id").eq("transporteur_id", ctx.user.id).neq("auteur_id", ctx.user.id).is("lu_le", null),
   ]);
+  // Propositions de prix des clients qui attendent une réponse (48 h)
+  const { data: propositions } = await supabase.from("contre_offres").select("id, offre_id, prix_initial, prix_propose, statut, expire_le").eq("transporteur_id", ctx.user.id).eq("statut", "en_attente");
+  const aRepondre = ((propositions ?? []) as any[]).filter(enAttente);
   const nonLusPar = new Map<string, number>();
   for (const m of (nonLus ?? []) as any[]) nonLusPar.set(m.demande_id, (nonLusPar.get(m.demande_id) ?? 0) + 1);
 
@@ -65,6 +70,21 @@ export default async function OffresPage() {
           <p className="text-blanc-dim mt-1.5">Les offres encore actives sont en haut. Les offres terminées sont archivées en bas de page.</p>
         </div>
       </div>
+
+      {aRepondre.map((c) => {
+        const o = O.find((x) => x.id === c.offre_id);
+        if (!o) return null;
+        return (
+          <div key={c.id} className="card mb-4 border-2 border-[#F5A524]">
+            <p className="text-[12px] font-semibold uppercase tracking-wide text-[#A85D00] mb-1.5">Le client propose son prix</p>
+            <p className="pro-route mb-1">{ville(o.demande?.depart_adresse ?? "")}<i>→</i>{ville(o.demande?.arrivee_adresse ?? "")}</p>
+            <p className="text-[14px] text-[#55534E] mb-3">
+              Demande #{o.demande?.numero}, départ le {jourCourt(o.demande?.date_aller)}. Votre offre est à <b className="text-[#111]">{eur(c.prix_initial)}</b>, le client propose <b className="text-[#111]">{eur(c.prix_propose)}</b>, soit {String(baisse(Number(c.prix_initial), Number(c.prix_propose))).replace(".", ",")} % de moins. Il est engagé à ce prix. Répondez avant le {new Date(c.expire_le).toLocaleString("fr-FR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" })}.
+            </p>
+            <RepondrePropositionSite id={c.id} prix={Number(c.prix_propose)} />
+          </div>
+        );
+      })}
 
       <div className="card p-0 overflow-hidden mb-6">
         {actives.map((o) => <Ligne key={o.id} o={o} />)}

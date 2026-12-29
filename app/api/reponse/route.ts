@@ -56,7 +56,8 @@ export async function POST(req: Request) {
   if (error || !ligne) return NextResponse.json({ error: "Votre réponse n'a pas pu être enregistrée. Réessayez." }, { status: 500 });
 
   // Trop cher : on prévient les transporteurs de la zone qui n'ont pas encore fait d'offre.
-  // Les offres déjà reçues sont fermes et ne se renégocient pas. Une seule fois par semaine et par demande.
+  // Les transporteurs qui ont déjà fait une offre ne sont pas sollicités ici : le client peut leur proposer son prix depuis leur offre.
+  // Une seule fois par semaine et par demande.
   let prevenus = 0;
   if (reponse === "trop_cher" && budget !== null && !dansLeBudget && !R.some((r) => r.transporteurs_prevenus > 0)) {
     prevenus = await prevenirTransporteurs(admin, d, budget);

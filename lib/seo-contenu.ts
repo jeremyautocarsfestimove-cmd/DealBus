@@ -136,7 +136,7 @@ const POOL: ((z: ContexteZone) => QuestionFAQ)[] = [
   }),
   (z) => ({
     q: `L'offre reçue est-elle un prix ferme ou une estimation ?`,
-    r: `Un prix ferme. La règle du jeu sur DealBus interdit le marchandage : chaque transporteur répond en un seul envoi, avec son meilleur tarif et le véhicule qu'il engage. C'est ce qui rend les offres réellement comparables, contrairement aux devis obtenus par téléphone où chacun garde de la marge de négociation.`,
+    r: `Un prix ferme côté transporteur : chacun répond en un seul envoi, avec son meilleur tarif et le véhicule qu'il engage, et ne peut plus le modifier. C'est ce qui rend les offres comparables. Vous gardez la main : sur une offre, vous pouvez proposer votre prix, jusqu'à 10 % de moins, et le transporteur accepte ou refuse.`,
   }),
 ];
 

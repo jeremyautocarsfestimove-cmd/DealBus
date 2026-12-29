@@ -6,6 +6,8 @@ import { emailHtml } from "@/lib/email";
 import { NOTIF_FROM, REPLY_TO } from "@/lib/expediteur";
 import { envoyerPush, envoyerPushAdmins, eurosPush, trajetCourt } from "@/lib/push";
 import { aujourdhuiParis, envoyerRelanceClient } from "@/lib/reponse-client";
+import { expirerContreOffres } from "@/lib/contre-offre";
+import { prevenirClientSansSuite } from "@/lib/contre-offre-serveur";
 
 export const maxDuration = 60;
 
@@ -84,6 +86,7 @@ export async function GET(req: Request) {
   }
   await alertesAdmin();
   await rappelsAppli();
+  try { for (const tombee of await expirerContreOffres(createAdminClient())) await prevenirClientSansSuite(createAdminClient(), tombee, "silence"); } catch { /* jamais bloquant */ }
   if (!process.env.RESEND_API_KEY) {
     return NextResponse.json({ ok: true, sent: 0, note: "RESEND_API_KEY absent" });
   }

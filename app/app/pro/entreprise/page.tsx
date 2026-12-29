@@ -15,11 +15,13 @@ export default async function AppProEntreprise() {
   if (!ctx.transporteur || ctx.transporteur.statut !== "valide") redirect("/app/pro");
   const { user, transporteur: t } = ctx;
   const supabase = await createClient();
-  const [{ data: profil }, { count: vehicules }, { count: zones }] = await Promise.all([
+  const [{ data: profil }, { count: vehicules }, { count: zones }, { data: reglage }] = await Promise.all([
     supabase.from("profiles").select("nom, telephone, email").eq("id", user.id).maybeSingle(),
     supabase.from("vehicules").select("id", { count: "exact", head: true }).eq("transporteur_id", user.id),
     supabase.from("transporteur_zones").select("departement", { count: "exact", head: true }).eq("transporteur_id", user.id),
+    supabase.from("transporteur_reglages").select("contre_offre_auto").eq("transporteur_id", user.id).maybeSingle(),
   ]);
+  const auto = Number((reglage as { contre_offre_auto?: number } | null)?.contre_offre_auto ?? 0);
   const site = (section: string) => `/app/pro/entreprise/${section}`;
 
   return (
@@ -38,6 +40,7 @@ export default async function AppProEntreprise() {
         <Link href={site("zones")} className="rang"><Rang icone="liste" titre="Mes zones" detail={pluriel(zones ?? 0, "département")} /></Link>
         <Link href={site("vehicules")} className="rang"><Rang icone="bus" titre="Mes véhicules" detail={pluriel(vehicules ?? 0, "véhicule")} /></Link>
         <Link href={site("depot")} className="rang"><Rang icone="retour" titre="Mon dépôt et mes tarifs" /></Link>
+        <Link href={site("prix")} className="rang"><Rang icone="prix" titre="Prix proposé par le client" detail={auto ? `Jusqu'à ${auto} % d'office` : "Je valide"} /></Link>
       </div>
       <Link href={site("suppression")} className="petit">Supprimer mon compte</Link>
     </FormEntreprise>

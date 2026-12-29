@@ -136,7 +136,7 @@ export async function POST(req: Request) {
           cta: { label: "Répondre à la demande", url: `${site}/pro` },
           note: demande.mode === "enchere" && demande.enchere_fin
             ? `Clôture de l'enchère le ${new Date(demande.enchere_fin).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}. Chaque prix positionné vous engage.`
-            : "Devis en tir unique : un seul prix, définitif — soignez-le. Premier arrivé, mieux placé.",
+            : "Une seule offre par demande : soignez votre prix. Le client peut ensuite vous proposer jusqu'à 10 % de moins, que vous êtes libre d'accepter ou de refuser.",
         }),
       });
       sent++;

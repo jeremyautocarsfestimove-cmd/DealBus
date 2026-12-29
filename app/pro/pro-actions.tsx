@@ -336,6 +336,57 @@ export function CgvForm({
   );
 }
 
+/* ---------- Prix proposé par le client : baisse acceptée d'office ---------- */
+export function ReglageContreOffre({ transporteurId, initial }: { transporteurId: string; initial: number }) {
+  const router = useRouter();
+  const supabase = createClient();
+  const [auto, setAuto] = useState(initial);
+  const [busy, setBusy] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [erreur, setErreur] = useState<string | null>(null);
+
+  async function save() {
+    setBusy(true); setErreur(null);
+    const { error } = await supabase.from("transporteur_reglages").upsert({ transporteur_id: transporteurId, contre_offre_auto: auto, updated_at: new Date().toISOString() }, { onConflict: "transporteur_id" });
+    setBusy(false);
+    if (error) { setErreur(error.message); return; }
+    setSaved(true);
+    setTimeout(() => setSaved(false), 2500);
+    router.refresh();
+  }
+
+  return (
+    <div className="card mt-5">
+      <p className="font-semibold text-sm mb-1.5">Prix proposé par le client</p>
+      <p className="text-[12.5px] text-blanc-dim mb-4">
+        Sur chacune de vos offres, le client peut proposer son prix, jusqu&apos;à 10 % de moins. Sa proposition
+        l&apos;engage : si elle est acceptée, la réservation est conclue à ce prix.
+      </p>
+      <p className="text-[12.5px] font-semibold mb-2">Baisse acceptée d&apos;office</p>
+      <div className="flex gap-2 mb-3 flex-wrap">
+        {[0, 5, 10].map((n) => (
+          <button key={n} type="button" aria-pressed={auto === n} onClick={() => setAuto(n)}
+            className={`btn border ${auto === n ? "border-ambre bg-ambre-dim font-semibold" : "border-ligne-strong"}`}>
+            {n ? `${n} %` : "Aucune"}
+          </button>
+        ))}
+      </div>
+      <p className="text-[12.5px] text-blanc-dim mb-2">
+        {auto === 0
+          ? "Vous répondez à chaque proposition. Vous avez 48 heures pour accepter ou refuser ; sans réponse, la proposition tombe et votre offre reste à son prix."
+          : `Une proposition jusqu'à ${auto} % sous votre prix est acceptée aussitôt, sans attendre votre réponse : la réservation est conclue. ${auto === 5 ? "Entre 5 et 10 %, vous gardez 48 heures pour répondre." : "Vous n'avez plus rien à valider."}`}
+      </p>
+      <p className="text-[12px] text-blanc-dim bg-ambre-dim border border-ambre/40 rounded-sm px-3.5 py-2.5 mb-4">
+        La commission garde le taux de votre offre et se calcule sur le prix accepté. Le client ne voit pas ce réglage.
+      </p>
+      {erreur && <p className="text-[12.5px] text-[#C2410C] mb-3" role="alert">{erreur}</p>}
+      <button className="btn-primary disabled:opacity-50" disabled={busy} onClick={save}>
+        {busy ? "Enregistrement…" : saved ? "Enregistré ✓" : "Enregistrer ce réglage"}
+      </button>
+    </div>
+  );
+}
+
 /* ---------- Modification des informations légales et de contact ---------- */
 export function ModifierProfilTransporteur({
   transporteurId,

@@ -79,7 +79,7 @@ export async function POST(req: Request) {
       if (autre) {
         motifs.push(monPrix === null
           ? "Il contient un prix : un prix se communique en publiant une offre, pas dans un message."
-          : `Il contient un prix différent de votre offre (${monPrix.toLocaleString("fr-FR")} €) : une offre est définitive, le prix ne se renégocie pas par message.`);
+          : `Il contient un prix différent de votre offre (${monPrix.toLocaleString("fr-FR")} €) : le prix ne se discute pas par message. Le client peut vous proposer son prix depuis votre offre, et vous acceptez ou refusez.`);
       }
     }
   }

@@ -16,7 +16,7 @@ export function ContenuCgu() {
         <p className="eyebrow mb-4">Cadre d&apos;utilisation</p>
         <h1 className="h-display text-4xl mb-3">Conditions Générales d&apos;Utilisation</h1>
         <p className="font-mono text-xs text-blanc-faint mb-12">
-          Dernière mise à jour : 27 décembre 2026 · Version 1.3 (version 1.2 du 27 décembre 2026 : commission des Retours à vide réduite de deux points, bourse entre confrères non prévue ; version 1.1 du 7 novembre 2026 : commission facturée après le transport ; version 1.0 du 17 août 2026 : facturation mensuelle après réalisation)
+          Dernière mise à jour : 29 décembre 2026 · Version 1.4 (version 1.3 du 27 décembre 2026 : sans le prix proposé par le Client ; version 1.2 du 27 décembre 2026 : commission des Retours à vide réduite de deux points, bourse entre confrères non prévue ; version 1.1 du 7 novembre 2026 : commission facturée après le transport ; version 1.0 du 17 août 2026 : facturation mensuelle après réalisation)
         </p>
 
         <Article n={1} titre="Éditeur et hébergement">
@@ -58,6 +58,7 @@ export function ContenuCgu() {
           <p><strong className="text-blanc">Transporteur</strong> : tout professionnel du transport de personnes (autocariste, exploitant VTC, taxi, transporteur LOTI/capacitaire) ayant créé un compte professionnel, dont l&apos;inscription a été validée par DealBus.</p>
           <p><strong className="text-blanc">Demande</strong> : annonce publiée par un Client décrivant un besoin de transport (trajet, dates et horaires, effectif, précisions) et le mode de consultation choisi.</p>
           <p><strong className="text-blanc">Offre</strong> : proposition tarifaire ferme émise par un Transporteur en réponse à une Demande en mode devis.</p>
+          <p><strong className="text-blanc">Proposition de prix</strong> : prix proposé par un Client sur une Offre reçue, inférieur de dix pour cent (10 %) au plus au prix de cette Offre, dans les conditions de l&apos;article 7.</p>
           <p><strong className="text-blanc">Enchère</strong> : mode de consultation dans lequel les Transporteurs positionnent des prix successivement décroissants jusqu&apos;à une clôture fixée par le Client.</p>
           <p><strong className="text-blanc">Retour à vide</strong> : trajet publié par un Transporteur correspondant à un repositionnement de véhicule, proposé aux Clients à prix fixe pour la location du véhicule complet.</p>
           <p><strong className="text-blanc">Bourse entre confrères</strong> : espace réservé aux Transporteurs validés, invisible des Clients, dans lequel un Transporteur propose à ses confrères une mission qu&apos;il ne peut pas assurer lui-même, à un prix hors taxes qu&apos;il fixe.</p>
@@ -124,7 +125,7 @@ export function ContenuCgu() {
           </p>
         </Article>
 
-        <Article n={7} titre="Mode devis : l'offre unique">
+        <Article n={7} titre="Mode devis : l'offre unique et le prix proposé par le Client">
           <p>
             En mode devis, chaque Transporteur ne peut émettre qu&apos;une seule Offre par
             Demande. Cette Offre est ferme et définitive : elle ne peut être ni modifiée ni
@@ -137,6 +138,30 @@ export function ContenuCgu() {
             (prix, véhicule proposé, note et volume d&apos;avis, ancienneté d&apos;activité sur
             la Plateforme, conditions) et retient librement celle de son choix, selon ses
             propres critères.
+          </p>
+          <p>
+            Le Client peut aussi adresser au Transporteur une Proposition de prix sur son Offre.
+            Le prix proposé ne peut être inférieur de plus de dix pour cent (10 %) au prix de
+            l&apos;Offre. Le Client ne peut avoir qu&apos;une seule Proposition de prix en
+            attente par Demande, et n&apos;en adresse qu&apos;une par Offre. Tant que le
+            Transporteur n&apos;a pas répondu, le Client peut la retirer ; il ne peut pas retenir
+            une autre Offre sans l&apos;avoir retirée.
+          </p>
+          <p>
+            La Proposition de prix engage le Client : si elle est acceptée, la Sélection est
+            réalisée au prix proposé, sans autre confirmation de sa part, et produit les mêmes
+            effets qu&apos;une Offre retenue. Le Transporteur dispose de quarante-huit (48) heures
+            pour l&apos;accepter ou la refuser. En cas de refus ou sans réponse dans ce délai,
+            la Proposition de prix devient caduque et l&apos;Offre reste valable à son prix
+            d&apos;origine.
+          </p>
+          <p>
+            Le Transporteur peut régler dans son espace une baisse acceptée d&apos;office, de
+            cinq pour cent (5 %) ou de dix pour cent (10 %). Toute Proposition de prix comprise
+            dans cette limite est alors acceptée immédiatement en son nom, sans intervention de
+            sa part, et la Sélection est réalisée. Ce réglage vaut acceptation anticipée ; il
+            est modifiable à tout moment, pour les Propositions de prix à venir, et n&apos;est
+            pas communiqué aux Clients.
           </p>
         </Article>
 
@@ -255,7 +280,9 @@ export function ContenuCgu() {
             d&apos;un point pour les Missions issues du mode enchère, sans pouvoir être
             inférieur à trois pour cent (3 %). Les Missions issues d&apos;un Retour à vide
             sont soumises au barème ci-dessus, sans réduction. Le taux applicable et le montant de la commission sont affichés au
-            Transporteur avant tout engagement. Le montant de la commission s&apos;entend toutes
+            Transporteur avant tout engagement. Lorsque la Sélection est réalisée au prix d&apos;une
+            Proposition de prix (article 7), la commission est calculée sur ce prix, au taux
+            affiché au Transporteur lors de l&apos;envoi de son Offre. Le montant de la commission s&apos;entend toutes
             taxes comprises, la TVA au taux de 20 % étant récupérable par le Transporteur
             assujetti.
           </p>

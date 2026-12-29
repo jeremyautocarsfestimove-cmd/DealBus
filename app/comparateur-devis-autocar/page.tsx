@@ -20,7 +20,7 @@ export default function Page() {
           corps: (
             <>
               <p>Toutes les offres reçues sur DealBus suivent le même format : un prix TTC tout compris, le type de véhicule et son nombre de places, l&apos;année du véhicule, les conditions particulières éventuelles, et la réputation du transporteur (note moyenne et nombre d&apos;avis de groupes réels). Vous comparez des choses comparables — enfin.</p>
-              <p>La règle du prix unique change tout : chaque transporteur n&apos;a droit qu&apos;à une seule offre par demande, ferme et définitive. Impossible de « voir venir » avec un prix gonflé puis de négocier : celui qui veut la mission donne son meilleur prix du premier coup.</p>
+              <p>La règle de l&apos;offre unique change tout : chaque transporteur n&apos;a droit qu&apos;à une seule offre par demande, qu&apos;il ne peut plus modifier. Celui qui veut la mission donne son meilleur prix du premier coup. De votre côté, vous retenez une offre telle quelle, ou vous proposez votre prix jusqu&apos;à 10 % de moins : le transporteur accepte ou refuse.</p>
             </>
           ),
         },

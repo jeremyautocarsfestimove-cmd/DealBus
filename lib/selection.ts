@@ -18,8 +18,8 @@ export function commissionTaux(prix: number, source: "devis" | "enchere" | "reto
 }
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-export async function notifierTransporteur(admin: Admin, transporteurId: string, clientId: string, trajet: string, prix: number, sansCommission = false) {
-  await envoyerPush([transporteurId], { titre: "Votre offre est retenue", corps: `${trajet} : le client vous a choisi.`, lien: "/app/pro/offres" });
+export async function notifierTransporteur(admin: Admin, transporteurId: string, clientId: string, trajet: string, prix: number, sansCommission = false, sansPush = false) {
+  if (!sansPush) await envoyerPush([transporteurId], { titre: "Votre offre est retenue", corps: `${trajet} : le client vous a choisi.`, lien: "/app/pro/offres" });
   if (!process.env.RESEND_API_KEY) return;
   try {
     const [{ data: tUser }, { data: clientProfile }] = await Promise.all([

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { enAttente } from "@/lib/contre-offre";
 import { envoyerPush, envoyerPushAdmins, eurosPush, trajetCourt } from "@/lib/push";
 import { Resend } from "resend";
 import { createClient } from "@/lib/supabase/server";
@@ -75,6 +76,9 @@ export async function POST(req: Request) {
     if (!offre || !d) return NextResponse.json({ error: "Offre introuvable" }, { status: 404 });
     if (d.client_id !== user.id) return NextResponse.json({ error: "Accès refusé" }, { status: 403 });
     if (d.statut !== "ouverte") return NextResponse.json({ error: "Demande déjà clôturée" }, { status: 409 });
+    // Une proposition de prix en attente engage le client : il la retire avant de retenir une offre
+    const { data: propositions } = await admin.from("contre_offres").select("statut, expire_le").eq("demande_id", d.id).eq("statut", "en_attente");
+    if ((propositions ?? []).some(enAttente)) return NextResponse.json({ error: "Vous avez une proposition de prix en attente sur cette demande. Retirez-la avant de retenir une offre." }, { status: 409 });
 
     const prix = Number(offre.prix_ttc);
     const taux = commissionTaux(prix, "devis");
