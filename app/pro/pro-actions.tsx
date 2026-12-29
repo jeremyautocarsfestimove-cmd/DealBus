@@ -186,6 +186,14 @@ export function PublierRetour({ transporteurId, retour }: { transporteurId: stri
         <input type="range" className="w-full accent-[#E8750A]" min={0} max={PERIMETRE_MAX} step={PERIMETRE_PAS}
           value={form.perimetre} onChange={(e) => set("perimetre", e.target.value)}
           aria-label="Distance acceptée autour du trajet, en kilomètres" />
+        <div className="flex justify-between px-[3px] -mt-1" aria-hidden="true">
+          {[0, 10, 20, 30, 40, 50].map((k) => (
+            <button key={k} type="button" tabIndex={-1} onClick={() => set("perimetre", String(k))}
+              className={`flex flex-col items-center gap-1 w-5 whitespace-nowrap text-[11.5px] ${Number(form.perimetre) === k ? "text-[#B26A00] font-semibold" : "text-blanc-faint"}`}>
+              <span className={`w-px ${Number(form.perimetre) === k ? "h-2.5 bg-[#E8750A]" : "h-2 bg-current opacity-60"}`} />{k === 50 ? "50 km" : k}
+            </button>
+          ))}
+        </div>
         <p className="text-[12px] text-blanc-faint mt-1">
           Le client peut demander un autre lieu dans ce périmètre. Le prix reste le même et vous validez chaque demande.
         </p>

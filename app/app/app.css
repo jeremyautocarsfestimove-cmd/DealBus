@@ -875,3 +875,10 @@ html.app-ouvre body::before,html.app-fond body::before,html:has(.appli .ouv) bod
 .appli .actions-l{display:flex;justify-content:center;gap:22px;flex-wrap:wrap}
 
 .appli .btn.clair.rouge,.appli .pied .btn.clair.rouge{color:#B3261E;box-shadow:inset 0 0 0 1.5px #B3261E}
+
+/* Jauge du périmètre : graduation sous la ligne, tous les 10 km */
+.appli .jauge .grad{display:flex;justify-content:space-between;padding:0 4px;margin-top:-6px}
+.appli .jauge .grad button{display:flex;flex-direction:column;align-items:center;gap:4px;width:20px;overflow:visible;white-space:nowrap;background:none;border:0;padding:0;font:inherit;font-size:12px;color:var(--gris)}
+.appli .jauge .grad i{width:1.5px;height:8px;background:var(--pale);border-radius:1px}
+.appli .jauge .grad .on{color:var(--orange-t);font-weight:700}
+.appli .jauge .grad .on i{background:var(--orange);height:11px}

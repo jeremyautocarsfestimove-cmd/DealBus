@@ -110,6 +110,9 @@ export function PublierRetourApp({ transporteurId, retour, onFini }: { transport
       <label className="jauge">
         <span className="ligne"><span>Prise en charge ou dépose en chemin</span><b>{libellePerimetre(Number(form.perimetre))}</b></span>
         <input type="range" min={0} max={PERIMETRE_MAX} step={PERIMETRE_PAS} value={form.perimetre} onChange={(e) => set("perimetre", e.target.value)} aria-label="Distance acceptée autour du trajet, en kilomètres" />
+        <span className="grad" aria-hidden="true">
+          {[0, 10, 20, 30, 40, 50].map((k) => <button key={k} type="button" tabIndex={-1} className={Number(form.perimetre) === k ? "on" : ""} onClick={() => set("perimetre", String(k))}><i />{k === 50 ? "50 km" : k}</button>)}
+        </span>
         <small className="s">Le client peut demander un autre lieu dans ce périmètre. Le prix reste le même et vous validez chaque demande.</small>
       </label>
       <p className="s">L&apos;autocar est réservé en entier par un seul groupe, et vous acceptez chaque demande avant confirmation.</p>
