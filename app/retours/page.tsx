@@ -2,6 +2,7 @@ import { Nav } from "@/components/Nav";
 import { createClient } from "@/lib/supabase/server";
 import type { RetourVide } from "@/lib/types";
 import { ReserverRetourButton } from "./reserver-button";
+import { retoursConfirmes } from "@/lib/retours-confirmes";
 import { AlerteRetour, type Alerte } from "./alerte";
 import { FEATURES } from "@/lib/features";
 import { calculFrais, euros } from "@/lib/frais";
@@ -40,6 +41,7 @@ export default async function RetoursPage() {
   const { data: mesResas } = user
     ? await supabase.from("reservations_retour").select("id, retour_id, statut").eq("client_id", user.id)
     : { data: [] };
+  const confirmes = user ? await retoursConfirmes(user.id) : [];
   const resaMap = new Map((mesResas ?? []).map((r) => [r.retour_id, r]));
 
   const list = (retours ?? []) as (RetourVide & { transporteur: { numero_anonyme: number } })[];
@@ -61,6 +63,33 @@ export default async function RetoursPage() {
           Après avoir déposé un groupe, un transporteur publie son trajet retour : l&apos;autocar entier, à prix fixe,
           pour votre groupe. Le premier qui réserve est servi, et le transporteur valide avant confirmation.
         </p>
+
+        {confirmes.length > 0 && (
+          <div className="space-y-3.5 mb-8">
+            {confirmes.map((c) => (
+              <div key={c.id} className="card border-vert/40">
+                <div className="flex items-center justify-between flex-wrap gap-3 mb-2">
+                  <span className="flex items-center gap-3 font-condensed font-semibold text-xl uppercase">
+                    <span className="tag bg-vert-dim text-vert">Trajet confirmé</span>
+                    {c.depart} <span className="text-blanc-faint font-sans normal-case font-normal">→</span> {c.arrivee}
+                  </span>
+                  <span className="font-mono text-xl font-semibold text-ambre-fort">{c.prix_fixe.toLocaleString("fr-FR")} €</span>
+                </div>
+                <p className="font-mono text-xs text-blanc-faint mb-4">
+                  {new Date(c.date_dispo).toLocaleDateString("fr-FR")}{c.heure_apres ? `, départ après ${c.heure_apres.slice(0, 5)}` : ""} · autocar jusqu&apos;à {c.places} passagers
+                </p>
+                <div className="border-t border-ligne pt-4 text-[14px]">
+                  <p><strong>Votre transporteur :</strong> {[c.transporteur.raison_sociale, c.transporteur.nom].filter(Boolean).join(", ")}</p>
+                  <p className="mt-1 flex flex-wrap gap-x-5 gap-y-1">
+                    {c.transporteur.telephone && <a className="underline underline-offset-4" href={`tel:${c.transporteur.telephone.replace(/\s/g, "")}`}>{c.transporteur.telephone}</a>}
+                    {c.transporteur.email && <a className="underline underline-offset-4" href={`mailto:${c.transporteur.email}`}>{c.transporteur.email}</a>}
+                  </p>
+                  <p className="mt-2 text-[12.5px] text-blanc-faint">Le prix se règle directement au transporteur.</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
 
         <div className="space-y-3.5">
           {list.map((r) => (

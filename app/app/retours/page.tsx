@@ -6,6 +6,7 @@ import { FEATURES } from "@/lib/features";
 import { calculFrais, euros } from "@/lib/frais";
 import { ville } from "@/lib/pro";
 import { ReserverRetour } from "./reserver";
+import { retoursConfirmes } from "@/lib/retours-confirmes";
 import { Ic, Trajet, heure, jour } from "../ui";
 
 export const metadata = { title: "Prix réduits", robots: { index: false, follow: false } };
@@ -23,6 +24,7 @@ export default async function AppRetours() {
     user ? supabase.from("reservations_retour").select("id, retour_id, statut").eq("client_id", user.id) : Promise.resolve({ data: [] as { id: string; retour_id: string; statut: string }[] }),
     user ? supabase.from("alertes_retour").select("id", { count: "exact", head: true }).eq("client_id", user.id).eq("active", true).gte("date_fin", aujourdhui) : Promise.resolve({ count: 0 }),
   ]);
+  const confirmes = user ? await retoursConfirmes(user.id) : [];
   const resa = new Map((resas ?? []).map((r) => [r.retour_id, r]));
   const liste = (retours ?? []) as RetourVide[];
   const prix = (p: number) => (FEATURES.fraisService ? euros(calculFrais(Number(p)).total) : euros(Number(p)));
@@ -32,6 +34,23 @@ export default async function AppRetours() {
       <div className="titre-page"><h1>Prix réduits</h1><Link href="/app/alerte" className="plus" aria-label="Créer une alerte"><Ic n="cloche" /></Link></div>
       <main className="corps">
         <p className="intro">Un autocar rentre à vide : vous le réservez en entier, à prix fixe{FEATURES.fraisService ? ", frais de service inclus" : ""}.</p>
+
+        {confirmes.map((c) => {
+          const tel = c.transporteur.telephone.replace(/\s/g, "");
+          return (
+            <section key={c.id} className="bloc fort">
+              <div className="ligne"><span className="pu vert">Trajet confirmé</span><span className="px">{euros(c.prix_fixe)}</span></div>
+              <Trajet de={c.depart} vers={c.arrivee} />
+              <span className="s">{jour(c.date_dispo)}{c.heure_apres ? ` · après ${heure(c.heure_apres)}` : ""} · {c.places} places</span>
+              <div className="recap"><div className="ligne"><span>{c.transporteur.raison_sociale || "Votre transporteur"}<small>{[c.transporteur.nom, c.transporteur.telephone, c.transporteur.email].filter(Boolean).join(" · ")}</small></span></div></div>
+              <div className="duo">
+                {tel ? <a href={`tel:${tel}`} className="btn clair">Appeler</a> : <span className="btn clair off">Pas de téléphone</span>}
+                {c.transporteur.email ? <a href={`mailto:${c.transporteur.email}`} className="btn clair">Écrire</a> : <span />}
+              </div>
+              <span className="s">Le prix se règle directement au transporteur.</span>
+            </section>
+          );
+        })}
 
         {liste.map((r) => {
           const x = resa.get(r.id);
