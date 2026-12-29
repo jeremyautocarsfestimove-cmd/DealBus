@@ -99,6 +99,12 @@ export async function POST(req: Request) {
 
     await notifierTransporteur(admin, offre.transporteur_id, user.id,
       `${d.depart_adresse} → ${d.arrivee_adresse}`, prix);
+    // Les transporteurs dont l'offre n'est pas retenue sont prévenus
+    try {
+      const { data: autres } = await admin.from("offres").select("transporteur_id").eq("demande_id", d.id).neq("id", offre.id);
+      await envoyerPush((autres ?? []).map((o: any) => o.transporteur_id), { titre: "Offre non retenue", corps: `${trajetCourt(d.depart_adresse, d.arrivee_adresse)} : le client a choisi une autre offre.`, lien: "/app/pro/offres" });
+    } catch { /* jamais bloquant */ }
+
     await envoyerPushAdmins({ titre: "Réservation confirmée", corps: `${trajetCourt(d.depart_adresse, d.arrivee_adresse)} : ${eurosPush(prix)}, commission ${eurosPush(Math.round(prix * taux) / 100)}.`, lien: `/app/admin/demandes/${d.id}` });
     return NextResponse.json({ ok: true });
   }

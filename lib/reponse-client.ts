@@ -5,6 +5,7 @@ import { Resend } from "resend";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { NOTIF_FROM, REPLY_TO } from "@/lib/expediteur";
 import { echap } from "@/lib/annulations";
+import { envoyerPush, trajetCourt } from "@/lib/push";
 
 export type Reponse = "choisir" | "trop_cher" | "attend_accord" | "trouve_ailleurs";
 export const LIBELLE_REPONSE: Record<Reponse, string> = {
@@ -120,6 +121,8 @@ export async function envoyerRelanceClient(admin: Admin, demandeId: string, mess
     from: NOTIF_FROM, replyTo: REPLY_TO, to: email, subject: mail.sujet, text: mail.text, html: mail.html,
   });
   if (error) return { erreur: `Mail non envoyé : ${error.message}`, code: 502 };
+
+  await envoyerPush([d.client_id], { titre: "Où en êtes-vous ?", corps: `${trajetCourt(d.depart_adresse, d.arrivee_adresse)} : ${prix.length > 1 ? `${prix.length} offres attendent` : "une offre attend"} votre réponse, à partir de ${euros(prix[0])}.`, lien: `/app/demandes/${d.id}` });
 
   // Même message dans la bulle Aide du client
   const { data: conv } = await admin.from("support_conversations")

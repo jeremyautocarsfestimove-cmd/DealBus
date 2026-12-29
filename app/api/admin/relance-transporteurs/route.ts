@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { envoyerPush, trajetCourt } from "@/lib/push";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { envoyer, echap, url } from "@/lib/annulations";
@@ -77,6 +78,8 @@ export async function POST(req: Request) {
   const intro = texteAdmin
     ? echap(texteAdmin).replace(/\n/g, "<br/>")
     : `Cette demande déposée le ${new Date(d.created_at).toLocaleDateString("fr-FR")} n'a encore reçu <strong>aucune offre</strong>. Un client attend : si votre planning le permet, une offre claire a toutes les chances d'être retenue.`;
+
+  await envoyerPush(ids, { titre: "Un client attend une offre", corps: `${trajetCourt(d.depart_adresse, d.arrivee_adresse)}, ${d.passagers} passagers, le ${new Date(d.date_aller).toLocaleDateString("fr-FR")} : aucune offre pour l'instant.`, lien: `/app/pro/offre/${d.id}` });
 
   let sent = 0;
   for (const email of emails) {

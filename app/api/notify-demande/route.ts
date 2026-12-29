@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { envoyerPushAdmins, trajetCourt } from "@/lib/push";
+import { envoyerPush, envoyerPushAdmins, trajetCourt } from "@/lib/push";
 import { calcItineraire, dureeA80 } from "@/lib/itineraire";
 import { emailHtml } from "@/lib/email";
 import { NOTIF_FROM, REPLY_TO } from "@/lib/expediteur";
@@ -68,6 +68,13 @@ export async function POST(req: Request) {
   const emails = Array.from(new Set(
     (zones ?? []).map((z: any) => z.transporteur?.profile?.email).filter(Boolean)
   )) as string[];
+
+  // Notification dans l'appli des transporteurs de la zone, en plus de l'e-mail
+  await envoyerPush(Array.from(new Set((zones ?? []).map((z: any) => z.transporteur_id))), {
+    titre: "Nouvelle demande dans votre zone",
+    corps: `${trajetCourt(demande.depart_adresse, demande.arrivee_adresse)}, ${demande.passagers} passagers, le ${new Date(demande.date_aller).toLocaleDateString("fr-FR")}.`,
+    lien: `/app/pro/offre/${demande.id}`,
+  });
 
   if (zonesError || !emails.length || !process.env.RESEND_API_KEY) {
     return NextResponse.json({

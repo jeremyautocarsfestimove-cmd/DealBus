@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { envoyerPushAdmins } from "@/lib/push";
+import { envoyerPush, envoyerPushAdmins, trajetCourt } from "@/lib/push";
 import { emailHtml } from "@/lib/email";
 import { detecterContacts, detecterPrix, LIBELLES_INFRACTION } from "@/lib/messagerie";
 import { NOTIF_FROM, REPLY_TO } from "@/lib/expediteur";
@@ -97,6 +97,13 @@ export async function POST(req: Request) {
     contenu,
   }).select("id, created_at").single();
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+
+  // ---------- Notification dans l'appli de l'autre partie ----------
+  await envoyerPush([role === "client" ? body.transporteur_id : demande.client_id], {
+    titre: role === "client" ? `Message du client, demande n° ${demande.numero}` : "Un transporteur vous a écrit",
+    corps: `${trajetCourt(demande.depart_adresse, demande.arrivee_adresse)} : « ${contenu.slice(0, 110)} »`,
+    lien: role === "client" ? `/app/pro/offre/${demande.id}/messages` : `/app/demandes/${demande.id}/messages?t=${body.transporteur_id}`,
+  });
 
   // ---------- Email à l'autre partie (jamais bloquant) ----------
   if (process.env.RESEND_API_KEY) {

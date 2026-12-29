@@ -3,6 +3,7 @@ import { Resend } from "resend";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { envoyer, echap, url } from "@/lib/annulations";
 import { emailHtml } from "@/lib/email";
+import { envoyerPush, trajetCourt } from "@/lib/push";
 import { NOTIF_FROM, REPLY_TO } from "@/lib/expediteur";
 import { aujourdhuiParis, estReponse, euros, offresEnAttente, resumeReponse, verifierReponse } from "@/lib/reponse-client";
 
@@ -92,6 +93,7 @@ async function prevenirTransporteurs(admin: ReturnType<typeof createAdminClient>
   const exclus = new Set((deja ?? []).map((o: any) => o.transporteur_id));
   const ids = Array.from(new Set((zones ?? []).map((z: any) => z.transporteur_id))).filter((id) => !exclus.has(id));
   if (!ids.length) return 0;
+  await envoyerPush(ids as string[], { titre: `Budget du client : ${euros(budget)}`, corps: `${trajetCourt(d.depart_adresse, d.arrivee_adresse)} : les offres reçues dépassent son budget. Pouvez-vous faire ce trajet à ce prix ?`, lien: `/app/pro/offre/${d.id}` });
   const { data: profils } = await admin.from("profiles").select("email").in("id", ids).not("email", "is", null);
   const emails = Array.from(new Set((profils ?? []).map((p: any) => p.email))).filter(Boolean).slice(0, 100) as string[];
   if (!emails.length) return 0;

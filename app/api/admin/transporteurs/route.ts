@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { emailHtml } from "@/lib/email";
 import { NOTIF_FROM, REPLY_TO } from "@/lib/expediteur";
+import { envoyerPush } from "@/lib/push";
 
 const ACTIONS = {
   valider: "valide",
@@ -87,6 +88,8 @@ export async function POST(req: Request) {
     .select("raison_sociale")
     .single();
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+
+  if (action === "valider") await envoyerPush([id], { titre: "Votre compte est activé", corps: `${transporteur.raison_sociale} est vérifié : vous recevez maintenant les demandes de vos zones.`, lien: "/app/pro" });
 
   // 4. Email d'activation (validation uniquement) — non bloquant si Resend absent
   if (action === "valider" && process.env.RESEND_API_KEY) {

@@ -4,7 +4,7 @@ import { Resend } from "resend";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { emailHtml } from "@/lib/email";
 import { NOTIF_FROM, REPLY_TO } from "@/lib/expediteur";
-import { envoyerPushAdmins } from "@/lib/push";
+import { envoyerPush, envoyerPushAdmins, eurosPush, trajetCourt } from "@/lib/push";
 import { aujourdhuiParis, envoyerRelanceClient } from "@/lib/reponse-client";
 
 export const maxDuration = 60;
@@ -32,16 +32,61 @@ async function alertesAdmin() {
   } catch { /* jamais bloquant */ }
 }
 
+
+// Rappels quotidiens de l'appli pour les clients et les transporteurs. Chaque rappel tombe une seule fois,
+// le jour où la date franchit le seuil (la tâche tourne une fois par jour).
+/* eslint-disable @typescript-eslint/no-explicit-any */
+async function rappelsAppli() {
+  try {
+    const admin = createAdminClient();
+    const jourDans = (n: number) => new Date(Date.now() + n * 86400000).toLocaleDateString("fr-CA", { timeZone: "Europe/Paris" });
+    const court = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
+
+    // 1. Offre en attente dont la validité se termine dans 2 jours
+    const { data: O } = await admin.from("offres")
+      .select("id, prix_ttc, created_at, validite_jours, demande:demandes!inner(id, client_id, statut, depart_adresse, arrivee_adresse)")
+      .in("statut", ["envoyee", "consultee"]).not("validite_jours", "is", null).eq("demande.statut", "ouverte").limit(500);
+    const cible = jourDans(2);
+    for (const o of (O ?? []) as any[]) {
+      const fin = new Date(new Date(o.created_at).getTime() + Number(o.validite_jours) * 86400000).toLocaleDateString("fr-CA", { timeZone: "Europe/Paris" });
+      if (fin !== cible) continue;
+      await envoyerPush([o.demande.client_id], { titre: "Une offre expire dans 2 jours", corps: `${trajetCourt(o.demande.depart_adresse, o.demande.arrivee_adresse)} : l'offre à ${eurosPush(Number(o.prix_ttc))} est valable jusqu'au ${court(fin)}.`, lien: `/app/demandes/${o.demande.id}` });
+    }
+
+    // 2. Départ dans 2 jours : le client et le transporteur
+    const { data: M } = await admin.from("missions")
+      .select("id, client_id, transporteur_id, demande:demandes!inner(id, depart_adresse, arrivee_adresse, date_aller, heure_aller)")
+      .eq("statut", "a_venir").eq("demande.date_aller", cible).limit(200);
+    for (const m of (M ?? []) as any[]) {
+      const trajet = trajetCourt(m.demande.depart_adresse, m.demande.arrivee_adresse);
+      const h = m.demande.heure_aller ? ` à ${String(m.demande.heure_aller).slice(0, 5).replace(":", " h ")}` : "";
+      await envoyerPush([m.client_id ?? null], { titre: "Votre départ est dans 2 jours", corps: `${trajet}, le ${court(cible)}${h}. Un dernier point à voir avec votre transporteur ?`, lien: `/app/demandes/${m.demande.id}` });
+      await envoyerPush([m.transporteur_id], { titre: "Mission dans 2 jours", corps: `${trajet}, le ${court(cible)}${h}.`, lien: `/app/pro/missions/${m.id}` });
+    }
+
+    // 3. Trajet déclaré terminé depuis hier : le client est invité à donner son avis
+    const { data: T } = await admin.from("missions")
+      .select("id, client_id, avis(id), demande:demandes(id, depart_adresse, arrivee_adresse)")
+      .eq("statut", "terminee_declaree").gte("terminee_declaree_at", new Date(Date.now() - 24 * 3600000).toISOString()).limit(200);
+    for (const m of (T ?? []) as any[]) {
+      const deja = Array.isArray(m.avis) ? m.avis.length : m.avis;
+      if (deja || !m.demande || !m.client_id) continue;
+      await envoyerPush([m.client_id], { titre: "Comment s'est passé votre trajet ?", corps: `${trajetCourt(m.demande.depart_adresse, m.demande.arrivee_adresse)} : votre avis aide les prochains groupes à choisir.`, lien: `/app/demandes/${m.demande.id}/gerer` });
+    }
+  } catch { /* jamais bloquant */ }
+}
+
 export async function GET(req: Request) {
   // Protection : Vercel Cron envoie Authorization: Bearer CRON_SECRET
   const auth = req.headers.get("authorization");
   if (process.env.CRON_SECRET && auth !== `Bearer ${process.env.CRON_SECRET}`) {
     return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
   }
+  await alertesAdmin();
+  await rappelsAppli();
   if (!process.env.RESEND_API_KEY) {
     return NextResponse.json({ ok: true, sent: 0, note: "RESEND_API_KEY absent" });
   }
-  await alertesAdmin();
 
   const admin = createAdminClient();
   const resend = new Resend(process.env.RESEND_API_KEY);
