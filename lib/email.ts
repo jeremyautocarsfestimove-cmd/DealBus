@@ -77,9 +77,10 @@ export function emailHtml(opts: {
             <a href="https://dealbus.fr" style="color:#A85D00;text-decoration:none;">dealbus.fr</a>
             &nbsp;·&nbsp; <a href="mailto:contact@dealbus.fr" style="color:#9AA0AB;text-decoration:none;">contact@dealbus.fr</a>
           </p>
-          <p style="margin:10px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.5;color:#6B7280;">
-            L'appli DealBus pour iPhone : <a href="${APP_STORE_URL}" target="_blank" style="color:#A85D00;font-weight:700;text-decoration:underline;">télécharger sur l'App Store</a>
-          </p>
+          <table role="presentation" cellpadding="0" cellspacing="0" style="margin:12px 0 0;"><tr>
+            <td style="vertical-align:middle;padding-right:12px;"><a href="${APP_STORE_URL}" target="_blank"><img src="https://dealbus.fr/img/mail/app-store-fr.png" alt="Télécharger DealBus dans l'App Store" width="120" height="38" style="display:block;border:0;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#A85D00;"></a></td>
+            <td style="vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11.5px;line-height:1.4;color:#6B7280;">Bientôt disponible<br>sur Google Play</td>
+          </tr></table>
         </td></tr>
       </table>
     </td></tr>

@@ -37,9 +37,14 @@ export function BandeauAppli() {
           <strong className="font-semibold">L&apos;appli DealBus est sur l&apos;App Store.</strong>{" "}
           <span className="hidden sm:inline text-[#C9CCD2]">Vos devis d&apos;autocar et vos offres, sur votre iPhone.</span>
         </p>
-        <a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer"
-           className="shrink-0 rounded-full bg-[#E8A63D] px-3.5 py-1.5 text-[12.5px] font-bold text-[#12151B] hover:brightness-105 transition">
-          Télécharger
+        <span className="hidden md:inline-flex shrink-0 flex-col justify-center rounded-md border border-white/25 px-2.5 h-[34px] leading-none text-[#C9CCD2]">
+          <span className="text-[9px] uppercase tracking-wider">Bientôt disponible</span>
+          <span className="text-[12.5px] font-semibold text-[#F5F2EA] mt-0.5">sur Google Play</span>
+        </span>
+        <a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" aria-label="Télécharger DealBus dans l'App Store" className="shrink-0 transition hover:opacity-90">
+          {/* Badge officiel Apple, utilisé tel quel */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/img/app-store-fr.webp" alt="Télécharger dans l'App Store" width={108} height={34} className="block h-[34px] w-auto" />
         </a>
         <button type="button" onClick={fermer} aria-label="Fermer le bandeau"
                 className="shrink-0 -mr-1 flex h-7 w-7 items-center justify-center rounded-full text-[#C9CCD2] hover:text-white hover:bg-white/10 transition">

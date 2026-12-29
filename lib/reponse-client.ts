@@ -84,7 +84,11 @@ Jeremy, de DealBus`;
   <p style="margin:18px 0 16px;font-size:15px;line-height:1.6;color:#3A4150;">Une question ? Répondez à ce mail, c'est moi qui vous lis.</p>
   <p style="margin:0 0 14px;font-size:16px;color:#3A4150;"><strong>Jeremy, de DealBus</strong></p>
 </td></tr>
-<tr><td style="padding:18px 26px 22px;background:#F6F6F9;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:#6B7280;">Vous recevez ce mail car vous avez fait une demande de devis sur <a href="${SITE}" style="color:#6B7280;">dealbus.fr</a>.<br>L'appli DealBus pour iPhone : <a href="https://apps.apple.com/fr/app/dealbus/id6852735714" target="_blank" style="color:#6B7280;">télécharger sur l'App Store</a>.</td></tr>
+<tr><td style="padding:18px 26px 22px;background:#F6F6F9;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:#6B7280;">Vous recevez ce mail car vous avez fait une demande de devis sur <a href="${SITE}" style="color:#6B7280;">dealbus.fr</a>.
+<table role="presentation" cellpadding="0" cellspacing="0" style="margin:12px 0 0;"><tr>
+            <td style="vertical-align:middle;padding-right:12px;"><a href="https://apps.apple.com/fr/app/dealbus/id6852735714" target="_blank"><img src="https://dealbus.fr/img/mail/app-store-fr.png" alt="Télécharger DealBus dans l'App Store" width="120" height="38" style="display:block;border:0;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#A85D00;"></a></td>
+            <td style="vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11.5px;line-height:1.4;color:#6B7280;">Bientôt disponible<br>sur Google Play</td>
+          </tr></table></td></tr>
 </table></td></tr></table></body></html>`;
   return { sujet, text, html };
 }
