@@ -2,31 +2,31 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { AddressInput } from "@/components/AddressInput";
 import { FeuillePayer } from "../feuille";
 
 type Statut = "idle" | "en_attente" | "a_payer" | "validee" | "refusee";
 
 // Réserver un retour à vide : demande au transporteur, puis paiement des frais s'il accepte.
-export function ReserverRetour({ retourId, reservationId, prixTransport, initial, titre }: { retourId: string; reservationId: string | null; prixTransport: number; initial: Statut; titre: string }) {
+export function ReserverRetour({ retourId, reservationId, prixTransport, initial, titre, perimetre = 0, de = "", vers = "" }: { retourId: string; reservationId: string | null; prixTransport: number; initial: Statut; titre: string; perimetre?: number; de?: string; vers?: string }) {
   const router = useRouter();
-  const supabase = createClient();
   const [statut, setStatut] = useState<Statut>(initial);
   const [busy, setBusy] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
+  const [ailleurs, setAilleurs] = useState(false);
+  const [prise, setPrise] = useState("");
+  const [depose, setDepose] = useState("");
 
   async function reserver() {
     setBusy(true); setErreur(null);
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) { router.push("/app/connexion?vue=connexion&next=/app/retours"); return; }
-    const { data: lignes, error } = statut === "refusee"
-      ? await supabase.from("reservations_retour").update({ statut: "en_attente" }).eq("retour_id", retourId).eq("client_id", user.id).select("id")
-      : await supabase.from("reservations_retour").insert({ retour_id: retourId, client_id: user.id }).select("id");
+    const r = await fetch("/api/retours/reserver", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ retour_id: retourId, prise_en_charge: ailleurs ? prise : "", depose: ailleurs ? depose : "" }) }).catch(() => null);
+    if (r?.status === 401) { router.push("/app/connexion?vue=connexion&next=/app/retours"); return; }
+    const j = r ? await r.json().catch(() => ({})) : {};
     setBusy(false);
-    if (error) { setErreur("Ce trajet n'est plus disponible."); return; }
+    if (!r?.ok) { setErreur(j.error ?? "Ce trajet n'est plus disponible."); return; }
     // Le transporteur est prévenu aussitôt (notification et e-mail)
-    const id = lignes?.[0]?.id;
-    if (id) fetch("/api/notify-event", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: "reservation", id }) }).catch(() => {});
+    if (j.id && j.statut === "en_attente") fetch("/api/notify-event", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: "reservation", id: j.id }) }).catch(() => {});
     setStatut("en_attente"); router.refresh();
   }
 
@@ -38,6 +38,19 @@ export function ReserverRetour({ retourId, reservationId, prixTransport, initial
   return (
     <>
       {statut === "refusee" && <span className="s">Votre demande n&apos;a pas été retenue. Vous pouvez la refaire tant que le trajet est disponible.</span>}
+      {perimetre > 0 && (ailleurs ? (
+        <>
+          <div className="champ"><small>Prise en charge (vide : {de})</small>
+            <AddressInput value={prise} placeholder="Adresse ou ville en chemin" onChange={setPrise} onSelect={(x) => setPrise(x.label)} />
+          </div>
+          <div className="champ"><small>Dépose (vide : {vers})</small>
+            <AddressInput value={depose} placeholder="Adresse ou ville en chemin" onChange={setDepose} onSelect={(x) => setDepose(x.label)} />
+          </div>
+          <span className="s">À {perimetre} km du trajet au plus. Le prix ne change pas, le transporteur valide.</span>
+        </>
+      ) : (
+        <button type="button" className="voir lieu" onClick={() => setAilleurs(true)}>Demander un autre lieu de prise en charge ou de dépose</button>
+      ))}
       {erreur && <p className="erreur" role="alert">{erreur}</p>}
       <button type="button" className="btn" disabled={busy} onClick={reserver}>{busy ? "Envoi…" : statut === "refusee" ? "Redemander ce trajet" : "Réserver"}</button>
     </>

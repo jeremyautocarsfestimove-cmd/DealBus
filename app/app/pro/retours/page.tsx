@@ -50,6 +50,14 @@ export default async function AppProRetours() {
               <Trajet de={r.depart_adresse} vers={r.arrivee_adresse} />
               <span className="s">{jour(r.date_dispo)}{r.heure_apres ? ` · après ${heure(r.heure_apres)}` : ""} · {r.places} places</span>
               {FEATURES.fraisService && <span className="s">Affiché {euros(calculFrais(Number(r.prix_fixe)).total)} au client, frais de service inclus.</span>}
+              {Number(r.perimetre_km) > 0 && <span className="s">Lieu en chemin accepté jusqu&apos;à {r.perimetre_km} km du trajet.</span>}
+              {[...attente, ...validees].filter((x: any) => x.prise_en_charge || x.depose).map((x: any) => (
+                <div key={`l${x.id}`} className="recap">
+                  {x.prise_en_charge && <div className="ligne"><span>Prise en charge demandée<small>{x.prise_en_charge}</small></span></div>}
+                  {x.depose && <div className="ligne"><span>Dépose demandée<small>{x.depose}</small></span></div>}
+                  <div className="ligne"><span><small>À {x.ecart_km ?? 0} km de votre trajet au plus. Le prix ne change pas.</small></span></div>
+                </div>
+              ))}
               {attente.map((x: any) => <RepondreReservation key={x.id} reservationId={x.id} />)}
               {validees.map((x: any) => (
                 <div key={x.id} className="recap"><div className="ligne"><span>{x.client?.nom ?? "Le client"}<small>{[x.client?.telephone, x.client?.email].filter(Boolean).join(" · ")}</small></span></div></div>

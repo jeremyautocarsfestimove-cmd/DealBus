@@ -84,12 +84,13 @@ export async function POST(req: Request) {
     if (type === "reservation") {
       const { data: resa } = await admin
         .from("reservations_retour")
-        .select("id, retour:retours_vide(id, depart_adresse, arrivee_adresse, date_dispo, prix_fixe, transporteur_id)")
+        .select("id, prise_en_charge, depose, ecart_km, retour:retours_vide(id, depart_adresse, arrivee_adresse, date_dispo, prix_fixe, transporteur_id)")
         .eq("id", id).single();
       const r = (resa as any)?.retour;
       if (!resa || !r) return NextResponse.json({ error: "réservation introuvable" }, { status: 404 });
       const { data: transporteur } = await admin.from("profiles").select("email").eq("id", r.transporteur_id).single();
-      await envoyerPush([r.transporteur_id], { titre: "Réservation à valider", corps: `Un groupe demande votre retour à vide ${r.depart_adresse} → ${r.arrivee_adresse}.`, lien: "/app/pro/retours" });
+      const lieux = [resa.prise_en_charge ? `prise en charge à ${resa.prise_en_charge}` : "", resa.depose ? `dépose à ${resa.depose}` : ""].filter(Boolean).join(", ");
+      await envoyerPush([r.transporteur_id], { titre: "Réservation à valider", corps: `Un groupe demande votre retour à vide ${r.depart_adresse} → ${r.arrivee_adresse}${lieux ? `, avec ${lieux}` : ""}.`, lien: "/app/pro/retours" });
       if (!transporteur?.email) return NextResponse.json({ ok: true, sent: 0 });
       await resend.emails.send({
         from, replyTo: REPLY_TO, to: transporteur.email,
@@ -99,6 +100,7 @@ export async function POST(req: Request) {
           titre: "Quelqu'un veut votre trajet retour 🚌",
           paragraphes: [
             `Un client souhaite réserver votre retour à vide <strong>${r.depart_adresse} → ${r.arrivee_adresse}</strong> du ${new Date(r.date_dispo).toLocaleDateString("fr-FR")}.`,
+            ...(lieux ? [`Il demande un autre lieu : <strong>${lieux}</strong> (à ${resa.ecart_km ?? 0} km de votre trajet au plus). Le prix ne change pas.`] : []),
             `Le trajet lui est réservé <strong>en exclusivité</strong> le temps de votre décision. Répondez vite pour ne pas laisser filer l'opportunité.`,
           ],
           highlight: { label: "Votre prix fixe", value: `${Number(r.prix_fixe).toLocaleString("fr-FR")} € TTC`, detail: "Même commission que pour un transport classique" },

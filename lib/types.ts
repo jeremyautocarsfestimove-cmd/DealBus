@@ -67,4 +67,5 @@ export interface RetourVide {
   heure_apres: string | null;
   places: number;
   prix_fixe: number;
+  perimetre_km?: number;
 }

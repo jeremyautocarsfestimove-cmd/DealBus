@@ -9,7 +9,7 @@ type Coords = [number, number]; // [lon, lat]
 // Paris…). On interroge donc BAN et Photon en parallèle : si la BAN n'est pas
 // sûre d'elle (score < 0,7) ou si Photon situe l'adresse hors de France, on
 // prend Photon.
-async function geocode(adresse: string): Promise<Coords | null> {
+export async function geocode(adresse: string): Promise<Coords | null> {
   const [ban, photon] = await Promise.all([
     fetch(`https://api-adresse.data.gouv.fr/search/?q=${encodeURIComponent(adresse)}&limit=1`, { next: { revalidate: 86400 } })
       .then((r) => r.json())

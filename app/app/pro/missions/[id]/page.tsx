@@ -27,6 +27,9 @@ export default async function AppProMission({ params }: { params: Promise<{ id: 
   const date = m.demande?.date_aller ?? m.retour?.date_dispo;
   const hA = m.demande?.heure_aller ?? m.retour?.heure_apres, hR = m.demande?.heure_retour;
   const horaires = hA && hR ? `${heure(String(hA))} à ${heure(String(hR))}` : hA ? heure(String(hA)) : "";
+  const { data: lieux } = m.retour_id
+    ? await supabase.from("reservations_retour").select("prise_en_charge, depose").eq("retour_id", m.retour_id).eq("client_id", m.client_id).maybeSingle()
+    : { data: null };
   const prix = Number(m.prix_final), commission = Number(m.commission_montant ?? 0);
   const organisme = ORGANISMES.find((o) => o.id === m.demande?.organisme)?.label.replace(/^Une? /, "");
   const tel = m.client?.telephone ? String(m.client.telephone).replace(/\s/g, "") : "";
@@ -35,7 +38,7 @@ export default async function AppProMission({ params }: { params: Promise<{ id: 
   return (
     <>
       <div className="resume">
-        <Trajet de={m.demande?.depart_adresse ?? m.retour?.depart_adresse ?? ""} vers={m.demande?.arrivee_adresse ?? m.retour?.arrivee_adresse ?? ""} />
+        <Trajet de={m.demande?.depart_adresse ?? lieux?.prise_en_charge ?? m.retour?.depart_adresse ?? ""} vers={m.demande?.arrivee_adresse ?? lieux?.depose ?? m.retour?.arrivee_adresse ?? ""} />
         <span className="s">{[date ? jour(String(date)) : "", horaires, `${m.demande?.passagers ?? m.retour?.places} passagers`].filter(Boolean).join(" · ")}</span>
       </div>
       <main className="corps">

@@ -69,12 +69,20 @@ export default async function RetoursProPage() {
             <p className="text-[12.5px] text-[#77756F] mt-1">
               {new Date(r.date_dispo).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "long", year: "numeric" })}
               {r.heure_apres ? `, départ après ${String(r.heure_apres).slice(0, 5)}` : ""} · {r.places} places · {STATUTS[r.statut] ?? r.statut}
+              {Number(r.perimetre_km) > 0 ? ` · lieu en chemin accepté jusqu'à ${r.perimetre_km} km` : ""}
             </p>
             {(r.reservations ?? []).filter((x: any) => x.statut === "en_attente").map((resa: any) => (
               <div key={resa.id} className="mt-3 pt-3 border-t border-ligne flex items-center justify-between gap-3 flex-wrap">
                 <span className="text-[13.5px] font-medium">Un groupe demande ce trajet</span>
                 <ReservationActions reservationId={resa.id} retourId={r.id} />
               </div>
+            ))}
+            {(r.reservations ?? []).filter((x: any) => ["en_attente", "validee"].includes(x.statut) && (x.prise_en_charge || x.depose)).map((x: any) => (
+              <p key={`l${x.id}`} className="mt-3 rounded-2xl bg-[#FFF4E0] text-[13.5px] px-4 py-3">
+                {x.prise_en_charge && <>Prise en charge demandée : <strong>{x.prise_en_charge}</strong><br /></>}
+                {x.depose && <>Dépose demandée : <strong>{x.depose}</strong><br /></>}
+                <span className="text-[12.5px] text-[#77756F]">À {x.ecart_km ?? 0} km de votre trajet au plus. Le prix ne change pas.</span>
+              </p>
             ))}
             {(r.reservations ?? []).filter((x: any) => x.statut === "validee").map((resa: any) => (
               <p key={resa.id} className="mt-3 pt-3 border-t border-ligne text-[13.5px]">

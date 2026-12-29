@@ -79,10 +79,14 @@ export default async function RetoursPage() {
                 {new Date(r.date_dispo).toLocaleDateString("fr-FR")}
                 {r.heure_apres ? `, départ après ${r.heure_apres.slice(0, 5)}` : ""} ·
                 autocar jusqu&apos;à {r.places} passagers · Transporteur #{r.transporteur?.numero_anonyme}
+                {Number(r.perimetre_km) > 0 ? ` · prise en charge ou dépose possible jusqu'à ${r.perimetre_km} km du trajet` : ""}
               </p>
               <div className="border-t border-ligne pt-4">
                 <ReserverRetourButton
                   retourId={r.id}
+                  perimetre={Number(r.perimetre_km ?? 0)}
+                  de={r.depart_adresse}
+                  vers={r.arrivee_adresse}
                   initialStatut={(resaMap.get(r.id)?.statut as "en_attente" | "validee" | "refusee" | undefined) ?? "idle"}
                 />
               </div>

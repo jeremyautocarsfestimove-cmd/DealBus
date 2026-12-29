@@ -24,8 +24,11 @@ export default async function MissionPage({ params }: { params: Promise<{ id: st
 
   const dateMission = mission.demande?.date_aller ?? mission.retour?.date_dispo;
   const heureMission = mission.demande?.heure_aller ?? mission.retour?.heure_apres;
-  const depart = mission.demande?.depart_adresse ?? mission.retour?.depart_adresse ?? "—";
-  const arrivee = mission.demande?.arrivee_adresse ?? mission.retour?.arrivee_adresse ?? "—";
+  const { data: lieux } = mission.retour_id
+    ? await supabase.from("reservations_retour").select("prise_en_charge, depose").eq("retour_id", mission.retour_id).eq("client_id", mission.client_id).maybeSingle()
+    : { data: null };
+  const depart = mission.demande?.depart_adresse ?? lieux?.prise_en_charge ?? mission.retour?.depart_adresse ?? "—";
+  const arrivee = mission.demande?.arrivee_adresse ?? lieux?.depose ?? mission.retour?.arrivee_adresse ?? "—";
 
   return (
     <>

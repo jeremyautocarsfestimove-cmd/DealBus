@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { PERIMETRE_MAX, PERIMETRE_PAS, libellePerimetre } from "@/lib/perimetre";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { AddressInput } from "@/components/AddressInput";
@@ -30,7 +31,7 @@ export function RepondreReservation({ reservationId }: { reservationId: string }
 }
 
 // Publier un retour à vide
-const VIDE = { depart: "", depart_dept: "", arrivee: "", arrivee_dept: "", date: "", heure: "", places: "", prix: "" };
+const VIDE = { depart: "", depart_dept: "", arrivee: "", arrivee_dept: "", date: "", heure: "", places: "", prix: "", perimetre: "0" };
 export function PublierRetourApp({ transporteurId }: { transporteurId: string }) {
   const router = useRouter();
   const supabase = createClient();
@@ -47,7 +48,7 @@ export function PublierRetourApp({ transporteurId }: { transporteurId: string })
     const { data: cree, error } = await supabase.from("retours_vide").insert({
       transporteur_id: transporteurId, depart_adresse: form.depart, depart_departement: form.depart_dept || "00",
       arrivee_adresse: form.arrivee, arrivee_departement: form.arrivee_dept || "00",
-      date_dispo: form.date, heure_apres: form.heure || null, places: Number(form.places), prix_fixe: Number(form.prix),
+      date_dispo: form.date, heure_apres: form.heure || null, places: Number(form.places), prix_fixe: Number(form.prix), perimetre_km: Number(form.perimetre),
     }).select("id").single();
     setBusy(false);
     if (error) { setErreur(error.message); return; }
@@ -74,6 +75,11 @@ export function PublierRetourApp({ transporteurId }: { transporteurId: string })
         <label className="champ"><small>Places</small><input type="number" inputMode="numeric" min={1} placeholder="55" value={form.places} onChange={(e) => set("places", e.target.value)} /></label>
         <label className="champ"><small>Prix fixe net, en €</small><input type="number" inputMode="decimal" min={1} placeholder="890" value={form.prix} onChange={(e) => set("prix", e.target.value)} /></label>
       </div>
+      <label className="jauge">
+        <span className="ligne"><span>Prise en charge ou dépose en chemin</span><b>{libellePerimetre(Number(form.perimetre))}</b></span>
+        <input type="range" min={0} max={PERIMETRE_MAX} step={PERIMETRE_PAS} value={form.perimetre} onChange={(e) => set("perimetre", e.target.value)} aria-label="Distance acceptée autour du trajet, en kilomètres" />
+        <small className="s">Le client peut demander un autre lieu dans ce périmètre. Le prix reste le même et vous validez chaque demande.</small>
+      </label>
       <p className="s">L&apos;autocar est réservé en entier par un seul groupe, et vous acceptez chaque demande avant confirmation.</p>
       {erreur && <p className="erreur" role="alert">{erreur}</p>}
       {ok && <p className="s" role="status"><b>Trajet publié.</b></p>}

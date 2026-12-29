@@ -154,6 +154,7 @@ export async function confirmerRetour(admin: Admin, reservationId: string, frais
             titre: "Votre trajet retour est confirmé ✅",
             paragraphes: [
               `Votre réservation sur le trajet <strong>${retour.depart_adresse} → ${retour.arrivee_adresse}</strong>, le ${jour}, est confirmée.`,
+              ...(resa.prise_en_charge || resa.depose ? [[resa.prise_en_charge ? `<strong>Prise en charge :</strong> ${resa.prise_en_charge}` : "", resa.depose ? `<strong>Dépose :</strong> ${resa.depose}` : ""].filter(Boolean).join("<br/>")] : []),
               `<strong>Votre transporteur :</strong> ${tFiche?.raison_sociale ?? ""}<br/>${tProfile?.nom ?? ""}${tProfile?.telephone ? ` · ${tProfile.telephone}` : ""}${tProfile?.email ? ` · ${tProfile.email}` : ""}`,
             ],
             highlight: {

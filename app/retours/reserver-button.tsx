@@ -2,52 +2,48 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { AddressInput } from "@/components/AddressInput";
 
 type Statut = "idle" | "en_attente" | "validee" | "refusee";
 
 export function ReserverRetourButton({
   retourId,
   initialStatut = "idle",
+  perimetre = 0,
+  de = "",
+  vers = "",
 }: {
   retourId: string;
   initialStatut?: Statut;
+  perimetre?: number;
+  de?: string;
+  vers?: string;
 }) {
   const [statut, setStatut] = useState<Statut>(initialStatut);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [ailleurs, setAilleurs] = useState(false);
+  const [prise, setPrise] = useState("");
+  const [depose, setDepose] = useState("");
   const router = useRouter();
-  const supabase = createClient();
-
-  // Le transporteur est prévenu aussitôt (notification et e-mail)
-  const prevenir = (id?: string) => { if (id) fetch("/api/notify-event", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: "reservation", id }) }).catch(() => {}); };
 
   async function reserver() {
     setSaving(true);
     setError(null);
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) { router.push("/login?next=/retours"); return; }
-
-    if (statut === "refusee") {
-      // Redemande : la réservation refusée repasse en attente
-      const { data: lignes, error: err } = await supabase
-        .from("reservations_retour")
-        .update({ statut: "en_attente" })
-        .eq("retour_id", retourId)
-        .eq("client_id", user.id)
-        .select("id");
-      if (err) { setError(err.message); setSaving(false); return; }
-      prevenir(lignes?.[0]?.id);
-    } else {
-      const { data: lignes, error: err } = await supabase.from("reservations_retour").insert({
-        retour_id: retourId,
-        client_id: user.id,
-      }).select("id");
-      if (err) { setError("Erreur — connexion requise ou trajet indisponible."); setSaving(false); return; }
-      prevenir(lignes?.[0]?.id);
+    const r = await fetch("/api/retours/reserver", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ retour_id: retourId, prise_en_charge: ailleurs ? prise : "", depose: ailleurs ? depose : "" }),
+    }).catch(() => null);
+    if (r?.status === 401) { router.push("/login?next=/retours"); return; }
+    const j = r ? await r.json().catch(() => ({})) : {};
+    setSaving(false);
+    if (!r?.ok) { setError(j.error ?? "Trajet indisponible."); return; }
+    // Le transporteur est prévenu aussitôt (notification et e-mail)
+    if (j.id && j.statut === "en_attente") {
+      fetch("/api/notify-event", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: "reservation", id: j.id }) }).catch(() => {});
     }
     setStatut("en_attente");
-    setSaving(false);
   }
 
   if (statut === "validee") {
@@ -75,6 +71,23 @@ export function ReserverRetourButton({
           Votre demande n&apos;a pas été retenue — vous pouvez retenter tant que le trajet est disponible.
         </p>
       )}
+      {perimetre > 0 && (ailleurs ? (
+        <div className="grid sm:grid-cols-2 gap-4 mb-4">
+          <div>
+            <label className="label">Prise en charge (vide : {de})</label>
+            <AddressInput value={prise} placeholder="Adresse ou ville en chemin" onChange={setPrise} onSelect={(x) => setPrise(x.label)} />
+          </div>
+          <div>
+            <label className="label">Dépose (vide : {vers})</label>
+            <AddressInput value={depose} placeholder="Adresse ou ville en chemin" onChange={setDepose} onSelect={(x) => setDepose(x.label)} />
+          </div>
+          <p className="sm:col-span-2 text-[12.5px] text-blanc-faint">À {perimetre} km du trajet au plus. Le prix ne change pas, le transporteur valide votre demande.</p>
+        </div>
+      ) : (
+        <button type="button" className="block text-[13.5px] font-medium underline underline-offset-4 mb-3" onClick={() => setAilleurs(true)}>
+          Demander un autre lieu de prise en charge ou de dépose
+        </button>
+      ))}
       <button className="btn-primary disabled:opacity-50" disabled={saving} onClick={reserver}>
         {saving ? "Envoi…" : statut === "refusee" ? "Redemander ce trajet →" : "Réserver ce trajet →"}
       </button>

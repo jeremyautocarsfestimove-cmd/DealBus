@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { PERIMETRE_MAX, PERIMETRE_PAS, libellePerimetre } from "@/lib/perimetre";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { AddressInput } from "@/components/AddressInput";
@@ -86,7 +87,7 @@ export function PublierRetour({ transporteurId }: { transporteurId: string }) {
   const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState({
     depart: "", depart_dept: "", arrivee: "", arrivee_dept: "",
-    date: "", heure: "", places: "", prix: "",
+    date: "", heure: "", places: "", prix: "", perimetre: "0",
   });
   const set = (k: string, v: string) => setForm((f) => ({ ...f, [k]: v }));
 
@@ -107,6 +108,7 @@ export function PublierRetour({ transporteurId }: { transporteurId: string }) {
       heure_apres: form.heure || null,
       places: Number(form.places),
       prix_fixe: Number(form.prix),
+      perimetre_km: Number(form.perimetre),
     }).select("id").single();
     if (err) { setError(err.message); setBusy(false); return; }
     // Prévient par e-mail les clients dont l'alerte correspond à ce trajet (jamais bloquant)
@@ -114,7 +116,7 @@ export function PublierRetour({ transporteurId }: { transporteurId: string }) {
       fetch("/api/retours/publie", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ retour_id: cree.id }) }).catch(() => {});
     }
     setOpen(false);
-    setForm({ depart: "", depart_dept: "", arrivee: "", arrivee_dept: "", date: "", heure: "", places: "", prix: "" });
+    setForm({ depart: "", depart_dept: "", arrivee: "", arrivee_dept: "", date: "", heure: "", places: "", prix: "", perimetre: "0" });
     setBusy(false);
     router.refresh();
   }
@@ -161,6 +163,18 @@ export function PublierRetour({ transporteurId }: { transporteurId: string }) {
           <input className="input font-mono" type="number" min={1} placeholder="890"
             value={form.prix} onChange={(e) => set("prix", e.target.value)} />
         </div>
+      </div>
+      <div>
+        <label className="label flex items-center justify-between gap-3">
+          <span>Prise en charge ou dépose en chemin</span>
+          <span className="font-semibold text-[#B26A00]">{libellePerimetre(Number(form.perimetre))}</span>
+        </label>
+        <input type="range" className="w-full accent-[#E8750A]" min={0} max={PERIMETRE_MAX} step={PERIMETRE_PAS}
+          value={form.perimetre} onChange={(e) => set("perimetre", e.target.value)}
+          aria-label="Distance acceptée autour du trajet, en kilomètres" />
+        <p className="text-[12px] text-blanc-faint mt-1">
+          Le client peut demander un autre lieu dans ce périmètre. Le prix reste le même et vous validez chaque demande.
+        </p>
       </div>
       <p className="text-[12px] text-blanc-faint">
         Même commission que pour un transport classique. Le car est réservé en entier par un seul groupe, et vous validez chaque demande avant confirmation. Les clients qui ont une alerte sur ce trajet sont prévenus par e-mail.

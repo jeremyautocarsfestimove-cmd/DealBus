@@ -38,8 +38,8 @@ export default async function AppRetours() {
           return (
             <section key={r.id} className="bloc">
               <div className="tete-t"><span className="g"><Trajet de={r.depart_adresse} vers={r.arrivee_adresse} /><span className="s">{jour(r.date_dispo)}</span></span><span className="px">{prix(r.prix_fixe)}</span></div>
-              <div className="inclus"><span className="v">Vérifié</span><span>{r.places} places</span>{r.heure_apres ? <span>Après {heure(r.heure_apres)}</span> : null}</div>
-              <ReserverRetour retourId={r.id} reservationId={x?.id ?? null} prixTransport={Number(r.prix_fixe)} titre={`${ville(r.depart_adresse)} → ${ville(r.arrivee_adresse)}`}
+              <div className="inclus"><span className="v">Vérifié</span><span>{r.places} places</span>{r.heure_apres ? <span>Après {heure(r.heure_apres)}</span> : null}{Number(r.perimetre_km) > 0 ? <span>Lieu en chemin possible</span> : null}</div>
+              <ReserverRetour retourId={r.id} reservationId={x?.id ?? null} prixTransport={Number(r.prix_fixe)} titre={`${ville(r.depart_adresse)} → ${ville(r.arrivee_adresse)}`} perimetre={Number(r.perimetre_km ?? 0)} de={ville(r.depart_adresse)} vers={ville(r.arrivee_adresse)}
                 initial={(x?.statut as "en_attente" | "a_payer" | "validee" | "refusee" | undefined) ?? "idle"} />
             </section>
           );
