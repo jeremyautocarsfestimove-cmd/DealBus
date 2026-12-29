@@ -849,3 +849,16 @@ html.app-ouvre body::before,html.app-fond body::before,html:has(.appli .ouv) bod
 .appli .bas .btn.clair + .btn{margin-top:10px}
 /* Signe TM du logo : il dépasse à droite du cadre, on lui laisse la place */
 .appli .o-lg{overflow:visible;margin-right:13px}
+
+/* Fenêtre centrée qui arrive par-dessus l'écran (acceptation des CGU) */
+.appli .voile-c{position:fixed;inset:0;z-index:130;background:rgba(17,17,17,.5);display:flex;align-items:center;justify-content:center;padding:calc(18px + env(safe-area-inset-top,0px)) 18px calc(18px + env(safe-area-inset-bottom,0px));animation:c-voile .25s ease-out}
+.appli .fenetre{width:100%;max-width:440px;max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#fff;border-radius:24px;padding:24px 22px 18px;display:flex;flex-direction:column;gap:14px;box-shadow:0 30px 70px -20px rgba(11,11,11,.55);animation:c-arrive .42s cubic-bezier(.2,.9,.25,1.15)}
+.appli .fenetre .q{font-size:23px;line-height:1.15;margin:0}
+.appli .fenetre .points{display:flex;flex-direction:column;gap:10px;background:#F3F4F6;border-radius:16px;padding:14px 16px}
+.appli .fenetre .points p{margin:0;font-size:14px;line-height:1.4;color:var(--gris)}
+.appli .fenetre .points b{color:var(--encre)}
+.appli .fenetre .lien2{text-align:left}
+.appli .fenetre .petit{text-align:center}
+@keyframes c-voile{from{opacity:0}to{opacity:1}}
+@keyframes c-arrive{from{opacity:0;transform:translateY(26px) scale(.94)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.appli .voile-c,.appli .fenetre{animation:none}}
