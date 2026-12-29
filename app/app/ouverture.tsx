@@ -3,9 +3,9 @@
 import { useEffect, useState } from "react";
 import { LogoDealbus } from "./logo";
 
-// Animation d'ouverture (« le plongeon ») : jouée à chaque ouverture de l'appli, sur n'importe quel écran.
+// Animation d'ouverture (« le plongeon ») : jouée au lancement de l'appli seulement, sur n'importe quel écran.
 // - Démarrage : un petit script pose la classe « app-ouvre » avant le premier affichage, l'écran est orange tout de suite.
-// - Retour depuis l'arrière-plan : la page est restée en mémoire, on rejoue par-dessus sans rien perdre de la saisie.
+// - Retour depuis l'arrière-plan : rien n'est rejoué, l'écran est retrouvé tel quel.
 // Dans un navigateur, elle ne se joue qu'une fois, à l'arrivée sur l'écran de bienvenue.
 export const EVT_OUVERTURE = "dealbus-ouverture";
 const CLE = "dealbus_ouverte"; // vidée par le téléphone quand l'appli est fermée
@@ -34,13 +34,8 @@ export function Ouverture() {
     // /app renvoie parfois tout de suite vers un autre écran (voir activer.tsx) : c'est lui qui jouera l'animation
     if (h.classList.contains("app-ouvre") && !h.classList.contains("app-renvoi")) jouer();
 
-    const surVisibilite = () => {
-      if (!/DealBusApp/i.test(navigator.userAgent) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      if (document.visibilityState === "hidden") { clearTimeout(fin); h.classList.add("app-fond"); }
-      else jouer();
-    };
-    document.addEventListener("visibilitychange", surVisibilite);
-    return () => { clearTimeout(fin); document.removeEventListener("visibilitychange", surVisibilite); h.classList.remove("app-ouvre", "app-fond"); };
+    // Retour depuis l'arrière-plan : l'appli est restée ouverte, on retrouve l'écran tel quel, sans animation.
+    return () => { clearTimeout(fin); h.classList.remove("app-ouvre", "app-fond"); };
   }, []);
 
   return (
