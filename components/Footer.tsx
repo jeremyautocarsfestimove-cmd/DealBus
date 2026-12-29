@@ -57,11 +57,15 @@ export async function Footer() {
           <Link href="/demande" className={colLien}>Faire une demande</Link>
           {FEATURES.retours && <Link href="/retours" className={colLien}>Retours à vide</Link>}
           <Link href="/pro" className={colLien}>Devenir transporteur</Link>
-          <a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" className={colLien}>Appli iPhone sur l&apos;App Store</a>
           <Link href="/reglementation" className={colLien}>Réglementation autocar</Link>
           <Link href="/cgu" className={colLien}>Conditions générales</Link>
           <Link href="/confidentialite" className={colLien}>Confidentialité</Link>
           <a href="mailto:contact@dealbus.fr" className={colLien}>Contact</a>
+          <a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" aria-label="Télécharger DealBus dans l'App Store" className="inline-block mt-4 transition hover:opacity-90">
+            {/* Badge officiel Apple, utilisé tel quel (ni recoloré ni recadré) */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/img/app-store-fr.webp" alt="Télécharger dans l'App Store" width={136} height={43} loading="lazy" className="block h-[43px] w-auto" />
+          </a>
         </div>
         <div>
           <p className={colTitre}>Location d&apos;autocar</p>
