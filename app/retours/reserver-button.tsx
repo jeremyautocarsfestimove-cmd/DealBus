@@ -24,7 +24,6 @@ export function ReserverRetourButton({
   const [statut, setStatut] = useState<Statut>(initialStatut);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [ailleurs, setAilleurs] = useState(false);
   const [prise, setPrise] = useState("");
   const [depose, setDepose] = useState("");
   const router = useRouter();
@@ -35,7 +34,7 @@ export function ReserverRetourButton({
     const r = await fetch("/api/retours/reserver", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ retour_id: retourId, prise_en_charge: ailleurs ? prise : "", depose: ailleurs ? depose : "" }),
+      body: JSON.stringify({ retour_id: retourId, prise_en_charge: prise, depose }),
     }).catch(() => null);
     if (r?.status === 401) { router.push("/login?next=/retours"); return; }
     const j = r ? await r.json().catch(() => ({})) : {};
@@ -77,23 +76,19 @@ export function ReserverRetourButton({
           Votre demande n&apos;a pas été retenue — vous pouvez retenter tant que le trajet est disponible.
         </p>
       )}
-      {perimetre > 0 && (ailleurs ? (
+      {perimetre > 0 && (
         <div className="grid sm:grid-cols-2 gap-4 mb-4">
+          <p className="sm:col-span-2 text-[13.5px]"><strong>Où vous prendre et vous déposer ?</strong> Le transporteur accepte un autre lieu jusqu&apos;à {perimetre} km de son trajet, au même prix.</p>
           <div>
-            <label className="label">Prise en charge (vide : {de})</label>
-            <AddressInput value={prise} placeholder="Adresse ou ville en chemin" onChange={setPrise} onSelect={(x) => setPrise(x.label)} />
+            <label className="label">Prise en charge</label>
+            <AddressInput value={prise} placeholder={`${de} (par défaut)`} onChange={setPrise} onSelect={(x) => setPrise(x.label)} />
           </div>
           <div>
-            <label className="label">Dépose (vide : {vers})</label>
-            <AddressInput value={depose} placeholder="Adresse ou ville en chemin" onChange={setDepose} onSelect={(x) => setDepose(x.label)} />
+            <label className="label">Dépose</label>
+            <AddressInput value={depose} placeholder={`${vers} (par défaut)`} onChange={setDepose} onSelect={(x) => setDepose(x.label)} />
           </div>
-          <p className="sm:col-span-2 text-[12.5px] text-blanc-faint">À {perimetre} km du trajet au plus. Le prix ne change pas, le transporteur valide votre demande.</p>
         </div>
-      ) : (
-        <button type="button" className="block text-[13.5px] font-medium underline underline-offset-4 mb-3" onClick={() => setAilleurs(true)}>
-          Demander un autre lieu de prise en charge ou de dépose
-        </button>
-      ))}
+      )}
       <button className="btn-primary disabled:opacity-50" disabled={saving} onClick={reserver}>
         {saving ? "Envoi…" : statut === "refusee" ? "Redemander ce trajet →" : "Réserver ce trajet →"}
       </button>
