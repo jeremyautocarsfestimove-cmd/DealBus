@@ -61,17 +61,6 @@ export async function Footer() {
           <Link href="/cgu" className={colLien}>Conditions générales</Link>
           <Link href="/confidentialite" className={colLien}>Confidentialité</Link>
           <a href="mailto:contact@dealbus.fr" className={colLien}>Contact</a>
-          <div className="mt-4 flex flex-wrap items-center gap-2.5">
-            <a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" aria-label="Télécharger DealBus dans l'App Store" className="inline-block transition hover:opacity-90">
-              {/* Badge officiel Apple, utilisé tel quel (ni recoloré ni recadré) */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/img/app-store-fr.webp" alt="Télécharger dans l'App Store" width={136} height={43} loading="lazy" className="block h-[43px] w-auto" />
-            </a>
-            <span className="inline-flex h-[43px] flex-col justify-center rounded-[7px] border border-ligne-strong px-3 leading-none">
-              <span className="text-[9.5px] uppercase tracking-wider text-blanc-faint">Bientôt disponible</span>
-              <span className="text-[14px] font-semibold text-blanc-dim mt-1">sur Google Play</span>
-            </span>
-          </div>
         </div>
         <div>
           <p className={colTitre}>Location d&apos;autocar</p>
@@ -97,6 +86,17 @@ export async function Footer() {
             </Link>
           ))}
         </div>
+      </div>
+      <div className="max-w-6xl mx-auto px-7 pb-12 -mt-3 flex items-center gap-2.5">
+        <a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" aria-label="Télécharger DealBus dans l'App Store" className="inline-block transition hover:opacity-90">
+          {/* Badge officiel Apple, utilisé tel quel (ni recoloré ni recadré) */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/img/app-store-fr.webp" alt="Télécharger dans l'App Store" width={136} height={43} loading="lazy" className="block h-[43px] w-auto" />
+        </a>
+        <span className="inline-flex h-[43px] flex-col justify-center rounded-[7px] border border-ligne-strong px-3 leading-none">
+          <span className="text-[9.5px] uppercase tracking-wider text-blanc-faint">Bientôt disponible</span>
+          <span className="text-[14px] font-semibold text-blanc-dim mt-1">sur Google Play</span>
+        </span>
       </div>
       <div className="border-t border-ligne">
         <div className="max-w-6xl mx-auto px-7 py-6 flex flex-wrap items-center justify-between gap-3">
