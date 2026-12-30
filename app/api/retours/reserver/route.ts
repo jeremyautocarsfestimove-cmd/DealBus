@@ -23,6 +23,10 @@ export async function POST(req: Request) {
   }
   if (retour.transporteur_id === user.id) return NextResponse.json({ error: "C'est votre propre trajet." }, { status: 400 });
 
+  // Une seule demande à la fois : le trajet est tenu pour le premier groupe, le temps que le transporteur réponde
+  const { data: autres } = await admin.from("reservations_retour").select("id").eq("retour_id", retour.id).neq("client_id", user.id).in("statut", ["en_attente", "a_payer"]).limit(1);
+  if (autres?.length) return NextResponse.json({ error: "Un autre groupe a déjà demandé ce trajet. Il redevient disponible si le transporteur ne le retient pas." }, { status: 409 });
+
   let ecart: number | null = null;
   if (prise || depose) {
     const max = Number(retour.perimetre_km ?? 0);
@@ -50,5 +54,6 @@ export async function POST(req: Request) {
     ? await admin.from("reservations_retour").update({ statut: "en_attente", ...lieux }).eq("id", deja.id).select("id").single()
     : await admin.from("reservations_retour").insert({ retour_id: retour.id, client_id: user.id, ...lieux }).select("id").single();
   if (error || !resa) return NextResponse.json({ error: "Ce trajet n'est plus disponible." }, { status: 409 });
+  await admin.from("retours_vide").update({ statut: "demande_recue" }).eq("id", retour.id).eq("statut", "publie");
   return NextResponse.json({ ok: true, id: resa.id, statut: "en_attente" });
 }

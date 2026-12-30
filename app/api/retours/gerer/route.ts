@@ -31,6 +31,7 @@ export async function POST(req: Request) {
     if (!mienne || !["en_attente", "a_payer"].includes(mienne.statut)) return NextResponse.json({ error: "Cette demande ne peut plus être retirée ici." }, { status: 409 });
     if (motif.length < MOTIF_MIN) return NextResponse.json({ error: "Choisissez un motif." }, { status: 400 });
     await admin.from("reservations_retour").update({ statut: "annulee", annulation_motif: motif }).eq("id", mienne.id);
+    await admin.from("retours_vide").update({ statut: "publie" }).eq("id", retour.id).eq("statut", "demande_recue");
     await envoyerPush([retour.transporteur_id], { titre: "Demande retirée", corps: `${trajet} : le client a retiré sa demande. Motif : ${motif.slice(0, 90)}`, lien: "/app/pro/retours" });
     return NextResponse.json({ ok: true });
   }

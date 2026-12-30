@@ -116,13 +116,14 @@ export default async function RetoursPage() {
                 {Number(r.perimetre_km) > 0 ? ` · prise en charge ou dépose possible jusqu'à ${r.perimetre_km} km du trajet` : ""}
               </p>
               <div className="border-t border-ligne pt-4">
+                {r.statut === "demande_recue" && (!resaMap.get(r.id) || ["refusee", "annulee"].includes(resaMap.get(r.id)!.statut)) ? <span className="font-mono text-[12.5px] text-blanc-dim">Déjà demandé par un autre groupe</span> :
                 <ReserverRetourButton
                   retourId={r.id}
                   perimetre={Number(r.perimetre_km ?? 0)}
                   de={r.depart_adresse}
                   vers={r.arrivee_adresse}
                   initialStatut={resaMap.get(r.id)?.statut === "annulee" ? "idle" : (resaMap.get(r.id)?.statut as "en_attente" | "validee" | "refusee" | undefined) ?? "idle"}
-                />
+                />}
               </div>
             </div>
           ))}

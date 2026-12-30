@@ -3,7 +3,7 @@ import { Resend } from "resend";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { FEATURES } from "@/lib/features";
 import { contexteTransporteur } from "@/lib/pro";
-import { commissionBourse } from "@/lib/bourse";
+import { commissionBourse, phraseCommission } from "@/lib/bourse";
 import { envoyerPush, envoyerPushAdmins, eurosPush, trajetCourt } from "@/lib/push";
 import { MOTIF_MIN } from "@/lib/motifs";
 import { departementDepuisAdresse } from "@/lib/departement";
@@ -35,7 +35,8 @@ export async function POST(req: Request) {
   }
   if (b.date < new Date().toISOString().slice(0, 10)) return NextResponse.json({ error: "La date de la mission est passée." }, { status: 400 });
 
-  const { error } = await createAdminClient().from("missions_confreres").insert({
+  const admin = createAdminClient();
+  const { data: creee, error } = await admin.from("missions_confreres").insert({
     auteur_id: a.ctx.user.id,
     type, depart_adresse: depart, arrivee_adresse: arrivee,
     depart_departement: String(b.depart_dept ?? "").trim() || (await departementDepuisAdresse(depart)) || null,
@@ -43,8 +44,39 @@ export async function POST(req: Request) {
     heure: typeof b.heure === "string" && /^\d{2}:\d{2}/.test(b.heure) ? b.heure : null,
     places, nb_vehicules: nb, prix_ht: prix,
     precisions: String(b.precisions ?? "").trim().slice(0, 1000) || null,
-  });
-  if (error) return NextResponse.json({ error: "La mission n'a pas pu être publiée." }, { status: 500 });
+  }).select("*").single();
+  if (error || !creee) return NextResponse.json({ error: "La mission n'a pas pu être publiée." }, { status: 500 });
+
+  // Les confrères validés qui couvrent le département de départ sont prévenus (notification et e-mail)
+  try {
+    const m = creee as any;
+    if (m.depart_departement) {
+      const { data: zones } = await admin.from("transporteur_zones")
+        .select("transporteur_id, transporteur:transporteurs!inner(statut, profile:profiles!inner(email))")
+        .eq("departement", m.depart_departement).eq("transporteur.statut", "valide").neq("transporteur_id", a.ctx.user.id);
+      const cibles = new Map<string, string>();
+      for (const z of (zones ?? []) as any[]) if (z.transporteur?.profile?.email) cibles.set(z.transporteur_id, z.transporteur.profile.email);
+      const trajet = `${m.depart_adresse} → ${m.arrivee_adresse}`;
+      const jour = new Date(m.date_mission).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+      const prixHt = `${Number(m.prix_ht).toLocaleString("fr-FR")} € HT`;
+      await envoyerPush([...cibles.keys()], { titre: "Mission d'un confrère dans votre zone", corps: `${trajetCourt(m.depart_adresse, m.arrivee_adresse)}, le ${jour} : ${prixHt}.`, lien: "/app/pro/bourse" });
+      if (process.env.RESEND_API_KEY && cibles.size) {
+        const resend = new Resend(process.env.RESEND_API_KEY);
+        const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://dealbus.fr";
+        await Promise.allSettled([...cibles.values()].map((to) => resend.emails.send({
+          from: NOTIF_FROM, replyTo: REPLY_TO, to,
+          subject: `Mission à reprendre : ${trajet}`,
+          text: `Un confrère confie une mission au départ de votre zone : ${trajet}, le ${jour}, ${m.places} places, ${prixHt}. Le premier qui la reprend l'obtient : ${site}/pro/bourse`,
+          html: emailHtml({
+            titre: "Un confrère confie une mission dans votre zone",
+            paragraphes: [`<strong>${trajet}</strong>, le ${jour}${m.heure ? ` à ${String(m.heure).slice(0, 5).replace(":", " h ")}` : ""}, ${m.places} places${Number(m.nb_vehicules) > 1 ? `, ${m.nb_vehicules} véhicules` : ""}.`, "Le premier confrère qui la reprend l'obtient. Vous recevez alors les coordonnées de son auteur."],
+            highlight: { label: "Prix proposé", value: prixHt, detail: phraseCommission(Number(m.prix_ht)) },
+            cta: { label: "Voir la mission", url: `${site}/pro/bourse` },
+          }),
+        })));
+      }
+    }
+  } catch { /* jamais bloquant */ }
   return NextResponse.json({ ok: true });
 }
 
@@ -126,6 +158,7 @@ export async function PATCH(req: Request) {
     .eq("id", id).eq("statut", "publiee").neq("auteur_id", moi).eq("prix_ht", avant.prix_ht).select("*");
   const m = prise?.[0] as any;
   if (!m) return NextResponse.json({ error: "Cette mission vient d'être reprise par un autre confrère." }, { status: 409 });
+  await envoyerPush([m.auteur_id], { titre: "Votre mission est reprise", corps: `${trajetCourt(m.depart_adresse, m.arrivee_adresse)} : un confrère la reprend. Ses coordonnées sont dans la bourse.`, lien: "/app/pro/bourse?vue=miennes" });
   await envoyerPushAdmins({ titre: "Mission reprise entre confrères", corps: `${trajetCourt(m.depart_adresse, m.arrivee_adresse)} : ${eurosPush(com.prixTtc)}, commission ${eurosPush(com.montant)}.`, lien: "/app/admin/facturation" });
 
   // E-mails croisés : chacun reçoit les coordonnées de l'autre
